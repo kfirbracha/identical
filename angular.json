@@ -66,12 +66,12 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "browserTarget": "bina-dent:build:production"
+              "buildTarget": "bina-dent:build:production"
             },
             "development": {
               "hmr": true,
               "open": true,
-              "browserTarget": "bina-dent:build:development"
+              "buildTarget": "bina-dent:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -79,7 +79,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "bina-dent:build"
+            "buildTarget": "bina-dent:build"
           }
         },
         "test": {
