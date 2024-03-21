@@ -1,0 +1,14 @@
+{
+  "targets": {
+    "dental-d4473": {
+      "hosting": {
+        "bina-dent": [
+          "dental-d4473"
+        ]
+      }
+    }
+  },
+  "projects": {
+    "default": "dental-d4473"
+  }
+}

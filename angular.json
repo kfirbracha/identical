@@ -101,6 +101,23 @@
             ],
             "scripts": []
           }
+        },
+        "deploy": {
+          "builder": "@angular/fire:deploy",
+          "options": {
+            "version": 2
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "bina-dent:build:production",
+              "serveTarget": "bina-dent:serve:production"
+            },
+            "development": {
+              "buildTarget": "bina-dent:build:development",
+              "serveTarget": "bina-dent:serve:development"
+            }
+          },
+          "defaultConfiguration": "production"
         }
       }
     }
