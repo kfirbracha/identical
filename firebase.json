@@ -16,8 +16,8 @@
     }
   ],
   "hosting": {
-    "source": "apps/bina-dent-front",
     "root":"./apps/bina-dent-front",
+    "public":"./apps/dist/bina-dent-front",
     "ignore": [
       "firebase.json",
       "**/.*",
