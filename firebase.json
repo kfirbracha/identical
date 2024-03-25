@@ -17,11 +17,17 @@
   ],
   "hosting": {
     "root":"./apps/bina-dent-front",
-    "public":"./apps/dist/bina-dent-front",
+    "public":"./apps/dist/bina-dent-front/browser",
     "ignore": [
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
+    ],
+    "rewrites":[
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
     ],
   
     "frameworksBackend": {
