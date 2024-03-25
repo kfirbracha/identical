@@ -52,4 +52,11 @@ export class FirestoreService {
   async updateOrderStatus(id: string, status: string) {
     return await db.collection('orders').doc(id).update({ status: status });
   }
+
+  async updateOrderPaymentStatus(id: string, status: string) {
+    return await db
+      .collection('orders')
+      .doc(id)
+      .update({ paymentStatus: status });
+  }
 }
