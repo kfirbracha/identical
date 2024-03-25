@@ -1,0 +1,28 @@
+import { Injectable } from '@nestjs/common';
+import { FirestoreService } from '../../shared/firestore.service';
+import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
+
+@Injectable()
+export class UsersService {
+  constructor(private firestoreService: FirestoreService) {}
+  async create(createUserDto: CreateUserDto) {
+    return await this.firestoreService.createUser(createUserDto);
+  }
+
+  async findAll() {
+    return await this.firestoreService.getUsers();
+  }
+
+  async findOne(id: string) {
+    return await this.firestoreService.getUsers(id);
+  }
+
+  async update(id: string, updateUserDto: UpdateUserDto) {
+    return await this.firestoreService.updateUser(id, updateUserDto);
+  }
+
+  async remove(id: string) {
+    return await this.firestoreService.deleteUser(id);
+  }
+}
