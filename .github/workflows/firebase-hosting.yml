@@ -36,7 +36,7 @@ jobs:
 
       - name: Check for changes in bina-dent-front folder
         run: |
-          affected_apps=$(npx nx affected:apps --files=apps/bina-dent-front --plain --target=build)
+          affected_apps=$(npx nx affected --files=apps/bina-dent-front  --targets=build)
           if [ -n "$affected_apps" ]; then
             echo "::set-output name=changed::true"
           else
