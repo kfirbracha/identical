@@ -59,4 +59,14 @@ export class FirestoreService {
       .doc(id)
       .update({ paymentStatus: status });
   }
+
+  async login(credentials: { email: string; password: string }) {
+    return (
+      await db
+        .collection('users')
+        .where('email', '==', credentials.email)
+        .where('password', '==', credentials.password)
+        .get()
+    ).docs[0]?.data();
+  }
 }
