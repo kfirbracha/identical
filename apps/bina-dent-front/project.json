@@ -22,7 +22,8 @@
         ],
         "styles": [
           "@angular/material/prebuilt-themes/indigo-pink.css",
-          "apps/bina-dent-front/src/styles.scss"],
+          "apps/bina-dent-front/src/styles.scss"
+        ],
         "scripts": []
       },
       "configurations": {

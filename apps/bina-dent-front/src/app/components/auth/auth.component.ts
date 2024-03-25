@@ -1,5 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { HttpClient, HttpClientModule } from '@angular/common/http';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+} from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -26,6 +32,7 @@ import { MatInputModule } from '@angular/material/input';
     FormsModule,
     MatInputModule,
     MatButtonModule,
+    HttpClientModule,
   ],
 })
 export class AuthComponent {
@@ -33,7 +40,11 @@ export class AuthComponent {
     this.form.valueChanges.subscribe((value) => {
       this.isFormError.set(false);
     });
+    this.http.get('http://localhost:3000/api').subscribe((res) => {
+      console.log(res);
+    });
   }
+  http = inject(HttpClient);
   form = new FormGroup({
     username: new FormControl<string | undefined>(undefined, [
       Validators.required,

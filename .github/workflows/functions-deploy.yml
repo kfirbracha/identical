@@ -1,0 +1,54 @@
+name: Firebase-Functions-Deploy
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/bina-dent-back/**'
+  pull_request:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - run: npm ci
+      - uses: nrwl/nx-set-shas@v4
+
+      - run: npx nx affected -t lint test build
+
+      - name: Check for changes in bina-dent-back folder
+        run: |
+          affected_apps=$(npx nx affected --files=apps/bina-dent-back  --targets=build)
+          if [ -n "$affected_apps" ]; then
+           echo "::set-output name=changed::true"
+          else
+          echo "::set-output name=changed::false"
+          fi
+        id: check_changes
+
+      - name: Build and Deploy To Firebase
+        if: steps.check_changes.outputs.changed == 'true'
+        run: |
+          npx nx build bina-dent-back --prod
+          npm i -g firebase-tools
+          firebase experiments:enable webframeworks
+          firebase deploy --only functions --token ${{secrets.FIREBASE_TOKEN}}
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}

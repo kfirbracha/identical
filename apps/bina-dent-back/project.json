@@ -1,0 +1,70 @@
+{
+  "name": "bina-dent-back",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/bina-dent-back/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nrwl/webpack:webpack",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "webpackConfig":"apps/bina-dent-back/webpack.config.js",
+        "target":"node",
+        "compiler":"tsc",
+        "outputPath":"apps/dist/bina-dent-back",
+        "tsConfig":"apps/bina-dent-back/tsconfig.app.json",
+        "outputFilename":"main.js"
+      },
+      "configurations": {
+        "production":{
+          "optimization":true,
+          "generatePackageJson":true,
+          "buildLibsFromSource":true,
+          "extracLicenses":true,
+          "sourceMap":true,
+          "inspect":true,
+          "aot":true,
+          "vendorChunk":true,
+          "buildOptimizer":true,
+          "budgets":[
+            {
+              "type":"initial",
+              "maximumWarning":"2mb",
+              "maximumError":"5mb"
+            }
+          ]
+        },
+        "development":{
+          "sourceMap":true,
+          "deleteOutputPath":true,
+          "watch":true
+        }
+      }
+    },
+
+    "serve": {
+      "executor": "@nrwl/js:node",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "bina-dent-back:build"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "bina-dent-back:build:development"
+        },
+        "production": {
+          "buildTarget": "bina-dent-back:build:production"
+        }
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "apps/bina-dent-back/jest.config.ts"
+      }
+    }
+  },
+  "tags": []
+}

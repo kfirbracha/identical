@@ -1,7 +1,7 @@
 {
   "functions": [
     {
-      "source": "functions",
+      "source":"./dist/apps/bina-dent-back",
       "codebase": "default",
       "ignore": [
         "node_modules",
@@ -10,8 +10,8 @@
         "firebase-debug.*.log"
       ],
       "predeploy": [
-        "npm --prefix \"$RESOURCE_DIR\" run lint",
-        "npm --prefix \"$RESOURCE_DIR\" run build"
+        "npx nx run bina-dent-back:lint ",
+        "npx nx run bina-dent-back:build "
       ]
     }
   ],

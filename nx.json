@@ -54,5 +54,21 @@
       "style": "scss"
     }
   },
-  "nxCloudAccessToken": "NDk2NzVhY2QtNjk0ZC00YzlkLTk2YjQtMzZhZmFlNTEyMjU0fHJlYWQtd3JpdGU="
+  "nxCloudAccessToken": "NDk2NzVhY2QtNjk0ZC00YzlkLTk2YjQtMzZhZmFlNTEyMjU0fHJlYWQtd3JpdGU=",
+  "plugins": [
+    {
+      "plugin": "@nx/webpack/plugin",
+      "options": {
+        "buildTargetName": "build",
+        "serveTargetName": "serve",
+        "previewTargetName": "preview"
+      }
+    },
+    {
+      "plugin": "@nx/eslint/plugin",
+      "options": {
+        "targetName": "lint"
+      }
+    }
+  ]
 }
