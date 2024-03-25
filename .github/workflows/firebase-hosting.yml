@@ -49,6 +49,7 @@ jobs:
         run: |
           npx nx build bina-dent-front --prod
           npm i -g firebase-tools
+          firebase experiments:enable webframeworks
           firebase deploy --only hosting --token ${{secrets.FIREBASE_TOKEN}}
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
