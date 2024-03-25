@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AuthComponent } from './auth.component';
 
 describe('AuthComponent', () => {
@@ -8,7 +9,7 @@ describe('AuthComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [AuthComponent]
+      imports: [AuthComponent, BrowserAnimationsModule],
     });
     fixture = TestBed.createComponent(AuthComponent);
     component = fixture.componentInstance;
