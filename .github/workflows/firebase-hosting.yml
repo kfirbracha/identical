@@ -1,11 +1,11 @@
-name: CI
+name: Firebase-Hosting
 
 on:
   push:
     branches:
       - main
     paths:
-      - 'apps/bind-dent-front/**'
+      - 'apps/bina-dent-front/**'
   pull_request:
 
 permissions:
