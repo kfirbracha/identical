@@ -1,39 +1,55 @@
-name: Angular CI/CD with Firebase Hosting
+name: CI
 
 on:
   push:
     branches:
       - main
+    paths:
+      - 'apps/bind-dent-front/**'
+  pull_request:
+
+permissions:
+  actions: read
+  contents: read
 
 jobs:
-  build_and_deploy:
+  main:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v2
+      - uses: actions/checkout@v4
         with:
-          node-version: '20.11.1'
+          fetch-depth: 0
 
-      - name: Install Angular CLI
-        run: npm install -g @angular/cli
+      # Connect your workspace on nx.app and uncomment this to enable task distribution.
+      # The "--stop-agents-after" is optional, but allows idle agents to shut down once the "build" targets have been requested
+      # - run: npx nx-cloud start-ci-run --distribute-on="5 linux-medium-js" --stop-agents-after="build"
 
-      - name: Install dependencies
-        run: npm install
+      # Cache node_modules
+      - uses: actions/setup-node@v3
+        with:
+          node-version: 20
+          cache: 'npm'
+      - run: npm ci
+      - uses: nrwl/nx-set-shas@v4
 
-      - name: Build Angular app
-        run: ng build
+      - run: npx nx-cloud record -- nx format:check
+      - run: npx nx affected -t lint test build
 
-      - name: Run tests
-        run: ng test --watch=false --browsers=ChromeHeadless
+      - name: Check for changes in bina-dent-front folder
+        run: |
+          affected_apps=$(npx nx affected:apps --files=apps/bina-dent-front --plain)
+          if [ -n "$affected_apps" ]; then
+            echo "::set-output name=changed::true"
+          else
+           echo "::set-output name=changed::false"
+          fi
+        id: check_changes
 
-      - name: Install Firebase Tools
-        run: npm install -g firebase-tools
-
-      - name: Firebase Deploy
-        run: firebase deploy --only hosting
+      - name: Build and Deploy To Firebase
+        if: steps.check_changes.outputs.changed == 'true'
+        run: |
+          npx nx build bina-dent-front --prod
+          npm i -g firebase-tools
+          firebase deploy --only hosting --token ${{secrets.FIREBASE_TOKEN}}
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
