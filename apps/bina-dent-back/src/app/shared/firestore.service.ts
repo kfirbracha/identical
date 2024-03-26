@@ -1,16 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import * as admin from 'firebase-admin';
-const firebaseConfig = {
-  apiKey: 'AIzaSyDM9J9Beu4S6AycEZflR3shsEj9Kgd0AX8',
-  authDomain: 'dental-d4473.firebaseapp.com',
-  projectId: 'dental-d4473',
-  storageBucket: 'dental-d4473.appspot.com',
-  messagingSenderId: '448219428395',
-  appId: '1:448219428395:web:a312f53c6b4b74b0579c6e',
-  measurementId: 'G-3BN9D9D3D7',
-};
+import * as serviceAccount from '../../assets/dental-d4473-firebase-adminsdk-5dbvd-1e533b5034.json';
+// const firebaseConfig = {
+//   apiKey: 'AIzaSyDM9J9Beu4S6AycEZflR3shsEj9Kgd0AX8',
+//   authDomain: 'dental-d4473.firebaseapp.com',
+//   projectId: 'dental-d4473',
+//   storageBucket: 'dental-d4473.appspot.com',
+//   messagingSenderId: '448219428395',
+//   appId: '1:448219428395:web:a312f53c6b4b74b0579c6e',
+//   measurementId: 'G-3BN9D9D3D7',
+// };
 admin.initializeApp({
-  credential: admin.credential.applicationDefault(),
+  credential: admin.credential.cert(serviceAccount as admin.ServiceAccount),
 });
 const db = admin.firestore();
 @Injectable()

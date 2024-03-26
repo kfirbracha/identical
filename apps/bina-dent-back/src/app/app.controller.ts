@@ -8,6 +8,8 @@ export class AppController {
 
   @Get()
   getData() {
+    console.log('1351351');
+
     return this.appService.getData();
   }
 }

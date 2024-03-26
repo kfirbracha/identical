@@ -1,14 +1,29 @@
 import { Module } from '@nestjs/common';
 
+import { ConfigModule } from '@nestjs/config';
+import { AuthModule } from './api/auth/auth.module';
+import { OrdersModule } from './api/orders/orders.module';
+import { UsersModule } from './api/users/users.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { FirestoreService } from './shared/firestore.service';
-import { UsersModule } from './api/users/users.module';
-import { OrdersModule } from './api/orders/orders.module';
-import { AuthModule } from './api/auth/auth.module';
+import { getEnvPath } from './utils/env.config';
+
+console.log('PROCCESS ENV ', process.env.NODE_ENV);
+
+const envFilePath: string =
+  process.env.NODE_ENV === 'development'
+    ? getEnvPath('apps/bina-dent-back/src/environment')
+    : getEnvPath('dist/apps/bina-dent-back/environment');
+console.log(envFilePath);
 
 @Module({
-  imports: [UsersModule, OrdersModule, AuthModule],
+  imports: [
+    ConfigModule.forRoot({ envFilePath, isGlobal: true }),
+    UsersModule,
+    OrdersModule,
+    AuthModule,
+  ],
   controllers: [AppController],
   providers: [AppService, FirestoreService],
 })

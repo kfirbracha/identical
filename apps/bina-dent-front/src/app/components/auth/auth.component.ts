@@ -40,9 +40,14 @@ export class AuthComponent {
     this.form.valueChanges.subscribe((value) => {
       this.isFormError.set(false);
     });
-    this.http.get('http://localhost:3000/api').subscribe((res) => {
-      console.log(res);
-    });
+    this.http
+      .post('http://localhost:3000/api/auth/login', {
+        email: 'identicallabo@gmail.com',
+        password: 'Me@101020203030',
+      })
+      .subscribe((res) => {
+        console.log(res);
+      });
   }
   http = inject(HttpClient);
   form = new FormGroup({

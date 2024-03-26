@@ -9,7 +9,6 @@
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
-        "webpackConfig":"apps/bina-dent-back/webpack.config.js",
         "target":"node",
         "compiler":"tsc",
         "outputPath":"apps/dist/bina-dent-back",
@@ -33,28 +32,31 @@
               "maximumWarning":"2mb",
               "maximumError":"5mb"
             }
-          ]
+          ],
+          "webpackConfig":"apps/bina-dent-back/webpack.config.js"
         },
         "development":{
           "sourceMap":true,
           "deleteOutputPath":true,
-          "watch":true
+          "watch":true,
+          "webpackConfig": "apps/bina-dent-back/webpack.hmr.config.js"
         }
       }
     },
 
     "serve": {
-      "executor": "@nrwl/js:node",
+      "executor": "@nx/js:node",
       "defaultConfiguration": "development",
-      "options": {
-        "buildTarget": "bina-dent-back:build"
-      },
+
       "configurations": {
         "development": {
-          "buildTarget": "bina-dent-back:build:development"
+          "buildTarget": "bina-dent-back:build:development",
+          "watch":true,
+          "inspect": true
         },
         "production": {
           "buildTarget": "bina-dent-back:build:production"
+
         }
       }
     },

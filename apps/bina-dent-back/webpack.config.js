@@ -3,7 +3,10 @@ const { join } = require('path');
 
 module.exports = {
   output: {
-    path: join(__dirname, '../../dist/apps/bina-dent-back'),
+    path: join(__dirname, '../../dist/bina-dent-back'),
+  },
+  devServer: {
+    hot: true,
   },
   plugins: [
     new NxWebpackPlugin({
@@ -15,6 +18,7 @@ module.exports = {
       optimization: false,
       outputHashing: 'none',
       outputFileName: 'main.js',
+      watch: true,
     }),
   ],
 };
