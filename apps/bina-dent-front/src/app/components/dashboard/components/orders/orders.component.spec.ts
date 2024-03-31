@@ -1,3 +1,4 @@
+import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OrdersComponent } from './orders.component';
 
@@ -7,7 +8,7 @@ describe('OrdersComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [OrdersComponent],
+      imports: [OrdersComponent, HttpClientModule],
     }).compileComponents();
 
     fixture = TestBed.createComponent(OrdersComponent);
