@@ -1,7 +1,7 @@
 <p>orders works!</p>
 
 @for (order of orders(); track $index) {
-<div>
+<div [className]="'color' + $index">
   <p>{{ order.status }}</p>
   <p></p>
   <p></p>

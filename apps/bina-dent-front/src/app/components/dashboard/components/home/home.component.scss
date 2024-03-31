@@ -1,7 +1,9 @@
+@import '../../../../app.component.scss';
+
 :host {
 
   .mdc-button {
-    background-color: #4D8DCB;
+    background-color: $primary;
     color: white;
   }
 
@@ -32,10 +34,19 @@
       }
     }
 
+    .opened {
+      background-color: red;
+    }
+
+    .completed {
+      background-color: lightgreen;
+    }
+
+    .active {
+      background-color: $primary;
+    }
+
   }
 
 
-  .color5 {
-    background-color: #4D8DCB;
-  }
 }

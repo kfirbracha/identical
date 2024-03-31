@@ -5,7 +5,10 @@
     </div>
     <div class="cards-container">
       @for(card of getObjectKeys();let index = $index; track card){
-      <div class="color{{ index }} card" (click)="handleCardClick(card)">
+      <div
+        class="{{ cards()[card]?.[0]?.status }} card"
+        (click)="handleCardClick(card)"
+      >
         <div>{{ card }}</div>
         <div>{{ cards()[card].length }}</div>
       </div>

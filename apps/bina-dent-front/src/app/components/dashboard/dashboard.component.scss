@@ -1,7 +1,9 @@
+@import '../../app.component.scss';
+
 :host {
 
   mat-toolbar {
-    background-color: #4D8DCB;
+    background-color: $primary;
     color: white;
   }
 
