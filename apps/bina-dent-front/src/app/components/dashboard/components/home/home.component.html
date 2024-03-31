@@ -1,0 +1,15 @@
+<mat-card>
+  <mat-card-content>
+    <div class="container">
+      <button mat-raised-button>הזמנה חדשה</button>
+    </div>
+    <div class="cards-container">
+      @for(card of getObjectKeys();let index = $index; track card){
+      <div class="color{{ index }} card" (click)="handleCardClick(card)">
+        <div>{{ card }}</div>
+        <div>{{ cards()[card].length }}</div>
+      </div>
+      }
+    </div>
+  </mat-card-content>
+</mat-card>

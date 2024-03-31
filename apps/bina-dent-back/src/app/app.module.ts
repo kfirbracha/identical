@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './api/auth/auth.module';
@@ -7,6 +7,7 @@ import { UsersModule } from './api/users/users.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { FirestoreService } from './shared/firestore.service';
+import { CsrfMiddleware } from './shared/middlewares/csrf.middleware';
 import { getEnvPath } from './utils/env.config';
 
 console.log('PROCCESS ENV ', process.env.NODE_ENV);
@@ -27,4 +28,8 @@ console.log(envFilePath);
   controllers: [AppController],
   providers: [AppService, FirestoreService],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(CsrfMiddleware).forRoutes('*');
+  }
+}

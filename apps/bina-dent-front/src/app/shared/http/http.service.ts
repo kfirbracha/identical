@@ -1,0 +1,23 @@
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable, catchError, throwError } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class HttpService {
+  constructor(private httpClient: HttpClient) {}
+
+  public post<D, T>(url: string, data?: D, config?: any): Observable<T> {
+    return this.httpClient
+      .post<T>(url, data, config)
+      .pipe(
+        catchError((error: HttpErrorResponse) => this.handleError(error))
+      ) as Observable<T>;
+  }
+
+  private handleError(error: HttpErrorResponse) {
+    console.log({ error });
+    return throwError(() => error);
+  }
+}

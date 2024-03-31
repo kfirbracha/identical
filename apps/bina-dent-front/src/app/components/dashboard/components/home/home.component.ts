@@ -1,0 +1,72 @@
+import { CommonModule } from '@angular/common';
+import {
+  Component,
+  OnInit,
+  WritableSignal,
+  inject,
+  signal,
+} from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { ActivatedRoute, Router } from '@angular/router';
+import { User } from '@bina-dent-workspace/interfaces';
+import { httpRoutes } from '../../../../shared/http/http.routes';
+import { HttpService } from '../../../../shared/http/http.service';
+import { AuthService } from '../../../../shared/services/auth/auth.service';
+import { DashboardService } from '../../dashboard.service';
+
+interface Cards {
+  [key: string]: any;
+}
+@Component({
+  selector: 'app-home',
+  standalone: true,
+  imports: [CommonModule, MatCardModule, MatCardModule, MatButtonModule],
+  templateUrl: './home.component.html',
+  styleUrl: './home.component.scss',
+})
+export class HomeComponent implements OnInit {
+  http = inject(HttpService);
+  authService = inject(AuthService);
+  dashboardService = inject(DashboardService);
+  router = inject(Router);
+  activatedRoute = inject(ActivatedRoute);
+  ngOnInit(): void {
+    const user = this.authService.user() as User;
+    this.http
+      .post<
+        { id: string | null },
+        {
+          opened: [];
+          completed: [];
+          pending: [];
+          inProgress: [];
+          delayed: [];
+        }
+      >(httpRoutes.FETCH_ORDERS, {
+        id: user.role === 'admin' ? null : user.id,
+      })
+      .subscribe((res) => {
+        this.cards.set({ ...this.cards(), ...res });
+      });
+
+    this.http.post(httpRoutes.ORDERS);
+  }
+  cards: WritableSignal<Cards> = signal({
+    opened: [],
+    completed: [],
+    pending: [],
+    inProgress: [],
+    delayed: [],
+  });
+
+  getObjectKeys() {
+    return Object.keys(this.cards());
+  }
+  handleCardClick(key: string) {
+    this.dashboardService.status.set(key);
+    this.router.navigate(['orders'], {
+      relativeTo: this.activatedRoute,
+    });
+  }
+}

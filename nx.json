@@ -52,6 +52,10 @@
     },
     "@nx/angular:component": {
       "style": "scss"
+    },
+    "@nx/angular:library": {
+      "linter": "eslint",
+      "unitTestRunner": "jest"
     }
   },
   "nxCloudAccessToken": "NDk2NzVhY2QtNjk0ZC00YzlkLTk2YjQtMzZhZmFlNTEyMjU0fHJlYWQtd3JpdGU=",

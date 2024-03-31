@@ -1,3 +1,4 @@
+import { User } from '@bina-dent-workspace/interfaces';
 import { Injectable } from '@nestjs/common';
 import * as admin from 'firebase-admin';
 import * as serviceAccount from '../../assets/dental-d4473-firebase-adminsdk-5dbvd-1e533b5034.json';
@@ -22,7 +23,17 @@ export class FirestoreService {
 
   async getUsers(id?: string): Promise<any> {
     if (id) {
-      return (await db.collection('users').doc(id).get()).data();
+      const user = (await db.collection('users').doc(id).get())?.data();
+      if (user)
+        return Object.keys(user)?.reduce((accu, val) => {
+          if (!accu) {
+            return {};
+          }
+          if (val === 'password') {
+            return accu;
+          }
+          return { ...accu, [val]: user[val] };
+        }, {});
     }
     return (await db.collection('users').get()).docs;
   }
@@ -43,13 +54,33 @@ export class FirestoreService {
     return db.collection('orders').doc(id).update(order);
   }
 
-  async getAllOrders(): Promise<any> {
-    return (await db.collection('orders').get()).docs;
+  async getAllOrders(id?: string): Promise<any> {
+    console.log({ id });
+
+    const orders = id
+      ? (
+          await db.collection('orders').where('userid', '==', id).get()
+        ).docs.map((doc) => doc.data())
+      : (await db.collection('orders').get()).docs.map((doc) => doc.data());
+
+    return orders.reduce((acc, current) => {
+      const { status } = current;
+
+      if (!acc[status]) {
+        acc[status] = [current];
+      } else acc[status].push([current]);
+      return acc;
+    }, {});
   }
   async getOrder(id: string): Promise<any> {
     return (await db.collection('orders').doc(id).get()).data();
   }
 
+  async getOrdersByStatus(status: string) {
+    return (
+      await db.collection('orders').where('status', '==', status).get()
+    ).docs.map((doc) => doc.data());
+  }
   async updateOrderStatus(id: string, status: string) {
     return await db.collection('orders').doc(id).update({ status: status });
   }
@@ -61,13 +92,26 @@ export class FirestoreService {
       .update({ paymentStatus: status });
   }
 
-  async login(credentials: { email: string; password: string }) {
-    return (
+  async login(credentials: { email: string; password: string }): Promise<User> {
+    const user = (
       await db
         .collection('users')
         .where('email', '==', credentials.email)
         .where('password', '==', credentials.password)
         .get()
     ).docs[0]?.data();
+
+    return Object.keys(user).reduce((accu, val) => {
+      if (!accu) {
+        return (accu = {});
+      }
+      if (val === 'password') {
+        return accu;
+      }
+      return {
+        ...accu,
+        [val]: user[val],
+      };
+    }, {}) as User;
   }
 }

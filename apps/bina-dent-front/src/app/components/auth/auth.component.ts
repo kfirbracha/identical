@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClientModule } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -17,6 +17,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { Router } from '@angular/router';
+import { User } from '@bina-dent-workspace/interfaces';
+import { httpRoutes } from '../../shared/http/http.routes';
+import { HttpService } from '../../shared/http/http.service';
+import { AuthService } from '../../shared/services/auth/auth.service';
+
 @Component({
   selector: 'app-auth',
   templateUrl: './auth.component.html',
@@ -40,32 +46,42 @@ export class AuthComponent {
     this.form.valueChanges.subscribe((value) => {
       this.isFormError.set(false);
     });
-    this.http
-      .post('http://localhost:3000/api/auth/login', {
-        email: 'identicallabo@gmail.com',
-        password: 'Me@101020203030',
-      })
-      .subscribe((res) => {
-        console.log(res);
-      });
   }
-  http = inject(HttpClient);
+  http = inject(HttpService);
+  router = inject(Router);
+  authService = inject(AuthService);
   form = new FormGroup({
-    username: new FormControl<string | undefined>(undefined, [
+    username: new FormControl<string | undefined>('identicallabo@gmail.com', [
       Validators.required,
       Validators.maxLength(30),
     ]),
-    password: new FormControl<string | undefined>(undefined, [
+    password: new FormControl<string | undefined>('Me@101020203030', [
       Validators.required,
-      Validators.maxLength(10),
+      Validators.maxLength(20),
     ]),
   });
 
   isFormError = signal(false);
   public handleLogin() {
-    console.log(this.form.value);
     if (this.form.valid) {
       // HANDLE LOGIN
+      this.http
+        .post<
+          {
+            email: string;
+            password: string;
+          },
+          User
+        >(httpRoutes.AUTH, {
+          email: this.form.value.username as string,
+          password: this.form.value.password as string,
+        })
+        .subscribe((res) => {
+          if (res) {
+            this.authService.user.set(res);
+            this.router.navigate(['/dashboard']);
+          }
+        });
     } else {
       this.isFormError.set(true);
     }

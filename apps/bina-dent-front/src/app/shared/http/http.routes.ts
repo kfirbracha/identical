@@ -1,0 +1,7 @@
+export enum httpRoutes {
+  AUTH = 'auth/login',
+  AUTH_STATUS = 'auth/status',
+  ORDERS = 'orders',
+  FETCH_ORDERS = 'orders/fetch',
+  ORDERS_BY_STATUS = 'orders/get-orders-by-status',
+}

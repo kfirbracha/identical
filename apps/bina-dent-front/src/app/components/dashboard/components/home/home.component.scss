@@ -1,0 +1,41 @@
+:host {
+
+  .mdc-button {
+    background-color: #4D8DCB;
+    color: white;
+  }
+
+  .cards-container {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+
+
+    .card {
+      padding: 50px 0;
+      margin: 10px 10px;
+      max-width: 200px;
+      min-width: 200px;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      background-color: rgba(0, 0, 0, 0.1);
+      border-radius: 6px;
+
+      @media screen and (max-width: 500px) {
+
+        max-width: 150px !important;
+        min-width: 150px !important;
+      }
+    }
+
+  }
+
+
+  .color5 {
+    background-color: #4D8DCB;
+  }
+}

@@ -6,12 +6,17 @@ declare const module: any;
 import { NestFactory } from '@nestjs/core';
 
 import { http } from '@google-cloud/functions-framework';
+import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ExpressAdapter } from '@nestjs/platform-express';
 import express from 'express';
+import helmet from 'helmet';
 import { WinstonModule } from 'nest-winston';
 import * as winston from 'winston';
 import { AppModule } from './app/app.module';
+import compression = require('compression');
+import cookieParser = require('cookie-parser');
+import bodyParser = require('body-parser');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const ecsFormat = require('@elastic/ecs-winston-format');
 const server = express();
@@ -44,11 +49,43 @@ async function bootstrap(expressInstance: any) {
   );
   const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);
-  app.enableCors();
-
+  app.use(
+    compression({
+      level: 6,
+      filter: () => true,
+      threshold: 0,
+    })
+  );
+  app.enableCors({
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      return callback(null, true);
+    },
+    allowedHeaders: [
+      'X-Requested-With',
+      'privatekey',
+      'Content-Type',
+      'Content-Length',
+      'Authorization',
+      'Accept',
+      'X-Csrf-Token',
+      'Access-Control-Allow-Headers',
+      'Origin',
+      'Access-Control-Request-Headers',
+      'Baggage',
+      'Sentry-Trace',
+    ],
+    credentials: true,
+    optionsSuccessStatus: 200,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  });
+  app.use(cookieParser());
   const config = app.get(ConfigService);
   console.log('port is number ', config.get('PORT'));
 
+  app.use(helmet());
+  app.use(bodyParser.json({ limit: '5mb' }));
+  app.use(bodyParser.urlencoded({ limit: '5mb', extended: true }));
   // const port = process.env.PORT || 3000;
   // await app.listen(port);
   // Logger.log(
@@ -58,7 +95,8 @@ async function bootstrap(expressInstance: any) {
 }
 
 bootstrap(server).then(async (v) => {
-  console.log('Starting devepopment server on port ', process.env.PORT);
+  const logger = new Logger('bootstrap');
+  logger.log('Starting devepopment server on port ', process.env.PORT);
   await v.listen(process.env.PORT || 3000);
   if (module.hot) {
     module.hot.accept();

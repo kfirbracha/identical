@@ -9,11 +9,15 @@ export class OrdersService {
     return await this.firestoreService.createOrder(createOrderDto);
   }
 
-  async findAll() {
-    return await this.firestoreService.getAllOrders();
+  async findAll(id?: string) {
+    return await this.firestoreService.getAllOrders(id);
   }
 
   async findOne(id: string) {
     return await this.firestoreService.getOrder(id);
+  }
+
+  async findByStatus(status: string) {
+    return await this.firestoreService.getOrdersByStatus(status);
   }
 }

@@ -11,9 +11,14 @@ export class OrdersController {
     return await this.ordersService.create(createOrderDto);
   }
 
-  @Get()
-  async findAll() {
-    return await this.ordersService.findAll();
+  @Post('fetch')
+  async findAll(@Body() getOrders: { id: string }) {
+    return await this.ordersService.findAll(getOrders.id);
+  }
+
+  @Post('get-orders-by-status')
+  async findByStatus(@Body() getOrders: { status: string }) {
+    return await this.ordersService.findByStatus(getOrders.status);
   }
 
   @Get(':id')
