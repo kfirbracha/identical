@@ -15,7 +15,7 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@bina-dent-workspace/interfaces": ["libs/src/index.ts"]
+      "@bina-dent-workspace": ["libs/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

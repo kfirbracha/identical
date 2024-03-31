@@ -1,5 +1,5 @@
 import { Injectable, WritableSignal, signal } from '@angular/core';
-import { User } from '@bina-dent-workspace/interfaces';
+import { User } from '@bina-dent-workspace';
 @Injectable({
   providedIn: 'root',
 })

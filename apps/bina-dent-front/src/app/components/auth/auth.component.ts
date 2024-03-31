@@ -18,7 +18,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
-import { User } from '@bina-dent-workspace/interfaces';
+import { User } from '@bina-dent-workspace';
 import { httpRoutes } from '../../shared/http/http.routes';
 import { HttpService } from '../../shared/http/http.service';
 import { AuthService } from '../../shared/services/auth/auth.service';

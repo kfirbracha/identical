@@ -1,4 +1,4 @@
-import { User } from '@bina-dent-workspace/interfaces';
+import { User } from '@bina-dent-workspace';
 import { Injectable } from '@nestjs/common';
 import * as admin from 'firebase-admin';
 import * as serviceAccount from '../../assets/dental-d4473-firebase-adminsdk-5dbvd-1e533b5034.json';

@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { User } from '@bina-dent-workspace/interfaces';
+import { User } from '@bina-dent-workspace';
 import { firstValueFrom } from 'rxjs';
 import { httpRoutes } from '../http/http.routes';
 import { HttpService } from '../http/http.service';

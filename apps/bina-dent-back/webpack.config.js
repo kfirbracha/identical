@@ -8,6 +8,7 @@ module.exports = {
   devServer: {
     hot: true,
   },
+
   plugins: [
     new NxWebpackPlugin({
       target: 'node',
