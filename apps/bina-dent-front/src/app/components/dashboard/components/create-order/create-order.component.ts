@@ -57,11 +57,20 @@ export class CreateOrderComponent implements OnInit {
   }
 
   private createForm() {
-    const formGroup: { [key: string]: any } = {};
-    this.formFields.forEach((field) => {
-      formGroup[field.name] = [''];
-    });
-    this.form = this.fb.group(formGroup);
+    // const formGroup: { [key: string]: any } = {};
+    this.form = this.fb.group(
+      this.formFields.reduce((acc, field) => {
+        if (!acc) {
+          acc = {};
+        }
+        acc = {
+          ...acc,
+          [`${field.name}`]: [''],
+        };
+        return acc;
+      }, {})
+    );
+    // this.form = this.fb.group(formGroup);
     console.log(this.form);
   }
 }
