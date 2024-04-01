@@ -1,8 +1,14 @@
-<mat-card>
+<mat-card class="page-container">
+  <mat-card-title>
+    <div></div>
+  </mat-card-title>
+  <div class="container">
+    <p class="card-title">סטטוס הזמנות</p>
+    <button mat-raised-button (click)="handleNewOrderClick()">
+      הזמנה חדשה
+    </button>
+  </div>
   <mat-card-content>
-    <div class="container">
-      <button mat-raised-button>הזמנה חדשה</button>
-    </div>
     <div class="cards-container">
       @for(card of getObjectKeys();let index = $index; track card){
       <div
@@ -15,4 +21,9 @@
       }
     </div>
   </mat-card-content>
+  <mat-card-footer>
+    <div class="orders-quick-view-container">
+      <app-orders-quick-view></app-orders-quick-view>
+    </div>
+  </mat-card-footer>
 </mat-card>

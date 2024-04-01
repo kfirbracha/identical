@@ -4,4 +4,5 @@ export enum httpRoutes {
   ORDERS = 'orders',
   FETCH_ORDERS = 'orders/fetch',
   ORDERS_BY_STATUS = 'orders/get-orders-by-status',
+  FORM_FIELDS = 'orders/form-fields',
 }

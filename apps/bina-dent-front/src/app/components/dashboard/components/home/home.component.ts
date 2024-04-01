@@ -14,6 +14,7 @@ import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
 import { DashboardService } from '../../dashboard.service';
+import { OrdersQuickViewComponent } from '../orders-quick-view/orders-quick-view.component';
 
 interface Cards {
   [key: string]: any;
@@ -21,7 +22,13 @@ interface Cards {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, MatCardModule, MatCardModule, MatButtonModule],
+  imports: [
+    CommonModule,
+    MatCardModule,
+    MatCardModule,
+    MatButtonModule,
+    OrdersQuickViewComponent,
+  ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
 })
@@ -66,6 +73,12 @@ export class HomeComponent implements OnInit {
   handleCardClick(key: string) {
     this.dashboardService.status.set(key);
     this.router.navigate(['orders'], {
+      relativeTo: this.activatedRoute,
+    });
+  }
+
+  handleNewOrderClick() {
+    this.router.navigate(['create-order'], {
       relativeTo: this.activatedRoute,
     });
   }

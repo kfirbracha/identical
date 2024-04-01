@@ -20,4 +20,8 @@ export class OrdersService {
   async findByStatus(status: string) {
     return await this.firestoreService.getOrdersByStatus(status);
   }
+
+  async getFormFields() {
+    return await this.firestoreService.getFormFields();
+  }
 }

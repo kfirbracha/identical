@@ -55,13 +55,14 @@ export class FirestoreService {
   }
 
   async getAllOrders(id?: string): Promise<any> {
-    console.log({ id });
-
     const orders = id
       ? (
           await db.collection('orders').where('userid', '==', id).get()
         ).docs.map((doc) => doc.data())
       : (await db.collection('orders').get()).docs.map((doc) => doc.data());
+
+    //TODO: add pagination - by 25
+    // (await db.collection('orders').startAfter(orders[orders.length-1].id).limit(25).get()).docs.map((doc) => doc.data());
 
     return orders.reduce((acc, current) => {
       const { status } = current;
@@ -113,5 +114,11 @@ export class FirestoreService {
         [val]: user[val],
       };
     }, {}) as User;
+  }
+
+  async getFormFields() {
+    return (await db.collection('form-fields').get()).docs.map((doc) =>
+      doc.data()
+    );
   }
 }

@@ -1,0 +1,30 @@
+@if (form) {
+
+<form [formGroup]="form">
+  <div>
+    @for (field of formFields; track $index) {
+    <p>{{ field.name + ' ' + field.type }}</p>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ field.placeholder }}</mat-label>
+      <ng-container [ngSwitch]="field.type">
+        <mat-select *ngSwitchCase="'select'" [formControlName]="field.name">
+          @for (option of field.options; track $index) {
+          <mat-option [value]="option.value">
+            {{ option.label }}
+          </mat-option>
+          }
+        </mat-select>
+        <input
+          matInput
+          *ngSwitchDefault
+          [formControlName]="field.name"
+          [placeholder]="field.placeholder"
+        />
+      </ng-container>
+    </mat-form-field>
+    }
+  </div>
+  <button mat-raised-button type="submit">Submit</button>
+</form>
+
+}

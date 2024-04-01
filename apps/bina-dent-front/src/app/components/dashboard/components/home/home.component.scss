@@ -2,6 +2,32 @@
 
 :host {
 
+  .page-container {
+
+
+    .container {
+      align-items: center;
+      display: flex;
+      justify-content: space-between;
+      padding-bottom: 20px;
+      padding-right: 23px;
+      padding-left: 23px;
+    }
+
+    @media screen and (max-width: 500px) {
+      padding: 0;
+      box-shadow: none !important;
+
+    }
+  }
+
+  .mat-mdc-card-content {
+    @media screen and (max-width: 500px) {
+
+      padding: 0;
+    }
+  }
+
   .mdc-button {
     background-color: $primary;
     color: white;
@@ -29,8 +55,8 @@
 
       @media screen and (max-width: 500px) {
 
-        max-width: 150px !important;
-        min-width: 150px !important;
+        max-width: 120px !important;
+        min-width: 120px !important;
       }
     }
 
@@ -49,4 +75,7 @@
   }
 
 
+  .orders-quick-view-container {
+    margin-top: 50px;
+  }
 }

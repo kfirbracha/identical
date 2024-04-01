@@ -12,7 +12,13 @@ export class OrdersController {
   }
 
   @Post('fetch')
-  async findAll(@Body() getOrders: { id: string }) {
+  async findAll(
+    @Body()
+    getOrders: {
+      id: string;
+      pagination?: { lastPage: number; limit: number };
+    }
+  ) {
     return await this.ordersService.findAll(getOrders.id);
   }
 
@@ -24,5 +30,10 @@ export class OrdersController {
   @Get(':id')
   async findOne(@Param('id') id: string) {
     return await this.ordersService.findOne(id);
+  }
+
+  @Post('form-fields')
+  async getFormFields() {
+    return await this.ordersService.getFormFields();
   }
 }
