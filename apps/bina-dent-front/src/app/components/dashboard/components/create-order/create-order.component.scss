@@ -1,3 +1,37 @@
+@import '../../../../app.component.scss';
+
 :host {
   display: block;
+
+  .form-fields-container {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    &>* {
+      // flex: 1;
+      width: 30%;
+    }
+
+
+    @media screen and (max-width:1000px) {
+      &>* {
+        width: 45%;
+      }
+    }
+
+    @media screen and (max-width:700px) {
+      align-items: center;
+      justify-content: center;
+
+      &>* {
+        width: 100%;
+      }
+    }
+  }
+
+  .submit-button {
+    background-color: $primary;
+    color: white;
+  }
 }

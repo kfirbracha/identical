@@ -1,12 +1,28 @@
-@if (form) {
+@if (formFields?.length && form && form.controls) {
 
-<form [formGroup]="form">
-  <div>
+<form [formGroup]="form" (submit)="handleFormSubmit()">
+  <div class="form-fields-container">
     @for (field of formFields; track $index) {
-    <p>{{ field.name + ' ' + field.type }}</p>
+
     <mat-form-field appearance="outline">
       <mat-label>{{ field.placeholder }}</mat-label>
-      <ng-container [ngSwitch]="field.type">
+      @if(field.type === 'select'){
+      <mat-select [formControlName]="field.name">
+        @for (option of field.options; track $index) {
+
+        <mat-option [value]="option.value">
+          {{ option.label }}
+        </mat-option>
+        }
+      </mat-select>
+      }@else {
+      <input
+        matInput
+        [formControlName]="field.name"
+        [placeholder]="field.placeholder"
+      />
+      }
+      <!-- <ng-container [ngSwitch]="field.type">
         <mat-select *ngSwitchCase="'select'" [formControlName]="field.name">
           @for (option of field.options; track $index) {
           <mat-option [value]="option.value">
@@ -14,17 +30,12 @@
           </mat-option>
           }
         </mat-select>
-        <input
-          matInput
-          *ngSwitchDefault
-          [formControlName]="field.name"
-          [placeholder]="field.placeholder"
-        />
-      </ng-container>
+      </ng-container> -->
+      <!-- *ngSwitchDefault -->
     </mat-form-field>
     }
   </div>
-  <button mat-raised-button type="submit">Submit</button>
+  <button class="submit-button" mat-raised-button type="submit">Submit</button>
 </form>
 
 }

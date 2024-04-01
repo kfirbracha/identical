@@ -117,8 +117,8 @@ export class FirestoreService {
   }
 
   async getFormFields() {
-    return (await db.collection('form-fields').get()).docs.map((doc) =>
-      doc.data()
-    );
+    return (
+      await db.collection('form-fields').orderBy('order', 'asc').get()
+    ).docs.map((doc) => doc.data());
   }
 }
