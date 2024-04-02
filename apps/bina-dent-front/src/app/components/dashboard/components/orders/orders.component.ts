@@ -89,7 +89,7 @@ export class OrdersComponent implements OnInit {
   }
 
   onStatusChange(event: MatSelectChange) {
-    console.log(event);
+    console.log(event, 'event');
     this.selectedStatus = event.value;
   }
 
