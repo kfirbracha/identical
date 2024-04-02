@@ -2,6 +2,10 @@
 
 :host {
 
+  .logo {
+    cursor: pointer;
+  }
+
   mat-toolbar {
     background-color: $primary;
     color: white;

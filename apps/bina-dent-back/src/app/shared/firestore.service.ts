@@ -1,5 +1,5 @@
 import { User } from '@bina-dent-workspace';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import * as admin from 'firebase-admin';
 import * as serviceAccount from '../../assets/dental-d4473-firebase-adminsdk-5dbvd-1e533b5034.json';
 // const firebaseConfig = {
@@ -17,6 +17,8 @@ admin.initializeApp({
 const db = admin.firestore();
 @Injectable()
 export class FirestoreService {
+  private readonly logger = new Logger(FirestoreService.name);
+
   async createUser(user: any): Promise<void> {
     (await (await db.collection('users').add(user)).get()).data();
   }
@@ -47,7 +49,21 @@ export class FirestoreService {
   }
 
   async createOrder(order: any) {
-    return (await (await db.collection('orders').add(order)).get()).data();
+    const docId = (await db.collection('orders').add({})).id;
+    const docs = (await db.collection('orders').get()).docs.length;
+
+    const createdOrder = await db
+      .collection('orders')
+      .doc(docId)
+      .set({
+        ...order,
+        id: docId,
+        order: docs,
+        year: new Date().getFullYear(),
+        month: new Date().getMonth() + 1,
+      });
+
+    return createdOrder;
   }
 
   async updateOrder(id: string, order: any) {
@@ -120,5 +136,58 @@ export class FirestoreService {
     return (
       await db.collection('form-fields').orderBy('order', 'asc').get()
     ).docs.map((doc) => doc.data());
+  }
+
+  async getQuickViewData(data: {
+    pageSize: number;
+    pageIndex: number;
+    previousPageIndex: number;
+    userid?: string;
+    id?: string;
+  }) {
+    let query = db
+      .collection('orders')
+      .limit(data.pageSize)
+      .orderBy('order', 'asc');
+
+    console.log('QUICK VIEW');
+    if (data.pageIndex !== 0) {
+      console.log({
+        message: `pageIndex: ${data.pageIndex}`,
+        context: 'getQuickViewData',
+      });
+      const doc = await db.collection('orders').doc(data.id!).get();
+      console.log(doc.data()!.order);
+
+      if (data.pageIndex > data.previousPageIndex) {
+        query = query.startAfter(doc);
+      } else {
+        query = query.endBefore(data.id);
+      }
+    }
+
+    if (data.userid) {
+      // query = query.where('userid', '==', data.userid);
+    }
+    const length = (await db.collection('orders').get()).docs.length;
+    return {
+      length,
+      docs: (await query.get()).docs.map((doc) => {
+        const d = doc.data();
+        return Object.keys(d).reduce((accu: any, val: any) => {
+          if (!accu) {
+            accu = {};
+          }
+          if (val === 'id') {
+            accu = { ...accu, ticket: `#${d['order']}`, id: d[val] };
+          } else if (val === 'orderDetails') {
+            accu = { ...accu, ...d[val] };
+          } else {
+            accu = { ...accu, [val]: d[val] };
+          }
+          return accu;
+        }, {});
+      }),
+    };
   }
 }

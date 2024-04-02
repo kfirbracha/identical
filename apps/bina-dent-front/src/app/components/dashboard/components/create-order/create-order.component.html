@@ -9,7 +9,6 @@
       @if(field.type === 'select'){
       <mat-select [formControlName]="field.name">
         @for (option of field.options; track $index) {
-
         <mat-option [value]="option.value">
           {{ option.label }}
         </mat-option>
@@ -22,20 +21,17 @@
         [placeholder]="field.placeholder"
       />
       }
-      <!-- <ng-container [ngSwitch]="field.type">
-        <mat-select *ngSwitchCase="'select'" [formControlName]="field.name">
-          @for (option of field.options; track $index) {
-          <mat-option [value]="option.value">
-            {{ option.label }}
-          </mat-option>
-          }
-        </mat-select>
-      </ng-container> -->
-      <!-- *ngSwitchDefault -->
     </mat-form-field>
     }
   </div>
-  <button class="submit-button" mat-raised-button type="submit">Submit</button>
+  <button
+    class="submit-button"
+    [disabled]="disabled"
+    mat-raised-button
+    type="submit"
+  >
+    Submit
+  </button>
 </form>
 
 }

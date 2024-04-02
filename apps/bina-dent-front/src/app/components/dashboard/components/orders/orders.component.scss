@@ -16,4 +16,47 @@
   .color1 {
     background-color: blue;
   }
+
+  .outlined {
+    border: 1px solid #ced4da;
+    /* Change border color */
+    border-radius: 4px;
+    /* Add border radius */
+    padding: 8px;
+  }
+
+  .table-div {
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .select {
+    max-width: 50%;
+  }
+
+  .buttons-container {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    width: 100px;
+    max-width: 70%;
+
+    &>* {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      left: 100%;
+    }
+
+    .last-child {
+      right: 50px;
+    }
+
+    .first-child {
+      left: 0% !important;
+    }
+
+
+
+  }
 }

@@ -1,5 +1,6 @@
 import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { OrdersQuickViewComponent } from './orders-quick-view.component';
 
 describe('OrdersQuickViewComponent', () => {
@@ -8,7 +9,11 @@ describe('OrdersQuickViewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [OrdersQuickViewComponent, HttpClientModule],
+      imports: [
+        OrdersQuickViewComponent,
+        HttpClientModule,
+        NoopAnimationsModule,
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(OrdersQuickViewComponent);

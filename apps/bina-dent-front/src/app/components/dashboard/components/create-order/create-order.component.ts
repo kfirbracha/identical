@@ -12,6 +12,8 @@ import { MatOptionModule } from '@angular/material/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { OrderPaymentStatus, OrderStatus } from '@bina-dent-workspace';
+import { finalize } from 'rxjs';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
@@ -47,6 +49,7 @@ export class CreateOrderComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   form?: FormGroup;
   formFields!: FormField[];
+  disabled = false;
   ngOnInit(): void {
     this.http.post(httpRoutes.FORM_FIELDS).subscribe((res) => {
       this.formFields = res as FormField[];
@@ -66,10 +69,36 @@ export class CreateOrderComponent implements OnInit {
   }
 
   handleFormSubmit() {
-    this.http.post(httpRoutes.ORDERS, {
-      ...this.form?.value,
-      userId: this.authService.user,
-    });
+    this.disabled = true;
+    const amount = Object.keys(this.form?.value).reduce((acc, key) => {
+      if (!acc) {
+        acc = 0;
+      }
+      if (typeof +this.form?.value[key] === 'number') {
+        acc += +this.form?.value[key];
+      }
+      return acc;
+    }, 0);
+    console.log({ amount });
+
+    this.http
+      .post(httpRoutes.ORDERS, {
+        orderDetails: this.form?.value,
+        userId: this.authService.user,
+        status: OrderStatus.PENDING,
+        paymentStatus: OrderPaymentStatus.PENDING,
+        orderTotalPrice: amount,
+      })
+      .pipe(
+        finalize(() => {
+          this.disabled = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe((res) => {
+        console.log({ res });
+        this.disabled = false;
+      });
     console.log(this.form?.value);
   }
 }

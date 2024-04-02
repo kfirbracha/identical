@@ -24,4 +24,14 @@ export class OrdersService {
   async getFormFields() {
     return await this.firestoreService.getFormFields();
   }
+
+  async getQuickViewData(data: {
+    pageSize: number;
+    userid?: string;
+    pageIndex: number;
+    previousPageIndex: number;
+    id?: string;
+  }) {
+    return await this.firestoreService.getQuickViewData(data);
+  }
 }

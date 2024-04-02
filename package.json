@@ -18,7 +18,7 @@
     "@angular/router": "~17.2.0",
     "@angular/ssr": "~17.2.0",
     "@elastic/ecs-winston-format": "^1.5.3",
-    "@firebase/firestore": "^4.5.0",
+    "@firebase/firestore": "^4.5.1",
     "@google-cloud/functions-framework": "^3.3.0",
     "@nestjs/common": "^10.0.2",
     "@nestjs/config": "^3.2.1",

@@ -1,5 +1,6 @@
 import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { OrdersComponent } from './orders.component';
 
 describe('OrdersComponent', () => {
@@ -8,7 +9,7 @@ describe('OrdersComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [OrdersComponent, HttpClientModule],
+      imports: [OrdersComponent, HttpClientModule, NoopAnimationsModule],
     }).compileComponents();
 
     fixture = TestBed.createComponent(OrdersComponent);

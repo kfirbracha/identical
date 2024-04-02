@@ -36,4 +36,18 @@ export class OrdersController {
   async getFormFields() {
     return await this.ordersService.getFormFields();
   }
+
+  @Post('quick-view-data')
+  async quickViewData(
+    @Body()
+    data: {
+      pageSize: number;
+      pageIndex: number;
+      previousPageIndex: number;
+      userid?: string;
+      id?: string;
+    }
+  ) {
+    return await this.ordersService.getQuickViewData(data);
+  }
 }

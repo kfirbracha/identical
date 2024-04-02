@@ -1,1 +1,2 @@
+export * from './interfaces/status.interface';
 export * from './interfaces/user.interface';
