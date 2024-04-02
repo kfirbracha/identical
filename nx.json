@@ -59,6 +59,7 @@
     }
   },
   "nxCloudAccessToken": "NDk2NzVhY2QtNjk0ZC00YzlkLTk2YjQtMzZhZmFlNTEyMjU0fHJlYWQtd3JpdGU=",
+  "neverConnectToCloud": true,
   "plugins": [
     {
       "plugin": "@nx/webpack/plugin",
