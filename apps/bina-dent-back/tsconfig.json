@@ -15,7 +15,8 @@
     "emitDeclarationOnly": false,
     "esModuleInterop": true,
     "resolveJsonModule": true,
-    "composite": true
+    "composite": true,
+    "types": ["node","express","multer"]
   },
   "rules": {
     "quotes": ["error", "double"],

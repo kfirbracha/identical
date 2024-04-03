@@ -39,4 +39,5 @@ export interface OrderDetails {
   תותבות: string;
   נושא: string;
   rejectionNote?: string;
+  documentUrl?: string;
 }

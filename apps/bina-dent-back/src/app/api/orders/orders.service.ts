@@ -41,4 +41,8 @@ export class OrdersService {
   async updateOrder(data: CreateOrderDto) {
     return await this.firestoreService.updateOrder(data);
   }
+
+  async uploadFile(file: Express.Multer.File) {
+    return await this.firestoreService.uploadFile(file);
+  }
 }

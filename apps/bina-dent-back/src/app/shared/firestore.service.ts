@@ -1,7 +1,7 @@
 import { Order, User } from '@bina-dent-workspace';
 import { Injectable, Logger } from '@nestjs/common';
 import * as admin from 'firebase-admin';
-import * as serviceAccount from '../../assets/dental-d4473-firebase-adminsdk-5dbvd-1e533b5034.json';
+import * as serviceAccount from '../../assets/dental-d4473-firebase-adminsdk-5dbvd-23ae47a689.json';
 import { CreateOrderDto } from '../api/orders/dto/create-order.dto';
 // const firebaseConfig = {
 //   apiKey: 'AIzaSyDM9J9Beu4S6AycEZflR3shsEj9Kgd0AX8',
@@ -14,6 +14,7 @@ import { CreateOrderDto } from '../api/orders/dto/create-order.dto';
 // };
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount as admin.ServiceAccount),
+  storageBucket: 'gs://dental-d4473.appspot.com',
 });
 const db = admin.firestore();
 @Injectable()
@@ -210,5 +211,29 @@ export class FirestoreService {
         }, {});
       }),
     };
+  }
+
+  async uploadFile(file: Express.Multer.File) {
+    const bucket = admin.storage().bucket();
+    const time = Date.now();
+    console.log('PATH', file.path);
+    const blob = bucket.file(file.originalname + '-' + time);
+    blob.save(file.originalname + '-' + time, {
+      contentType: file.mimetype,
+    });
+
+    const url = await blob.getSignedUrl({
+      action: 'read',
+      expires: '2050-01-01',
+    });
+
+    // await new Promise((resolve, reject) => {
+    //   blobStream.once('error', reject);
+    //   blobStream.once('finish', resolve);
+    //   blobStream.end(file.buffer);
+    // });
+    console.log(url);
+
+    return { documentUrl: url[0] };
   }
 }

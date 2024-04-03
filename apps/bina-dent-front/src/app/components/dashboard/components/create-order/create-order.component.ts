@@ -15,7 +15,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { OrderPaymentStatus, OrderStatus, User } from '@bina-dent-workspace';
-import { finalize } from 'rxjs';
+import { finalize, firstValueFrom } from 'rxjs';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
@@ -54,7 +54,7 @@ export class CreateOrderComponent implements OnInit {
   private sanitizer = inject(DomSanitizer);
   private router = inject(Router);
   private user = this.authService.user() as User;
-
+  private file?: File;
   filePreview?: SafeResourceUrl;
   isPdfFile = false;
   isImageFile = false;
@@ -64,17 +64,6 @@ export class CreateOrderComponent implements OnInit {
   formFields!: FormField[];
   disabled = false;
   ngOnInit(): void {
-    if (Object.keys(this.route.snapshot.queryParams).length) {
-      if (
-        this.user?.id !== this.route.snapshot.queryParams['userId'] &&
-        this.user?.role !== 'admin'
-      ) {
-        this.router.navigate(['auth']);
-      }
-      if (this.route.snapshot.queryParams['rejectionNote']) {
-        this.rejectionNote = this.route.snapshot.queryParams['rejectionNote'];
-      }
-    }
     this.http.post(httpRoutes.FORM_FIELDS).subscribe((res) => {
       this.formFields = res as FormField[];
 
@@ -84,44 +73,66 @@ export class CreateOrderComponent implements OnInit {
   }
 
   private createForm() {
+    const isQueryExist =
+      Object.keys(this.route.snapshot.queryParams)?.length > 0;
+
+    if (isQueryExist) {
+      if (
+        this.user.id !== this.route.snapshot.queryParams['userId'] &&
+        this.user.role !== 'admin'
+      ) {
+        this.router.navigate(['auth']);
+      } else {
+        this.rejectionNote = this.route.snapshot.queryParams['rejectionNote'];
+      }
+    }
+    console.log(this.route.snapshot.queryParams);
+
     const formGroup: { [key: string]: any } = {};
     this.formFields.forEach((field) => {
-      formGroup[field.name] = [''];
+      if (
+        field.name === 'צירוף קבצים' &&
+        this.route.snapshot.queryParams[field.name]?.length
+      ) {
+        this.filePreview = this.sanitizer.bypassSecurityTrustResourceUrl(
+          this.route.snapshot.queryParams[field.name]
+        );
+        if (
+          this.route.snapshot.queryParams[field.name].includes('jpg') ||
+          this.route.snapshot.queryParams[field.name].includes('jpeg') ||
+          this.route.snapshot.queryParams[field.name].includes('png')
+        ) {
+          this.isImageFile = true;
+        } else {
+          this.isPdfFile = true;
+        }
+      }
+      formGroup[field.name] = [this.route.snapshot.queryParams[field.name]] ?? [
+        '',
+      ];
     });
+
     this.form = this.fb.group(formGroup);
   }
 
-  handleFormSubmit() {
+  async handleFormSubmit() {
     console.log('SUBMIT CLICKED ??');
     this.disabled = true;
-    const amount = Object.keys(this.form?.value).reduce((acc, key) => {
-      if (!acc) {
-        acc = 0;
-      }
-      if (typeof +this.form?.value[key] === 'number') {
-        acc += +this.form?.value[key];
-      }
-      return acc;
-    }, 0);
-    console.log({ amount });
 
-    this.http
-      .post(httpRoutes.ORDERS, {
-        orderDetails: this.form?.value,
-        userId: this.user?.id,
-        status: OrderStatus.PENDING,
-        paymentStatus: OrderPaymentStatus.PENDING,
-        orderTotalPrice: amount,
-      })
-      .pipe(
-        finalize(() => {
-          this.disabled = false;
-          this.cdr.markForCheck();
-        })
-      )
-      .subscribe((res) => {
-        this.disabled = false;
+    let document;
+    if (this.file) {
+      const formData = new FormData();
+      formData.append('file', this.file);
+      await firstValueFrom(
+        this.http.post(httpRoutes.UPLOAD_FILE, formData)
+      ).then((res) => {
+        console.log({ res });
+
+        this.sendFormDataToServer((res as any).documentUrl);
       });
+    } else {
+      this.sendFormDataToServer();
+    }
   }
 
   onDragOver(event: DragEvent) {
@@ -167,7 +178,39 @@ export class CreateOrderComponent implements OnInit {
       const fileType = file.type;
       this.isImageFile = fileType.startsWith('image');
       this.isPdfFile = fileType === 'application/pdf';
+      this.file = file;
       this.cdr.markForCheck();
     };
+  }
+
+  private sendFormDataToServer(documentUrl?: string) {
+    const amount = Object.keys(this.form?.value).reduce((acc, key) => {
+      if (!acc) {
+        acc = 0;
+      }
+      if (typeof +this.form?.value[key] === 'number') {
+        acc += +this.form?.value[key];
+      }
+      return acc;
+    }, 0);
+    console.log(documentUrl);
+
+    this.http
+      .post(httpRoutes.ORDERS, {
+        orderDetails: { ...this.form?.value, 'צירוף קבצים': documentUrl },
+        userId: this.user?.id,
+        status: OrderStatus.PENDING,
+        paymentStatus: OrderPaymentStatus.PENDING,
+        orderTotalPrice: amount,
+      })
+      .pipe(
+        finalize(() => {
+          this.disabled = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe((res) => {
+        this.disabled = false;
+      });
   }
 }
