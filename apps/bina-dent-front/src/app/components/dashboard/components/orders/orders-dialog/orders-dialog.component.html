@@ -1,0 +1,24 @@
+<h2 mat-dialog-title>סיבת דחייה</h2>
+
+<button
+  mat-icon-button
+  mat-dialog-close
+  aria-label="close"
+  class="close-button"
+>
+  <mat-icon>close</mat-icon>
+</button>
+<mat-dialog-content>
+  <textarea
+    matInput
+    (input)="handleInput($event)"
+    name="rejectionNote"
+    id="rejectionNore"
+    cols="30"
+    rows="10"
+  ></textarea>
+
+  <mat-dialog-actions class="actions">
+    <button mat-raised-button (click)="handleClose()">שמור</button>
+  </mat-dialog-actions>
+</mat-dialog-content>

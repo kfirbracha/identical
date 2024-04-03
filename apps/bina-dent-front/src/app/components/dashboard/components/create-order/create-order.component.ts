@@ -12,6 +12,8 @@ import { MatOptionModule } from '@angular/material/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { OrderPaymentStatus, OrderStatus } from '@bina-dent-workspace';
 import { finalize } from 'rxjs';
 import { httpRoutes } from '../../../../shared/http/http.routes';
@@ -37,6 +39,7 @@ interface FormField {
     MatInputModule,
     MatButtonModule,
     MatSelectModule,
+    RouterModule,
   ],
   templateUrl: './create-order.component.html',
   styleUrl: './create-order.component.scss',
@@ -47,10 +50,23 @@ export class CreateOrderComponent implements OnInit {
   private http = inject(HttpService);
   private authService = inject(AuthService);
   private cdr = inject(ChangeDetectorRef);
+  private route = inject(ActivatedRoute);
+  private sanitizer = inject(DomSanitizer);
+  filePreview?: SafeResourceUrl;
+  isPdfFile = false;
+  isImageFile = false;
+
+  rejectionNote?: string;
   form?: FormGroup;
   formFields!: FormField[];
   disabled = false;
   ngOnInit(): void {
+    if (Object.keys(this.route.snapshot.queryParams).length) {
+      console.log(this.route.snapshot.queryParams);
+      if (this.route.snapshot.queryParams['rejectionNote']) {
+        this.rejectionNote = this.route.snapshot.queryParams['rejectionNote'];
+      }
+    }
     this.http.post(httpRoutes.FORM_FIELDS).subscribe((res) => {
       this.formFields = res as FormField[];
       console.log(this.formFields);
@@ -100,5 +116,48 @@ export class CreateOrderComponent implements OnInit {
         this.disabled = false;
       });
     console.log(this.form?.value);
+  }
+
+  onDragOver(event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    event.dataTransfer!.dropEffect = 'copy';
+    (event.target as HTMLElement)?.classList.add('drag-over');
+  }
+
+  onDragLeave(event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    (event.target as HTMLElement).classList.remove('drag-over');
+  }
+
+  onDrop(event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    (event.target as HTMLElement).classList.remove('drag-over');
+
+    const files = event.dataTransfer!.files;
+    console.log('Dropped files:', files);
+    // Handle dropped files here
+  }
+
+  onFileSelected(event: Event) {
+    const inputElement = event.target as HTMLInputElement;
+    const files = inputElement.files;
+    console.log('Selected files:', files);
+    if (files?.[0]) {
+      const reader = new FileReader();
+      reader.readAsDataURL(files[0]);
+      reader.onload = () => {
+        this.filePreview = this.sanitizer.bypassSecurityTrustResourceUrl(
+          reader.result as string
+        );
+        const fileType = files[0].type;
+        this.isImageFile = fileType.startsWith('image');
+        this.isPdfFile = fileType === 'application/pdf';
+        this.cdr.markForCheck();
+      };
+    }
+    // Handle selected files here
   }
 }

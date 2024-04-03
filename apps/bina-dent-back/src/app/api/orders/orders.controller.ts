@@ -7,7 +7,7 @@ export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Post()
-  async create(@Body() createOrderDto: CreateOrderDto) {
+  async create(@Body() createOrderDto: any) {
     return await this.ordersService.create(createOrderDto);
   }
 
@@ -49,5 +49,10 @@ export class OrdersController {
     }
   ) {
     return await this.ordersService.getQuickViewData(data);
+  }
+
+  @Post('update-order')
+  async updateOrderStatus(@Body() data: CreateOrderDto) {
+    return await this.ordersService.updateOrder(data);
   }
 }

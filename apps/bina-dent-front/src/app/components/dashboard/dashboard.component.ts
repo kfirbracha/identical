@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterModule } from '@angular/router';
+import { LocalstorageService } from './../../shared/services/localstorage/localstorage.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -13,8 +14,9 @@ import { Router, RouterModule } from '@angular/router';
 })
 export class DashboardComponent {
   private router = inject(Router);
-
+  private localStorageService = inject(LocalstorageService);
   onLogoClick() {
+    this.localStorageService.clearOrderType();
     this.router.navigate(['/dashboard']);
   }
 }

@@ -1,5 +1,6 @@
 import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
 import { CreateOrderComponent } from './create-order.component';
 
 describe('CreateOrderComponent', () => {
@@ -9,6 +10,18 @@ describe('CreateOrderComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CreateOrderComponent, HttpClientModule],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              queryParams: {
+                title: 'Home',
+              },
+            },
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CreateOrderComponent);

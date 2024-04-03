@@ -1,7 +1,8 @@
-import { User } from '@bina-dent-workspace';
+import { OrderDetails, User } from '@bina-dent-workspace';
 import { Injectable, Logger } from '@nestjs/common';
 import * as admin from 'firebase-admin';
 import * as serviceAccount from '../../assets/dental-d4473-firebase-adminsdk-5dbvd-1e533b5034.json';
+import { CreateOrderDto } from '../api/orders/dto/create-order.dto';
 // const firebaseConfig = {
 //   apiKey: 'AIzaSyDM9J9Beu4S6AycEZflR3shsEj9Kgd0AX8',
 //   authDomain: 'dental-d4473.firebaseapp.com',
@@ -48,7 +49,7 @@ export class FirestoreService {
     await db.collection('users').doc(id).delete();
   }
 
-  async createOrder(order: any) {
+  async createOrder(order: OrderDetails) {
     const docId = (await db.collection('orders').add({})).id;
     const docs = (await db.collection('orders').get()).docs.length;
 
@@ -66,8 +67,23 @@ export class FirestoreService {
     return createdOrder;
   }
 
-  async updateOrder(id: string, order: any) {
-    return db.collection('orders').doc(id).update(order);
+  async updateOrder(data: CreateOrderDto) {
+    console.log(data);
+
+    const doc = (await db.collection('orders').doc(data.id!).get()).data();
+    return db
+      .collection('orders')
+      .doc(data.id!)
+      .set(
+        {
+          ...doc,
+          ...data,
+          orderDetails: { ...doc?.orderDetails, ...data.orderDetails },
+        },
+        {
+          merge: true,
+        }
+      );
   }
 
   async getAllOrders(id?: string): Promise<any> {
@@ -96,7 +112,22 @@ export class FirestoreService {
   async getOrdersByStatus(status: string) {
     return (
       await db.collection('orders').where('status', '==', status).get()
-    ).docs.map((doc) => doc.data());
+    ).docs.map((doc) => {
+      const d = doc.data();
+      return Object.keys(d).reduce((accu, val) => {
+        if (!accu) {
+          accu = {};
+        }
+        if (val === 'id') {
+          accu = { ...accu, ticket: `#${d['order']}`, id: d[val] };
+        } else if (val === 'orderDetails') {
+          accu = { ...accu, ...d[val] };
+        } else {
+          accu = { ...accu, [val]: d[val] };
+        }
+        return accu;
+      }, {});
+    });
   }
   async updateOrderStatus(id: string, status: string) {
     return await db.collection('orders').doc(id).update({ status: status });

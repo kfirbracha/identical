@@ -8,7 +8,7 @@ export class CookieMiddleware implements NestMiddleware {
     const cookie = req.cookies['s_l'];
     this.logger.log('Cookie Value : ', cookie);
 
-    if (!cookie) {
+    if (!cookie.length) {
       this.logger.log('Not Authenticated');
       res.status(401).send('Not Authenticated');
     } else {

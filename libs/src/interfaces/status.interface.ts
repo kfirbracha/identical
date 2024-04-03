@@ -3,6 +3,7 @@ export enum OrderStatus {
   COMPLETE = 'complete',
   CANCELLED = 'cancelled',
   PROCESSING = 'processing',
+  REJECTED = 'rejected',
 }
 
 export enum OrderPaymentStatus {

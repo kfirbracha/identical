@@ -6,4 +6,5 @@ export enum httpRoutes {
   ORDERS_BY_STATUS = 'orders/get-orders-by-status',
   FORM_FIELDS = 'orders/form-fields',
   QUICK_VIEW_DATA = 'orders/quick-view-data',
+  UPDATE_ORDER_STATUS = 'orders/update-order',
 }

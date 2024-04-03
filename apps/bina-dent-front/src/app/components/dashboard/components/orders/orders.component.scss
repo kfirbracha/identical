@@ -1,5 +1,66 @@
+@import '../../../../app.component.scss';
+
 :host {
   display: block;
+
+  .table-container {
+    width: 100%;
+    overflow-x: scroll;
+    scrollbar-color: #ccc transparent;
+    /* Adjust scrollbar color as needed */
+    scrollbar-width: thin;
+
+    /* Adjust scrollbar width as needed */
+    @media screen and (max-width:600px) {
+      max-height: 89vh;
+
+    }
+  }
+
+  .link {
+    text-decoration: underline;
+    color: $primary;
+    cursor: pointer;
+  }
+
+  /* Apply custom scrollbar styles */
+  .table-container::-webkit-scrollbar {
+    width: 10px;
+    position: absolute;
+    left: 0;
+    /* Adjust scrollbar width as needed */
+  }
+
+  .table-container::-webkit-scrollbar-track {
+    background: transparent;
+    /* Adjust scrollbar track color as needed */
+  }
+
+  .table-container::-webkit-scrollbar-thumb {
+    background-color: #ccc;
+    /* Adjust scrollbar thumb color as needed */
+    border-radius: 5px;
+    /* Adjust scrollbar thumb border radius as needed */
+  }
+
+  mat-table {
+    width: 100%;
+  }
+
+  @media screen and (max-width:600px) {
+
+    .mat-header-row,
+    .mat-row {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .mat-cell,
+    .mat-header-cell {
+      flex-basis: 100%;
+      max-width: 100%;
+    }
+  }
 
   .color1 {
     background-color: blue;
@@ -37,26 +98,27 @@
   .buttons-container {
     position: relative;
     display: flex;
-    justify-content: space-between;
-    width: 100px;
-    max-width: 70%;
+    justify-content: space-around;
 
-    &>* {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      left: 100%;
+    // &>* {
+    //   position: absolute;
+    //   top: 50%;
+    //   transform: translateY(-50%);
+    //   left: 100%;
+    // }
+
+    // .last-child {
+    //   right: 50px;
+    // }
+
+    // .first-child {
+    //   left: 0% !important;
+    // }
+
+
+    .edit-button {
+      background-color: $primary;
+      color: white;
     }
-
-    .last-child {
-      right: 50px;
-    }
-
-    .first-child {
-      left: 0% !important;
-    }
-
-
-
   }
 }

@@ -15,6 +15,7 @@ import { HttpService } from '../../../../shared/http/http.service';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
 import { DashboardService } from '../../dashboard.service';
 import { OrdersQuickViewComponent } from '../orders-quick-view/orders-quick-view.component';
+import { LocalstorageService } from './../../../../shared/services/localstorage/localstorage.service';
 
 interface Cards {
   [key: string]: any;
@@ -38,6 +39,7 @@ export class HomeComponent implements OnInit {
   dashboardService = inject(DashboardService);
   router = inject(Router);
   activatedRoute = inject(ActivatedRoute);
+  localStorageService = inject(LocalstorageService);
   ngOnInit(): void {
     const user = this.authService.user() as User;
     this.http
@@ -72,6 +74,7 @@ export class HomeComponent implements OnInit {
   }
   handleCardClick(key: string) {
     this.dashboardService.status.set(key);
+    this.localStorageService.setOrderType(key);
     this.router.navigate(['orders'], {
       relativeTo: this.activatedRoute,
     });

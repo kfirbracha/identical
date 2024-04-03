@@ -9,15 +9,18 @@ import {
   signal,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { User } from '@bina-dent-workspace';
+import { Router, RouterModule } from '@angular/router';
+import { OrderStatus, User } from '@bina-dent-workspace';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
 import { DashboardService } from '../../dashboard.service';
-
+import { LocalstorageService } from './../../../../shared/services/localstorage/localstorage.service';
+import { OrdersDialogComponent } from './orders-dialog/orders-dialog.component';
 @Component({
   selector: 'app-orders',
   standalone: true,
@@ -27,6 +30,8 @@ import { DashboardService } from '../../dashboard.service';
     MatSortModule,
     MatSelectModule,
     MatButtonModule,
+    MatDialogModule,
+    RouterModule,
   ],
   templateUrl: './orders.component.html',
   styleUrl: './orders.component.scss',
@@ -35,20 +40,22 @@ import { DashboardService } from '../../dashboard.service';
 export class OrdersComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private authService = inject(AuthService);
+  private dialog = inject(MatDialog);
+  private localStorageService = inject(LocalstorageService);
+  private router = inject(Router);
   isAdmin = (this.authService.user() as User).role === 'admin'; // or false, based on your application logic
   editRowIndex = -1;
-  statuses = [
-    { value: 'pending', viewValue: 'Pending' },
-    { value: 'processing', viewValue: 'Processing' },
-    { value: 'completed', viewValue: 'Completed' },
-  ];
+  statuses = Object.keys(OrderStatus).map((key) => ({
+    value: OrderStatus[key as keyof typeof OrderStatus],
+    viewValue: OrderStatus[key as keyof typeof OrderStatus],
+  }));
+
   dataSource = new MatTableDataSource<any>();
   length = 0;
   displayedColumns: string[] = [
     'ticket',
     'paymentStatus',
     'status',
-    'id',
     'orderTotalPrice',
     'edit',
   ]; // Include 'id' column
@@ -60,7 +67,7 @@ export class OrdersComponent implements OnInit {
   ngOnInit(): void {
     this.http
       .post(httpRoutes.ORDERS_BY_STATUS, {
-        status: 'pending',
+        status: this.localStorageService.getOrderType(),
         //  this.dashboardService.status(),
       })
       .subscribe((res) => {
@@ -85,7 +92,7 @@ export class OrdersComponent implements OnInit {
   }
 
   isEditMode(index: number): boolean {
-    return this.editRowIndex === index;
+    return this.editRowIndex === index && this.isAdmin;
   }
 
   onStatusChange(event: MatSelectChange) {
@@ -95,15 +102,65 @@ export class OrdersComponent implements OnInit {
 
   onSaveChanges(element: any, rowIndex: number) {
     this.toggleEdit(element, rowIndex);
+    const { id, order, paymentStatus } = element;
+    if (this.selectedStatus === 'rejected') {
+      this.dialog
+        .open(OrdersDialogComponent, {
+          width: '300px',
+        })
+        .afterClosed()
+        .subscribe((res) => {
+          console.log(res);
+
+          if (res) {
+            this.updateOrder(
+              element,
+              id,
+              order,
+              paymentStatus,
+              res.rejectionNote
+            );
+          }
+        });
+    } else {
+      this.updateOrder(element, id, order, paymentStatus);
+    }
+
+    //TODO: ADD UPDATE ORDER STATUS API
+  }
+
+  private updateOrder(
+    element: any,
+    id: string,
+    order: number,
+    paymentStatus: string,
+    rejectionNote?: string
+  ) {
     this.http
-      .post(httpRoutes.ORDERS, {
-        element,
+      .post(httpRoutes.UPDATE_ORDER_STATUS, {
+        id,
+        order,
+        paymentStatus,
+        orderDetails: { rejectionNote },
         status: this.selectedStatus,
       })
       .subscribe((res) => {
-        res;
+        console.log(res);
+        if (res) {
+          const newDataSource = this.dataSource.data.filter(
+            (item) => item.id !== element.id
+          );
+          this.dataSource.data = newDataSource;
+        }
       });
     this.selectedStatus = '';
-    //TODO: ADD UPDATE ORDER STATUS API
+  }
+
+  navigateToOrder(element: any) {
+    console.log(element);
+
+    this.router.navigate(['/dashboard/create-order'], {
+      queryParams: this.orders().find((order) => order.id === element.id),
+    });
   }
 }

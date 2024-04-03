@@ -4,7 +4,7 @@
   <div class="form-fields-container">
     @for (field of formFields; track $index) {
 
-    <mat-form-field appearance="outline">
+    <mat-form-field *ngIf="field.name !== 'צירוף קבצים'" appearance="outline">
       <mat-label>{{ field.placeholder }}</mat-label>
       @if(field.type === 'select'){
       <mat-select [formControlName]="field.name">
@@ -24,14 +24,68 @@
     </mat-form-field>
     }
   </div>
-  <button
-    class="submit-button"
-    [disabled]="disabled"
-    mat-raised-button
-    type="submit"
-  >
-    Submit
-  </button>
+  <div class="files-container">
+    <div
+      class="file-drop-area"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      @if (!filePreview) {
+      <p>העלאת קבצים</p>
+      }@else {
+      <p>תצוגה מקדימה</p>
+      }
+      <!-- <mat-form-field appearance="outline"> -->
+      <input
+        #fileInput
+        type="file"
+        style="display: none"
+        (change)="onFileSelected($event)"
+        formControlName="צירוף קבצים"
+      />
+      <button
+        class="file-button"
+        mat-button
+        color="primary"
+        (click)="fileInput.click()"
+      ></button>
+      <div class="preview-container">
+        @if(isImageFile){
+        <img [src]="filePreview" alt="Priview" />
+        }@else if(isPdfFile){
+        <embed [src]="filePreview" type="application/pdf" class="pdf-View" />
+        }
+      </div>
+      <!-- </mat-form-field> -->
+    </div>
+  </div>
+  <div class="buttom-container">
+    @if (rejectionNote) {
+    <div class="rejection-container">
+      <mat-label>סיבת דחייה</mat-label>
+      <textarea
+        matInput
+        class="rejection-note"
+        name="rejectionNote"
+        id="rejectionNore"
+        cols="30"
+        disabled="true"
+        rows="10"
+        >{{ rejectionNote }}</textarea
+      >
+    </div>
+    }
+
+    <button
+      class="submit-button"
+      [disabled]="disabled"
+      mat-raised-button
+      type="submit"
+    >
+      Submit
+    </button>
+  </div>
 </form>
 
 }
