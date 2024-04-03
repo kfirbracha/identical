@@ -8,6 +8,7 @@ export interface BaseOrder {
   order: number;
   year: number;
   month: number;
+  userId: string;
 }
 
 export interface Order extends BaseOrder {

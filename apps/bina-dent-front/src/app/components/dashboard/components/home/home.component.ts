@@ -41,25 +41,7 @@ export class HomeComponent implements OnInit {
   activatedRoute = inject(ActivatedRoute);
   localStorageService = inject(LocalstorageService);
   ngOnInit(): void {
-    const user = this.authService.user() as User;
-    this.http
-      .post<
-        { id: string | null },
-        {
-          opened: [];
-          completed: [];
-          pending: [];
-          inProgress: [];
-          delayed: [];
-        }
-      >(httpRoutes.FETCH_ORDERS, {
-        id: user.role === 'admin' ? null : user.id,
-      })
-      .subscribe((res) => {
-        this.cards.set({ ...this.cards(), ...res });
-      });
-
-    this.http.post(httpRoutes.ORDERS);
+    this.getOrdersByDate();
   }
   cards: WritableSignal<Cards> = signal({
     opened: [],
@@ -84,5 +66,27 @@ export class HomeComponent implements OnInit {
     this.router.navigate(['create-order'], {
       relativeTo: this.activatedRoute,
     });
+  }
+
+  getOrdersByDate(month?: string, year?: string) {
+    const user = this.authService.user() as User;
+    this.http
+      .post<
+        { id: string | null; month?: string; year?: string },
+        {
+          opened: [];
+          completed: [];
+          pending: [];
+          inProgress: [];
+          delayed: [];
+        }
+      >(httpRoutes.FETCH_ORDERS, {
+        id: user.role === 'admin' ? null : user.id,
+        month,
+        year,
+      })
+      .subscribe((res) => {
+        this.cards.set({ ...this.cards(), ...res });
+      });
   }
 }

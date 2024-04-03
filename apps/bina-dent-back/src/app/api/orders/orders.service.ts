@@ -1,4 +1,4 @@
-import { OrderDetails } from '@bina-dent-workspace';
+import { Order } from '@bina-dent-workspace';
 import { Injectable } from '@nestjs/common';
 import { FirestoreService } from './../../shared/firestore.service';
 import { CreateOrderDto } from './dto/create-order.dto';
@@ -6,7 +6,7 @@ import { CreateOrderDto } from './dto/create-order.dto';
 @Injectable()
 export class OrdersService {
   constructor(private firestoreService: FirestoreService) {}
-  async create(createOrderDto: OrderDetails) {
+  async create(createOrderDto: Order) {
     return await this.firestoreService.createOrder(createOrderDto);
   }
 
@@ -32,6 +32,8 @@ export class OrdersService {
     pageIndex: number;
     previousPageIndex: number;
     id?: string;
+    month?: number;
+    year?: string;
   }) {
     return await this.firestoreService.getQuickViewData(data);
   }

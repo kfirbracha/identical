@@ -1,6 +1,6 @@
 @if (formFields?.length && form && form.controls) {
 
-<form [formGroup]="form" (submit)="handleFormSubmit()">
+<form [formGroup]="form">
   <div class="form-fields-container">
     @for (field of formFields; track $index) {
 
@@ -25,6 +25,21 @@
     }
   </div>
   <div class="files-container">
+    @if (rejectionNote) {
+    <div class="rejection-container">
+      <mat-label>סיבת דחייה</mat-label>
+      <textarea
+        matInput
+        class="rejection-note"
+        name="rejectionNote"
+        id="rejectionNore"
+        cols="30"
+        disabled="true"
+        rows="10"
+        >{{ rejectionNote }}</textarea
+      >
+    </div>
+    }
     <div
       class="file-drop-area"
       (dragover)="onDragOver($event)"
@@ -60,26 +75,11 @@
       <!-- </mat-form-field> -->
     </div>
   </div>
-  <div class="buttom-container">
-    @if (rejectionNote) {
-    <div class="rejection-container">
-      <mat-label>סיבת דחייה</mat-label>
-      <textarea
-        matInput
-        class="rejection-note"
-        name="rejectionNote"
-        id="rejectionNore"
-        cols="30"
-        disabled="true"
-        rows="10"
-        >{{ rejectionNote }}</textarea
-      >
-    </div>
-    }
 
+  <div class="buttom-container">
     <button
       class="submit-button"
-      [disabled]="disabled"
+      (click)="handleFormSubmit()"
       mat-raised-button
       type="submit"
     >

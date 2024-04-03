@@ -35,14 +35,14 @@
             </mat-select>
           </div>
         </ng-container>
+        <ng-container *ngIf="column === 'status' && !isEditMode(rowIndex)">
+          <div class="table-div">
+            {{ element[column] }}
+          </div>
+        </ng-container>
         <!-- Render cell value if not in edit mode or not isAdmin -->
         <ng-container
-          *ngIf="
-            (column !== 'status' &&
-              column !== 'ticket' &&
-              !isEditMode(rowIndex)) ||
-            !isAdmin
-          "
+          *ngIf="(column !== 'status' && column !== 'ticket') || !isAdmin"
         >
           <div class="table-div">
             {{ element[column] }}

@@ -46,6 +46,8 @@ export class OrdersController {
       previousPageIndex: number;
       userid?: string;
       id?: string;
+      month?: number;
+      year?: string;
     }
   ) {
     return await this.ordersService.getQuickViewData(data);

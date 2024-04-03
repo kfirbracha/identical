@@ -1,4 +1,4 @@
-import { OrderDetails, User } from '@bina-dent-workspace';
+import { Order, User } from '@bina-dent-workspace';
 import { Injectable, Logger } from '@nestjs/common';
 import * as admin from 'firebase-admin';
 import * as serviceAccount from '../../assets/dental-d4473-firebase-adminsdk-5dbvd-1e533b5034.json';
@@ -49,10 +49,11 @@ export class FirestoreService {
     await db.collection('users').doc(id).delete();
   }
 
-  async createOrder(order: OrderDetails) {
+  async createOrder(order: Order) {
     const docId = (await db.collection('orders').add({})).id;
     const docs = (await db.collection('orders').get()).docs.length;
 
+    console.log(order);
     const createdOrder = await db
       .collection('orders')
       .doc(docId)
@@ -175,30 +176,19 @@ export class FirestoreService {
     previousPageIndex: number;
     userid?: string;
     id?: string;
+    month?: number;
+    year?: string;
   }) {
-    let query = db
-      .collection('orders')
-      .limit(data.pageSize)
-      .orderBy('order', 'asc');
+    let query = db.collection('orders').orderBy('order', 'asc');
 
-    console.log('QUICK VIEW');
-    if (data.pageIndex !== 0) {
-      console.log({
-        message: `pageIndex: ${data.pageIndex}`,
-        context: 'getQuickViewData',
-      });
-      const doc = await db.collection('orders').doc(data.id!).get();
-      console.log(doc.data()!.order);
-
-      if (data.pageIndex > data.previousPageIndex) {
-        query = query.startAfter(doc);
-      } else {
-        query = query.endBefore(data.id);
-      }
+    if (data.month) {
+      query = query.where('month', '==', data.month);
     }
-
+    if (data.year) {
+      query = query.where('year', '==', data.year);
+    }
     if (data.userid) {
-      // query = query.where('userid', '==', data.userid);
+      query = query.where('userid', '==', data.userid);
     }
     const length = (await db.collection('orders').get()).docs.length;
     return {

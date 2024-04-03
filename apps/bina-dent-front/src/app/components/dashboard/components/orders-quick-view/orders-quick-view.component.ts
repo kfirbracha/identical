@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -7,6 +8,14 @@ import {
   WritableSignal,
   inject,
 } from '@angular/core';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { provideMomentDateAdapter } from '@angular/material-moment-adapter';
+import { MatNativeDateModule } from '@angular/material/core';
+import {
+  MatDatepicker,
+  MatDatepickerModule,
+} from '@angular/material/datepicker';
+import { MatInputModule } from '@angular/material/input';
 import {
   MatPaginator,
   MatPaginatorModule,
@@ -15,18 +24,44 @@ import {
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { User } from '@bina-dent-workspace';
+import * as moment from 'moment';
+import { Moment } from 'moment';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
+export const MY_FORMATS = {
+  parse: {
+    dateInput: 'MM/YYYY',
+  },
+  display: {
+    dateInput: 'MM/YYYY',
+    monthYearLabel: 'MMM YYYY',
+    dateA11yLabel: 'LL',
+    monthYearA11yLabel: 'MMMM YYYY',
+  },
+};
 @Component({
   selector: 'app-orders-quick-view',
   standalone: true,
-  imports: [CommonModule, MatTableModule, MatPaginatorModule, MatSortModule],
+  imports: [
+    CommonModule,
+    MatTableModule,
+    MatPaginatorModule,
+    MatSortModule,
+    MatDatepickerModule,
+    MatInputModule,
+    FormsModule,
+    ReactiveFormsModule,
+    MatNativeDateModule,
+  ],
+  providers: [provideMomentDateAdapter(MY_FORMATS)],
   templateUrl: './orders-quick-view.component.html',
   styleUrl: './orders-quick-view.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrdersQuickViewComponent implements AfterViewInit {
+  date = new FormControl(moment());
+
   dataSource = new MatTableDataSource<any>();
   length = 0;
   displayedColumns: string[] = [
@@ -77,12 +112,15 @@ export class OrdersQuickViewComponent implements AfterViewInit {
             ? null
             : (this.authService.user() as User).id,
         id,
+        month: this.date.value ? this.date.value?.month() + 1 : undefined,
+        year: this.date.value?.year() ?? undefined,
       })
       .subscribe((res) => {
         this.dataSource.data = (res as any).docs;
         this.length = (res as any).length;
         this.dataSource.sort = this.sort;
         this.paginator.length = (res as any).length;
+        this.dataSource.paginator = this.paginator;
       });
   }
 
@@ -109,5 +147,18 @@ export class OrdersQuickViewComponent implements AfterViewInit {
         ? this.dataSource.data[this.dataSource.data.length - 1].id
         : this.dataSource.data[0].id
     );
+  }
+
+  setMonthAndYear(
+    normalizedMonthAndYear: Moment,
+    datepicker: MatDatepicker<Moment>
+  ) {
+    const ctrlValue = this.date.value ?? moment();
+    ctrlValue.month(normalizedMonthAndYear.month());
+    ctrlValue.year(normalizedMonthAndYear.year());
+    this.date.setValue(ctrlValue);
+    datepicker.close();
+    this.loadData();
+    console.log(this.date);
   }
 }

@@ -1,3 +1,25 @@
+<hr />
+
+<h2 ד>סטטוס הזמנות</h2>
+<div class="datepicker-container">
+  <div class="padding-container">
+    <mat-label>בחר חודש להצגה</mat-label>
+    <mat-form-field appearance="outline">
+      <input
+        matInput
+        [matDatepicker]="picker"
+        placeholder="בחר חודש"
+        [formControl]="date"
+      />
+      <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker
+        #picker
+        startView="multi-year"
+        (monthSelected)="setMonthAndYear($event, picker)"
+      ></mat-datepicker>
+    </mat-form-field>
+  </div>
+</div>
 @if (dataSource.data) {
 
 <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
@@ -13,7 +35,8 @@
 
 <mat-paginator
   [pageSizeOptions]="[5, 10, 25, 100]"
-  (page)="onSort($event)"
+  pageSize="5"
 ></mat-paginator>
+<!-- (page)="onSort($event)" -->
 
 }

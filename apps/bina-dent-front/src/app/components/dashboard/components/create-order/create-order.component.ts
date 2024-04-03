@@ -13,8 +13,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { ActivatedRoute, RouterModule } from '@angular/router';
-import { OrderPaymentStatus, OrderStatus } from '@bina-dent-workspace';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { OrderPaymentStatus, OrderStatus, User } from '@bina-dent-workspace';
 import { finalize } from 'rxjs';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
@@ -52,6 +52,9 @@ export class CreateOrderComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private route = inject(ActivatedRoute);
   private sanitizer = inject(DomSanitizer);
+  private router = inject(Router);
+  private user = this.authService.user() as User;
+
   filePreview?: SafeResourceUrl;
   isPdfFile = false;
   isImageFile = false;
@@ -62,14 +65,18 @@ export class CreateOrderComponent implements OnInit {
   disabled = false;
   ngOnInit(): void {
     if (Object.keys(this.route.snapshot.queryParams).length) {
-      console.log(this.route.snapshot.queryParams);
+      if (
+        this.user?.id !== this.route.snapshot.queryParams['userId'] &&
+        this.user?.role !== 'admin'
+      ) {
+        this.router.navigate(['auth']);
+      }
       if (this.route.snapshot.queryParams['rejectionNote']) {
         this.rejectionNote = this.route.snapshot.queryParams['rejectionNote'];
       }
     }
     this.http.post(httpRoutes.FORM_FIELDS).subscribe((res) => {
       this.formFields = res as FormField[];
-      console.log(this.formFields);
 
       this.createForm();
       this.cdr.markForCheck();
@@ -85,6 +92,7 @@ export class CreateOrderComponent implements OnInit {
   }
 
   handleFormSubmit() {
+    console.log('SUBMIT CLICKED ??');
     this.disabled = true;
     const amount = Object.keys(this.form?.value).reduce((acc, key) => {
       if (!acc) {
@@ -100,7 +108,7 @@ export class CreateOrderComponent implements OnInit {
     this.http
       .post(httpRoutes.ORDERS, {
         orderDetails: this.form?.value,
-        userId: this.authService.user,
+        userId: this.user?.id,
         status: OrderStatus.PENDING,
         paymentStatus: OrderPaymentStatus.PENDING,
         orderTotalPrice: amount,
@@ -112,10 +120,8 @@ export class CreateOrderComponent implements OnInit {
         })
       )
       .subscribe((res) => {
-        console.log({ res });
         this.disabled = false;
       });
-    console.log(this.form?.value);
   }
 
   onDragOver(event: DragEvent) {
@@ -137,8 +143,9 @@ export class CreateOrderComponent implements OnInit {
     (event.target as HTMLElement).classList.remove('drag-over');
 
     const files = event.dataTransfer!.files;
-    console.log('Dropped files:', files);
-    // Handle dropped files here
+    if (files[0]) {
+      this.handleFile(files[0]);
+    }
   }
 
   onFileSelected(event: Event) {
@@ -146,18 +153,21 @@ export class CreateOrderComponent implements OnInit {
     const files = inputElement.files;
     console.log('Selected files:', files);
     if (files?.[0]) {
-      const reader = new FileReader();
-      reader.readAsDataURL(files[0]);
-      reader.onload = () => {
-        this.filePreview = this.sanitizer.bypassSecurityTrustResourceUrl(
-          reader.result as string
-        );
-        const fileType = files[0].type;
-        this.isImageFile = fileType.startsWith('image');
-        this.isPdfFile = fileType === 'application/pdf';
-        this.cdr.markForCheck();
-      };
+      this.handleFile(files[0]);
     }
-    // Handle selected files here
+  }
+
+  handleFile(file: File) {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => {
+      this.filePreview = this.sanitizer.bypassSecurityTrustResourceUrl(
+        reader.result as string
+      );
+      const fileType = file.type;
+      this.isImageFile = fileType.startsWith('image');
+      this.isPdfFile = fileType === 'application/pdf';
+      this.cdr.markForCheck();
+    };
   }
 }
