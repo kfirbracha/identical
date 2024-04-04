@@ -5,6 +5,56 @@
     (click)="onLogoClick()"
     src="../../../assets/images/WhatsApp_Image_2024-04-03_at_15.23.02-removebg-preview.png"
   />
+
+  <div class="action-container">
+    <button mat-button [matMenuTriggerFor]="menu" class="actions-menu">
+      <mat-icon [fontIcon]="'menu'"></mat-icon>
+    </button>
+    <mat-menu #menu class="mat-menu">
+      <button mat-menu-item class="order-button" (click)="handleOrdersClick()">
+        הזמנות
+        <mat-icon>shopping_cart</mat-icon>
+      </button>
+      @if (user.role === 'admin') {
+      <button
+        mat-menu-item
+        class="client-button"
+        (click)="handleClientsClick()"
+      >
+        לקוחות
+        <mat-icon>people</mat-icon>
+      </button>
+      }
+      <button
+        mat-menu-item
+        class="personal-area"
+        (click)="handlePersonalAreaClick()"
+      >
+        איזור אישי
+        <mat-icon>person</mat-icon>
+      </button>
+    </mat-menu>
+    <div class="actions-desktop">
+      <button mat-button class="order-button" (click)="handleOrdersClick()">
+        הזמנות
+        <mat-icon>shopping_cart</mat-icon>
+      </button>
+      @if (user.role === 'admin') {
+      <button mat-button class="client-button" (click)="handleClientsClick()">
+        לקוחות
+        <mat-icon>people</mat-icon>
+      </button>
+      }
+      <button
+        mat-button
+        class="personal-area"
+        (click)="handlePersonalAreaClick()"
+      >
+        איזור אישי
+        <mat-icon>person</mat-icon>
+      </button>
+    </div>
+  </div>
 </mat-toolbar>
 
 <div class="router-container">

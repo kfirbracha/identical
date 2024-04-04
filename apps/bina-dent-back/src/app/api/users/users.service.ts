@@ -10,8 +10,8 @@ export class UsersService {
     return await this.firestoreService.createUser(createUserDto);
   }
 
-  async findAll() {
-    return await this.firestoreService.getUsers();
+  async findAll(id?: string) {
+    return await this.firestoreService.getUsers(id);
   }
 
   async findOne(id: string) {

@@ -1,0 +1,36 @@
+@import '../../../../app.component.scss';
+
+:host {
+  display: flex;
+  flex-direction: column;
+
+  .bold {
+    font-weight: bold;
+  }
+
+  .card-content-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .title {
+    text-align: center;
+  }
+
+  p {
+    direction: rtl;
+  }
+
+  .actions-container {
+    display: flex;
+    flex-direction: row-reverse;
+    width: 100%;
+    gap: 16px;
+
+    &>* {
+      background-color: $primary;
+      color: white;
+    }
+  }
+}

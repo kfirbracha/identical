@@ -1,0 +1,32 @@
+<mat-card>
+  <mat-card-title class="title"> איזור אישי</mat-card-title>
+  <mat-card-content>
+    <div class="card-content-container">
+      <p>
+        <span class="bold"> שם : </span>
+        {{ user.name }}
+      </p>
+      <p>
+        <span class="bold"> אימייל : </span>
+        {{ user.email }}
+      </p>
+      <p>
+        <span class="bold"> יתרה : </span>
+        {{ user.balance | number }}
+      </p>
+    </div>
+  </mat-card-content>
+
+  <mat-card-actions>
+    <div class="actions-container">
+      <button mat-button (click)="handleNewOrderClick()">
+        הזמנה חדשה
+        <mat-icon color="white" fontIcon="add"></mat-icon>
+      </button>
+      <button mat-button>
+        הטענת יתרה
+        <mat-icon fontIcon="payments"></mat-icon>
+      </button>
+    </div>
+  </mat-card-actions>
+</mat-card>

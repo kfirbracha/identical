@@ -1,0 +1,145 @@
+:host {
+  $paid: #4CAF50;
+  $notPaid: #FF5722;
+  $pending: #FFC107;
+  $partiallyPaid: #2196F3;
+
+  overflow-x: scroll;
+
+  .paid-order-view-top-label {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .payments-status {
+    padding: 6px;
+    border-radius: 6px;
+    border: 1px solid $notPaid;
+    color: $notPaid;
+    display: flex;
+    width: fit-content;
+
+    @media screen and (max-width:600px) {
+      font-size: 10px;
+    }
+  }
+
+  .color-completed {
+    border-color: $paid;
+    color: $paid;
+  }
+
+  .color-pending {
+    border-color: $pending;
+    color: $pending;
+  }
+
+  .color-paidPartially {
+    border-color: $partiallyPaid;
+    color: $partiallyPaid;
+  }
+
+  .parogress-bar-container {
+    display: flex;
+    flex-direction: column;
+    width: 20%;
+  }
+
+  .inner-color {
+    height: 100%;
+    border-radius: 5px;
+    padding: 11px 0px;
+    margin: 0 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Adjust border radius as needed */
+  }
+
+  .segment-1 .inner-color {
+    background-color: $paid;
+    /* Green */
+  }
+
+  .segment-2 .inner-color {
+    background-color: $notPaid;
+  }
+
+  .segment-3 .inner-color {
+    background-color: $partiallyPaid;
+  }
+
+  .segment-4 .inner-color {
+    background-color: $pending;
+  }
+
+  .progress-container {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    // width: 400px;
+    /* Adjust width as needed */
+    height: 36px;
+    /* Adjust border style as needed */
+    border-radius: 5px;
+    /* Adjust border radius as needed */
+    padding: 5px;
+    /* Adjust padding as needed */
+  }
+
+  .progress-segment {
+    /* Adjust height as needed */
+    border: 1px solid #ccc;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding: 2px 0;
+    background-color: rgba(0, 0, 0, 0.02);
+    height: 80%;
+    box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.5);
+    /* Adjust shadow color and size as needed */
+
+    border-radius: 5px;
+    /* Adjust border radius as needed */
+    overflow: hidden;
+    /* Ensure overflow is hidden */
+    position: relative;
+    /* Positioning for label */
+  }
+
+  .progress-label {
+    // position: absolute;
+    // top: 50%;
+    // left: 50%;
+    // transform: translate(-50%, -50%);
+    color: #fff;
+    font-size: 12px;
+    /* Adjust text color as needed */
+    // font-weight: bold;
+    /* Adjust font weight as needed */
+  }
+
+  // .segment-1 {
+  //   background-color: #4CAF50;
+  //   /* Green */
+  // }
+
+  // .segment-2 {
+  //   background-color: #FFC107;
+  //   /* Yellow */
+  // }
+
+  // .segment-3 {
+  //   background-color: #2196F3;
+  //   /* Blue */
+  // }
+
+  // .segment-4 {
+  //   background-color: #FF5722;
+  //   /* Red */
+  // }
+
+
+
+}

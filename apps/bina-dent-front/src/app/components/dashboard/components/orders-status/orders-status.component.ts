@@ -1,0 +1,99 @@
+import { CommonModule } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { Order, OrderPaymentStatusToHebrew, User } from '@bina-dent-workspace';
+import { httpRoutes } from '../../../../shared/http/http.routes';
+import { HttpService } from '../../../../shared/http/http.service';
+import { AuthService } from '../../../../shared/services/auth/auth.service';
+
+@Component({
+  selector: 'app-orders-status',
+  standalone: true,
+  imports: [CommonModule, MatTableModule, MatProgressBarModule],
+  templateUrl: './orders-status.component.html',
+  styleUrl: './orders-status.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class OrdersStatusComponent implements OnInit {
+  private http = inject(HttpService);
+  private authService = inject(AuthService);
+  private user: User = this.authService.user() as User;
+  private cdr = inject(ChangeDetectorRef);
+
+  ordersPaymentStatus: { [key: string]: any } = {
+    completed: 0,
+    late: 0,
+    paidPartially: 0,
+    pending: 0,
+  };
+
+  orderStatus = Object.keys(OrderPaymentStatusToHebrew).reduce((accu, key) => {
+    accu[key] =
+      OrderPaymentStatusToHebrew[
+        key as keyof typeof OrderPaymentStatusToHebrew
+      ];
+
+    return accu;
+  }, {} as { [key: string]: any });
+
+  orders = signal<Order[]>([]);
+  dataSource = new MatTableDataSource();
+
+  columnDisplay = [
+    'ticket',
+    'orderTotalPrice',
+    'status',
+    'date',
+    'paymentStatus',
+  ];
+  ngOnInit(): void {
+    this.http
+      .post<{ id?: string | null }, { [key: string]: Order[] }>(
+        httpRoutes.FETCH_ORDERS,
+        {
+          id: this.user.role === 'admin' ? null : this.user.id,
+        }
+      )
+      .subscribe((res: { [key: string]: Order[] }) => {
+        this.orders.set(
+          Object.keys(res).reduce((accu, key) => {
+            if (!accu) {
+              accu = [];
+            } else {
+              accu.push(...res[key]);
+            }
+            return accu;
+          }, [] as Order[])
+        );
+        this.dataSource.data = this.orders();
+        this.ordersPaymentStatus['completed'] = this.orders().filter(
+          (order) => order.paymentStatus === 'completed'
+        ).length;
+        this.ordersPaymentStatus['pending'] = this.orders().filter(
+          (order) => order.paymentStatus === 'pending'
+        ).length;
+        this.ordersPaymentStatus['late'] = this.orders().filter(
+          (order) => order.paymentStatus === 'late'
+        ).length;
+        this.ordersPaymentStatus['paidPartially'] = this.orders().filter(
+          (order) => order.paymentStatus === 'paidPartially'
+        ).length;
+        this.cdr.markForCheck();
+      });
+  }
+
+  getPercentage(value: number): number {
+    const percentageValue = value / this.dataSource.data.length;
+    return isNaN(percentageValue)
+      ? 0
+      : (value / this.dataSource.data.length) * 100;
+  }
+}

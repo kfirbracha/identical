@@ -12,3 +12,10 @@ export enum OrderPaymentStatus {
   CANCELLED = 'cancelled',
   PROCESSING = 'processing',
 }
+
+export enum OrderPaymentStatusToHebrew {
+  pending = 'ממתין לתשלום',
+  completed = 'שולם בהצלחה',
+  paidPartially = 'שולם חלקית',
+  late = 'באיחור ',
+}

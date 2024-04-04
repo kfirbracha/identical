@@ -11,7 +11,6 @@ export const httpInterceptor: HttpInterceptorFn = (req, next) => {
     url: baseUrl + req.url,
     withCredentials: true,
   });
-  console.log('interceptor');
 
   return next(newreq).pipe(finalize(() => loaderService.toggleLoading()));
 };

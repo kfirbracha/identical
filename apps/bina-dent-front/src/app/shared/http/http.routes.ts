@@ -8,4 +8,6 @@ export enum httpRoutes {
   QUICK_VIEW_DATA = 'orders/quick-view-data',
   UPDATE_ORDER_STATUS = 'orders/update-order',
   UPLOAD_FILE = 'orders/upload-file',
+  CREATE_USER = 'users',
+  GET_USERS = 'users/get-users',
 }

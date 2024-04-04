@@ -6,10 +6,50 @@
     cursor: pointer;
   }
 
+
+
   mat-toolbar {
     background-color: $primary;
     color: white;
-    padding: 0 5px;
+    display: flex;
+    justify-content: space-between;
+    padding-left: 16px;
+    padding-right: 0px;
+
+    .action-container {
+
+      // display: flex;
+      // height: 100%;
+      // justify-content: space-around;
+      // align-items: center;
+      .actions-menu {
+        display: none;
+        color: white;
+
+        @media screen and (max-width:600px) {
+          display: flex;
+        }
+      }
+
+
+      .actions-desktop {
+        display: flex;
+        height: 100%;
+        justify-content: space-around;
+        align-items: center;
+
+        &>* {
+          background-color: $primary;
+          color: white;
+          height: 100%;
+          display: flex;
+        }
+
+        @media screen and (max-width:600px) {
+          display: none;
+        }
+      }
+    }
   }
 
   .router-container {

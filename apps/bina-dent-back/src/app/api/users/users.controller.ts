@@ -20,9 +20,9 @@ export class UsersController {
     return await this.usersService.create(createUserDto);
   }
 
-  @Get()
-  async findAll() {
-    return await this.usersService.findAll();
+  @Post('get-users')
+  async findAll(@Body() getUsers: { id?: string }) {
+    return await this.usersService.findAll(getUsers.id);
   }
 
   @Get(':id')

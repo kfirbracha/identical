@@ -72,12 +72,10 @@ export class OrdersComponent implements OnInit {
       })
       .subscribe((res) => {
         this.dataSource.data = res as any;
-        console.log({ res });
         this.orders.set(res as any[]);
       });
   }
   onSelectChange(event: any) {
-    console.log(event);
     // Add your logic here
   }
 
@@ -88,7 +86,6 @@ export class OrdersComponent implements OnInit {
       this.editRowIndex = index;
     }
     this.cdr.markForCheck();
-    console.log(this.editRowIndex);
   }
 
   isEditMode(index: number): boolean {
@@ -96,7 +93,6 @@ export class OrdersComponent implements OnInit {
   }
 
   onStatusChange(event: MatSelectChange) {
-    console.log(event, 'event');
     this.selectedStatus = event.value;
   }
 
@@ -110,8 +106,6 @@ export class OrdersComponent implements OnInit {
         })
         .afterClosed()
         .subscribe((res) => {
-          console.log(res);
-
           if (res) {
             this.updateOrder(
               element,
@@ -145,7 +139,6 @@ export class OrdersComponent implements OnInit {
         status: this.selectedStatus,
       })
       .subscribe((res) => {
-        console.log(res);
         if (res) {
           const newDataSource = this.dataSource.data.filter(
             (item) => item.id !== element.id
@@ -157,8 +150,6 @@ export class OrdersComponent implements OnInit {
   }
 
   navigateToOrder(element: any) {
-    console.log(element);
-
     this.router.navigate(['/dashboard/create-order'], {
       queryParams: this.orders().find((order) => order.id === element.id),
     });

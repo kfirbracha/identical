@@ -1,13 +1,25 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterModule } from '@angular/router';
+import { User } from '@bina-dent-workspace';
+import { AuthService } from '../../shared/services/auth/auth.service';
 import { LocalstorageService } from './../../shared/services/localstorage/localstorage.service';
-
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, MatToolbarModule, RouterModule, RouterModule],
+  imports: [
+    CommonModule,
+    MatToolbarModule,
+    RouterModule,
+    RouterModule,
+    MatIconModule,
+    MatButtonModule,
+    MatMenuModule,
+  ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -15,8 +27,22 @@ import { LocalstorageService } from './../../shared/services/localstorage/locals
 export class DashboardComponent {
   private router = inject(Router);
   private localStorageService = inject(LocalstorageService);
+  private authService = inject(AuthService);
+  user = this.authService.user() as User;
+
   onLogoClick() {
     this.localStorageService.clearOrderType();
     this.router.navigate(['/dashboard']);
+  }
+  handlePersonalAreaClick() {
+    this.router.navigate(['/dashboard/personal-area']);
+  }
+
+  handleClientsClick() {
+    this.router.navigate(['/dashboard/clients']);
+  }
+
+  handleOrdersClick() {
+    this.router.navigate(['/dashboard/orders-status']);
   }
 }

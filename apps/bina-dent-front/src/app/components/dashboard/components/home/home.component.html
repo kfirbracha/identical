@@ -1,12 +1,15 @@
 <mat-card class="page-container">
-  <mat-card-title>
-    <div></div>
-  </mat-card-title>
+  <mat-card-title class="title"> סטטוס הזמנות </mat-card-title>
   <div class="container">
-    <p class="card-title">סטטוס הזמנות</p>
-    <button mat-raised-button (click)="handleNewOrderClick()">
-      הזמנה חדשה
-    </button>
+    <div class="actions-container">
+      <button mat-raised-button (click)="handleNewClient()">
+        לקוח חדש
+        <mat-icon color="white">add</mat-icon>
+      </button>
+      <button mat-raised-button (click)="handleNewOrderClick()">
+        הזמנה חדשה
+      </button>
+    </div>
   </div>
   <mat-card-content>
     <div class="cards-container">

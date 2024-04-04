@@ -1,0 +1,25 @@
+<h2>יצירת לקוח חדש</h2>
+
+<div class="form-container">
+  <form [formGroup]="userForm">
+    @for (item of formKeys; track $index) {
+
+    <mat-form-field appearance="outline" dir="rtl">
+      <mat-label>{{ item.label }}</mat-label>
+      <input matInput type="{{ item.type }}" [formControlName]="item.name" />
+      <mat-error></mat-error>
+    </mat-form-field>
+    }
+
+    <!-- [disabled]="!userForm.valid" -->
+    <div class="buttom-container">
+      <button
+        class="submit-button"
+        (click)="handleFormSubmit()"
+        mat-raised-button
+      >
+        צור לקוח
+      </button>
+    </div>
+  </form>
+</div>

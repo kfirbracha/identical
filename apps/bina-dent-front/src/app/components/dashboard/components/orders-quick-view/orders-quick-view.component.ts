@@ -125,20 +125,6 @@ export class OrdersQuickViewComponent implements AfterViewInit {
   }
 
   onSort($event: PageEvent) {
-    console.log(this.dataSource.data);
-    console.log(this.dataSource.data[this.dataSource.data.length - 1].id);
-    console.log(
-      !!$event.previousPageIndex && $event.pageIndex < $event?.previousPageIndex
-        ? this.dataSource.data[this.dataSource.data.length - 1].id
-        : this.dataSource.data[0].id
-    );
-
-    console.log(
-      !!$event.previousPageIndex && $event.pageIndex > $event?.previousPageIndex
-        ? this.dataSource.data[this.dataSource.data.length - 1].id
-        : this.dataSource.data[0].id
-    );
-
     this.loadData(
       $event.pageSize,
       $event.pageIndex,
@@ -159,6 +145,5 @@ export class OrdersQuickViewComponent implements AfterViewInit {
     this.date.setValue(ctrlValue);
     datepicker.close();
     this.loadData();
-    console.log(this.date);
   }
 }

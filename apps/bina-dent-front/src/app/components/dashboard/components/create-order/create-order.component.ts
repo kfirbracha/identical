@@ -86,7 +86,6 @@ export class CreateOrderComponent implements OnInit {
         this.rejectionNote = this.route.snapshot.queryParams['rejectionNote'];
       }
     }
-    console.log(this.route.snapshot.queryParams);
 
     const formGroup: { [key: string]: any } = {};
     this.formFields.forEach((field) => {
@@ -116,7 +115,6 @@ export class CreateOrderComponent implements OnInit {
   }
 
   async handleFormSubmit() {
-    console.log('SUBMIT CLICKED ??');
     this.disabled = true;
 
     let document;
@@ -126,8 +124,6 @@ export class CreateOrderComponent implements OnInit {
       await firstValueFrom(
         this.http.post(httpRoutes.UPLOAD_FILE, formData)
       ).then((res) => {
-        console.log({ res });
-
         this.sendFormDataToServer((res as any).documentUrl);
       });
     } else {
@@ -154,7 +150,7 @@ export class CreateOrderComponent implements OnInit {
     (event.target as HTMLElement).classList.remove('drag-over');
 
     const files = event.dataTransfer!.files;
-    if (files[0]) {
+    if (files[0] && files[0].type.includes('image' || 'pdf')) {
       this.handleFile(files[0]);
     }
   }
@@ -162,7 +158,6 @@ export class CreateOrderComponent implements OnInit {
   onFileSelected(event: Event) {
     const inputElement = event.target as HTMLInputElement;
     const files = inputElement.files;
-    console.log('Selected files:', files);
     if (files?.[0]) {
       this.handleFile(files[0]);
     }
@@ -193,7 +188,6 @@ export class CreateOrderComponent implements OnInit {
       }
       return acc;
     }, 0);
-    console.log(documentUrl);
 
     this.http
       .post(httpRoutes.ORDERS, {

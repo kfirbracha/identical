@@ -1,0 +1,35 @@
+@import '../../../../app.component.scss';
+
+:host {
+    h2 {
+        text-align: center;
+    }
+
+    ::ng-deep .mat-mdc-form-field:not(.mat-form-field-disabled) .mat-mdc-floating-label.mdc-floating-label {
+        right: unset;
+    }
+
+    .form-container {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        margin-top: 30px;
+
+        &>:first-child {
+            display: flex;
+            flex-direction: column;
+        }
+    }
+
+    .buttom-container {
+        display: flex;
+        justify-content: center;
+
+        &>* {
+            background-color: $primary ;
+            color: white;
+        }
+    }
+
+}

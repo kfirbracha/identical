@@ -17,7 +17,6 @@ export class HttpService {
   }
 
   private handleError(error: HttpErrorResponse) {
-    console.log({ error });
     return throwError(() => error);
   }
 }

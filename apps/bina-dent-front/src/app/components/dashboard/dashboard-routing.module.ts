@@ -1,8 +1,13 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { adminGuard } from '../../shared/guards/admin/admin.guard';
+import { ClientsComponent } from './components/clients/clients.component';
 import { CreateOrderComponent } from './components/create-order/create-order.component';
+import { CreateUserComponent } from './components/create-user/create-user.component';
 import { HomeComponent } from './components/home/home.component';
+import { OrdersStatusComponent } from './components/orders-status/orders-status.component';
 import { OrdersComponent } from './components/orders/orders.component';
+import { PersonalAreaComponent } from './components/personal-area/personal-area.component';
 import { DashboardComponent } from './dashboard.component';
 
 const routes: Routes = [
@@ -19,6 +24,24 @@ const routes: Routes = [
         path: 'create-order',
         component: CreateOrderComponent,
       },
+      {
+        path: 'create-user',
+        component: CreateUserComponent,
+      },
+      {
+        path: 'personal-area',
+        component: PersonalAreaComponent,
+      },
+      {
+        path: 'orders-status',
+        component: OrdersStatusComponent,
+      },
+      {
+        path: 'clients',
+        canActivate: [adminGuard],
+        component: ClientsComponent,
+      },
+      { path: '**', redirectTo: '' },
     ],
   },
 ];

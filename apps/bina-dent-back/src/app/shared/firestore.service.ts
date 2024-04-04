@@ -1,8 +1,10 @@
 import { Order, User } from '@bina-dent-workspace';
 import { Injectable, Logger } from '@nestjs/common';
 import * as admin from 'firebase-admin';
+import { getDownloadURL } from 'firebase-admin/storage';
 import * as serviceAccount from '../../assets/dental-d4473-firebase-adminsdk-5dbvd-23ae47a689.json';
 import { CreateOrderDto } from '../api/orders/dto/create-order.dto';
+import multer = require('multer');
 // const firebaseConfig = {
 //   apiKey: 'AIzaSyDM9J9Beu4S6AycEZflR3shsEj9Kgd0AX8',
 //   authDomain: 'dental-d4473.firebaseapp.com',
@@ -21,8 +23,21 @@ const db = admin.firestore();
 export class FirestoreService {
   private readonly logger = new Logger(FirestoreService.name);
 
-  async createUser(user: any): Promise<void> {
-    (await (await db.collection('users').add(user)).get()).data();
+  async createUser(user: {
+    email: string;
+    name: string;
+    password: string;
+    role: string;
+    balance: number;
+  }) {
+    const id = (await (await db.collection('users').add({})).get()).id;
+    return await db
+      .collection('users')
+      .doc(id)
+      .set({
+        id,
+        ...user,
+      });
   }
 
   async getUsers(id?: string): Promise<any> {
@@ -39,7 +54,7 @@ export class FirestoreService {
           return { ...accu, [val]: user[val] };
         }, {});
     }
-    return (await db.collection('users').get()).docs;
+    return (await db.collection('users').get()).docs.map((doc) => doc.data());
   }
 
   async updateUser(id: string, data: any): Promise<void> {
@@ -103,7 +118,7 @@ export class FirestoreService {
 
       if (!acc[status]) {
         acc[status] = [current];
-      } else acc[status].push([current]);
+      } else acc[status].push(current);
       return acc;
     }, {});
   }
@@ -214,26 +229,14 @@ export class FirestoreService {
   }
 
   async uploadFile(file: Express.Multer.File) {
-    const bucket = admin.storage().bucket();
+    const storage = admin.storage().bucket();
     const time = Date.now();
-    console.log('PATH', file.path);
-    const blob = bucket.file(file.originalname + '-' + time);
-    blob.save(file.originalname + '-' + time, {
-      contentType: file.mimetype,
+    const fileName = `${time}-${file.originalname}`;
+    const storageFile = storage.file('documents/' + fileName);
+
+    return await storageFile.save(file.buffer).then(async () => {
+      const documentUrl = await getDownloadURL(storageFile);
+      return { documentUrl };
     });
-
-    const url = await blob.getSignedUrl({
-      action: 'read',
-      expires: '2050-01-01',
-    });
-
-    // await new Promise((resolve, reject) => {
-    //   blobStream.once('error', reject);
-    //   blobStream.once('finish', resolve);
-    //   blobStream.end(file.buffer);
-    // });
-    console.log(url);
-
-    return { documentUrl: url[0] };
   }
 }
