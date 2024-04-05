@@ -94,6 +94,6 @@ export class OrdersStatusComponent implements OnInit {
     const percentageValue = value / this.dataSource.data.length;
     return isNaN(percentageValue)
       ? 0
-      : (value / this.dataSource.data.length) * 100;
+      : +((value / this.dataSource.data.length) * 100).toFixed(2);
   }
 }

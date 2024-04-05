@@ -4,6 +4,15 @@
   $pending: #FFC107;
   $partiallyPaid: #2196F3;
 
+  display: flex;
+  flex-direction: column;
+  padding-top: 20px;
+
+  @media screen and (max-width : 600px) {
+    gap: 100px;
+    padding: 0;
+  }
+
   overflow-x: scroll;
 
   .paid-order-view-top-label {
@@ -52,7 +61,17 @@
     margin: 0 2px;
     display: flex;
     align-items: center;
+    min-width: 18%;
     justify-content: center;
+
+    @media screen and (max-width:900px) {
+      min-width: 20%;
+    }
+
+    @media screen and (max-width:730px) {
+      min-width: 23%;
+    }
+
     /* Adjust border radius as needed */
   }
 
@@ -86,6 +105,15 @@
     /* Adjust border radius as needed */
     padding: 5px;
     /* Adjust padding as needed */
+
+    @media screen and (max-width:600px) {
+      flex-wrap: wrap;
+      gap: 5px;
+
+      &>* {
+        width: 45%;
+      }
+    }
   }
 
   .progress-segment {

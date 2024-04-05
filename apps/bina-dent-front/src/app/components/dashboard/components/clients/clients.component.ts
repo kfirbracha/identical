@@ -8,13 +8,13 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { User } from '@bina-dent-workspace';
+import { User, UserEnum, UserToHebrew } from '@bina-dent-workspace';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
 @Component({
@@ -28,6 +28,7 @@ import { HttpService } from '../../../../shared/http/http.service';
     MatButtonModule,
     ReactiveFormsModule,
     MatProgressBarModule,
+    FormsModule,
   ],
   templateUrl: './clients.component.html',
   styleUrl: './clients.component.scss',
@@ -39,6 +40,8 @@ export class ClientsComponent implements OnInit {
   balance = new FormControl(0);
   users: WritableSignal<User[]> = signal([]);
   dataSource = new MatTableDataSource<User>(this.users());
+  initialDataSource: User[] = [];
+  search: WritableSignal<string | undefined> = signal(undefined);
   editRowIndex = -1;
   private user = {
     id: '',
@@ -48,12 +51,14 @@ export class ClientsComponent implements OnInit {
     balance: 0,
     edit: '',
   };
+  userToHebrew = UserToHebrew;
   columnDisplay = Object.keys(this.user);
   paidOrders = 0;
   awaitingPaymentOrders = 0;
   ngOnInit(): void {
     this.http.post(httpRoutes.GET_USERS, { id: undefined }).subscribe((res) => {
       this.users.set(res as User[]);
+      this.initialDataSource = res as User[];
       this.dataSource.data = this.users();
       this.cdr.markForCheck();
     });
@@ -91,5 +96,26 @@ export class ClientsComponent implements OnInit {
     } else {
       this.toggleEdit(element, rowIndex);
     }
+  }
+
+  onSearch(value: string) {
+    this.search.set(value);
+
+    if (value.length) {
+      const newData = this.dataSource.data.filter((element) => {
+        return (
+          Object.keys(element).filter((key) => {
+            return element[key as keyof typeof UserEnum]
+              ?.toString()
+              ?.includes(value);
+          }).length > 0
+        );
+      });
+      this.dataSource.data = newData;
+    } else {
+      this.dataSource.data = this.initialDataSource;
+    }
+
+    this.cdr.markForCheck();
   }
 }

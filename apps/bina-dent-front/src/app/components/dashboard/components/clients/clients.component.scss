@@ -3,6 +3,20 @@
 :host {
   display: block;
 
+  h2 {
+    text-align: center;
+  }
+
+
+  .search-container {
+    display: flex;
+    justify-content: end;
+
+  }
+
+  ::ng-deep label {
+    padding: 0 5px;
+  }
 
   .balance-container {
     display: flex;
