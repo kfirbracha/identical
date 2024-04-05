@@ -9,5 +9,6 @@ export enum httpRoutes {
   UPDATE_ORDER_STATUS = 'orders/update-order',
   UPLOAD_FILE = 'orders/upload-file',
   CREATE_USER = 'users',
+  UPDATE_USER_DATA = 'users/update-user-data',
   GET_USERS = 'users/get-users',
 }

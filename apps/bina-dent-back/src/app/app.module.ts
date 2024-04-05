@@ -8,6 +8,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { FirestoreService } from './shared/firestore.service';
 import { CsrfMiddleware } from './shared/middlewares/csrf.middleware';
+import { LoggerMiddleware } from './shared/middlewares/logger.middleware';
 import { getEnvPath } from './utils/env.config';
 
 console.log('PROCCESS ENV ', process.env.NODE_ENV);
@@ -31,5 +32,6 @@ console.log(envFilePath);
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     consumer.apply(CsrfMiddleware).forRoutes('*');
+    consumer.apply(LoggerMiddleware).forRoutes('*');
   }
 }

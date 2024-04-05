@@ -6,11 +6,49 @@
   <ng-container *ngFor="let column of columnDisplay" [matColumnDef]="column">
     <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ column }}</th>
 
-    <td mat-cell *matCellDef="let element">
-      @if(column === 'balance'){
+    <td mat-cell *matCellDef="let element; let rowIndex = index">
+      @if(column === 'balance'){ @if (isEditMode(rowIndex)) {
+      <div class="balance-container">
+        <mat-form-field appearance="outline">
+          <input
+            matInput
+            [formControl]="balance"
+            type="number"
+            [value]="element[column]"
+          />
+        </mat-form-field>
+      </div>
+      }@else {
       {{ element[column] | currency : 'ILS' : 'symbol' : '1.0' }}
-      }@else if(column === 'edit'){
-      <button mat-raised-button>ערוך</button>
+      } }@else if(column === 'edit'){
+      <div class="actions-container">
+        @if (isEditMode(rowIndex)) {
+        <button
+          class="first-child"
+          [ngStyle]="{ backgroundColor: 'green', color: 'white' }"
+          mat-raised-button
+          (click)="onSaveChanges(element, rowIndex)"
+        >
+          שמור
+        </button>
+        <button
+          class="last-button"
+          [ngStyle]="{ backgroundColor: 'red', color: 'white' }"
+          mat-raised-button
+          (click)="toggleEdit(element, rowIndex)"
+        >
+          בטל
+        </button>
+        }@else {
+        <button
+          class="edit-button"
+          mat-raised-button
+          (click)="toggleEdit(element, rowIndex)"
+        >
+          ערוך
+        </button>
+        }
+      </div>
       } @else {
       {{ element[column] }}
       }

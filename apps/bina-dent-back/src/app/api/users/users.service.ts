@@ -25,4 +25,8 @@ export class UsersService {
   async remove(id: string) {
     return await this.firestoreService.deleteUser(id);
   }
+
+  async updateUserData(data: any) {
+    return await this.firestoreService.updateUser(data.id, data);
+  }
 }

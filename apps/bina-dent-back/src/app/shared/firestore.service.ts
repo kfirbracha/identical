@@ -58,7 +58,19 @@ export class FirestoreService {
   }
 
   async updateUser(id: string, data: any): Promise<void> {
-    await db.collection('users').doc(id).update(data);
+    console.log({ id, data });
+
+    const user = (await db.collection('users').doc(id).get())?.data();
+    await db
+      .collection('users')
+      .doc(id)
+      .set(
+        {
+          ...user,
+          ...data,
+        },
+        { merge: true }
+      );
   }
 
   async deleteUser(id: string): Promise<void> {
@@ -166,6 +178,7 @@ export class FirestoreService {
         .get()
     ).docs[0]?.data();
 
+    this.logger.log({ user });
     return Object.keys(user).reduce((accu, val) => {
       if (!accu) {
         return (accu = {});

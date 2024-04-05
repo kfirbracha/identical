@@ -8,7 +8,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -36,8 +36,10 @@ import { HttpService } from '../../../../shared/http/http.service';
 export class ClientsComponent implements OnInit {
   private http = inject(HttpService);
   private cdr = inject(ChangeDetectorRef);
+  balance = new FormControl(0);
   users: WritableSignal<User[]> = signal([]);
   dataSource = new MatTableDataSource<User>(this.users());
+  editRowIndex = -1;
   private user = {
     id: '',
     email: '',
@@ -57,7 +59,37 @@ export class ClientsComponent implements OnInit {
     });
   }
 
+  isEditMode(index: number): boolean {
+    return this.editRowIndex === index;
+  }
+  toggleEdit(row: any, index: number) {
+    if (this.editRowIndex === index) {
+      this.editRowIndex = -1; // Close edit mode if already open
+    } else {
+      this.balance.setValue(row.balance);
+      this.editRowIndex = index;
+    }
+    this.cdr.markForCheck();
+  }
   getPercentage(value: number): number {
     return (value / this.dataSource.data.length) * 100;
+  }
+
+  onSaveChanges(element: any, rowIndex: number) {
+    console.log({ element, balance: this.balance });
+
+    if (+element.balance !== this.balance.value) {
+      this.http
+        .post(httpRoutes.UPDATE_USER_DATA, {
+          ...element,
+          balance: this.balance.value,
+        })
+        .subscribe((res) => {
+          this.dataSource.data[rowIndex].balance = this.balance.value!;
+          this.toggleEdit(element, rowIndex);
+        });
+    } else {
+      this.toggleEdit(element, rowIndex);
+    }
   }
 }

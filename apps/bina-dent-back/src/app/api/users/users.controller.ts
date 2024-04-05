@@ -39,4 +39,9 @@ export class UsersController {
   async remove(@Param('id') id: string) {
     return await this.usersService.remove(id);
   }
+
+  @Post('update-user-data')
+  async updateUserData(@Body() data: any) {
+    return await this.usersService.updateUserData(data);
+  }
 }

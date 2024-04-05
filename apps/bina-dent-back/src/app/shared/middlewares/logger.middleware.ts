@@ -6,12 +6,10 @@ export class LoggerMiddleware implements NestMiddleware {
   private logger = new Logger('LoggerMiddleware');
   use(req: Request, res: Response, next: NextFunction) {
     this.logger.log('API Request', {
-      headers: req.headers,
-      bodt: req.body,
+      METHOD: req.method,
       originUrl: req.originalUrl,
+      BODY: req.body,
     });
-    if (next) {
-      next();
-    }
+    next();
   }
 }
