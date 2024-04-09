@@ -7,6 +7,7 @@ import { UsersModule } from './api/users/users.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { FirestoreService } from './shared/firestore.service';
+import { CacheControlMiddleware } from './shared/middlewares/cache-control.middleware';
 import { CsrfMiddleware } from './shared/middlewares/csrf.middleware';
 import { LoggerMiddleware } from './shared/middlewares/logger.middleware';
 import { getEnvPath } from './utils/env.config';
@@ -33,5 +34,6 @@ export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     consumer.apply(CsrfMiddleware).forRoutes('*');
     consumer.apply(LoggerMiddleware).forRoutes('*');
+    consumer.apply(CacheControlMiddleware).forRoutes('*');
   }
 }

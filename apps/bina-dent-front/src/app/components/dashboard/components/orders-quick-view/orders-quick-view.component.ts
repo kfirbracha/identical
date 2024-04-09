@@ -60,7 +60,7 @@ export const MY_FORMATS = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrdersQuickViewComponent implements AfterViewInit {
-  date = new FormControl(moment());
+  date = new FormControl();
 
   dataSource = new MatTableDataSource<any>();
   length = 0;

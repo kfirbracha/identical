@@ -1,15 +1,25 @@
 const { NxWebpackPlugin } = require('@nx/webpack');
 const { join } = require('path');
+const CopyWebpackPlugin = require('copy-webpack-plugin');
 
 module.exports = {
   output: {
-    path: join(__dirname, '../../dist/bina-dent-back'),
+    path: join(__dirname, './dist'),
+    libraryTarget: 'commonjs2',
   },
   devServer: {
     hot: true,
   },
 
   plugins: [
+    new CopyWebpackPlugin({
+      patterns: [
+        {
+          from: './package.json',
+          to: '.',
+        },
+      ],
+    }),
     new NxWebpackPlugin({
       target: 'node',
       compiler: 'tsc',

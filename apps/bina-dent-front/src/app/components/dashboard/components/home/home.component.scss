@@ -74,6 +74,8 @@
       background-color: red;
     }
 
+    .rejected {}
+
     .completed {
       background-color: lightgreen;
     }
@@ -81,6 +83,8 @@
     .active {
       background-color: $primary;
     }
+
+    .pending {}
 
   }
 

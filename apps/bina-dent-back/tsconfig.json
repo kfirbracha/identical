@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "files": [],
-  "include": ["./src/**/*", "./webpack.config.js"],
+  "include": ["./src/**/*", "./webpack.config.js","./src/assets/dental-d4473-firebase-adminsdk-5dbvd-23ae47a689.json"],
   "references": [
     {
       "path": "./tsconfig.app.json"

@@ -16,10 +16,14 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response
   ) {
     const loginResponse = await this.authService.login(createAuthDto);
+    console.log(loginResponse);
     if (loginResponse) {
       const date = new Date();
-      res.cookie('s_l', loginResponse.id, {
+      res.cookie('__session', loginResponse.id, {
         expires: new Date(date.getTime() + 24 * 60 * 60 * 1000),
+        httpOnly: true,
+        secure: true,
+        sameSite: 'none',
       });
     }
     return loginResponse;
@@ -27,7 +31,9 @@ export class AuthController {
 
   @Post('status')
   async status(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    const cookie = req.cookies.s_l;
+    const cookie = req.cookies.__session;
+    console.log('COOKIE : ', cookie);
+
     if (cookie) {
       const user = await this.userService.findOne(cookie);
       return user;

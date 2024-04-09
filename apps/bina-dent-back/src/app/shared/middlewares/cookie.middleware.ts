@@ -5,7 +5,7 @@ import { Request, Response } from 'express';
 export class CookieMiddleware implements NestMiddleware {
   private logger = new Logger('CookieMiddleware');
   use(req: Request, res: Response, next: () => void) {
-    const cookie = req.cookies['s_l'];
+    const cookie = req.cookies['__session'];
     this.logger.log('Cookie Value : ', cookie);
 
     if (!cookie.length) {
