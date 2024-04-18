@@ -150,8 +150,6 @@ export class OrdersComponent implements OnInit {
   }
 
   navigateToOrder(element: any) {
-    this.router.navigate(['/dashboard/create-order'], {
-      queryParams: this.orders().find((order) => order.id === element.id),
-    });
+    this.router.navigate([`/dashboard/ticket/${element.id}`]);
   }
 }

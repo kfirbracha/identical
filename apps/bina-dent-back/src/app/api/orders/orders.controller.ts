@@ -41,6 +41,10 @@ export class OrdersController {
     return await this.ordersService.findOne(id);
   }
 
+  @Post('order/:id')
+  async findOrder(@Param('id') id: string) {
+    return await this.ordersService.findOne(id);
+  }
   @Post('form-fields')
   async getFormFields() {
     return await this.ordersService.getFormFields();
@@ -59,6 +63,8 @@ export class OrdersController {
       year?: string;
     }
   ) {
+    console.log('QUICK ');
+
     return await this.ordersService.getQuickViewData(data);
   }
 

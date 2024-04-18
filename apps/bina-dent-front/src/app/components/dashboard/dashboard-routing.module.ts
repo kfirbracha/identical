@@ -8,6 +8,7 @@ import { HomeComponent } from './components/home/home.component';
 import { OrdersStatusComponent } from './components/orders-status/orders-status.component';
 import { OrdersComponent } from './components/orders/orders.component';
 import { PersonalAreaComponent } from './components/personal-area/personal-area.component';
+import { TicketComponent } from './components/ticket/ticket.component';
 import { DashboardComponent } from './dashboard.component';
 
 const routes: Routes = [
@@ -35,6 +36,10 @@ const routes: Routes = [
       {
         path: 'orders-status',
         component: OrdersStatusComponent,
+      },
+      {
+        path: 'ticket/:id',
+        component: TicketComponent,
       },
       {
         path: 'clients',

@@ -82,11 +82,24 @@ export class FirestoreService {
     const docs = (await db.collection('orders').get()).docs.length;
 
     console.log(order);
+    const author = (await db.collection('users').doc(order.userId).get()).data()
+      ?.name;
     const createdOrder = await db
       .collection('orders')
       .doc(docId)
       .set({
         ...order,
+        orderDetails: {
+          ...order.orderDetails,
+          תגובות: order.orderDetails?.['בקשות/הערות להזמנה']
+            ? [
+                {
+                  author,
+                  body: order.orderDetails?.['בקשות/הערות להזמנה'],
+                },
+              ]
+            : [],
+        },
         id: docId,
         order: docs,
         year: new Date().getFullYear(),
@@ -194,9 +207,11 @@ export class FirestoreService {
   }
 
   async getFormFields() {
-    return (
+    const data = (
       await db.collection('form-fields').orderBy('order', 'asc').get()
     ).docs.map((doc) => doc.data());
+    console.log(data);
+    return data;
   }
 
   async getQuickViewData(data: {

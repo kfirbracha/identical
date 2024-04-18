@@ -36,8 +36,9 @@ export interface OrderDetails {
   שרות: string;
   כתרים: string;
   'האם לבצע מבנה אינדיבידואלי': string;
+  'בקשות/הערות להזמנה'?: string;
   תותבות: string;
-  נושא: string;
+  'שם הפציינט': string;
   rejectionNote?: string;
   documentUrl?: string;
 }

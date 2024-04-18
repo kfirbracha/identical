@@ -1,0 +1,12 @@
+<div class="right">
+  <h1>הזמנה {{ order()?.ticket }}</h1>
+  <mat-card>
+    <mat-card-content>
+      <p>שם הפציינט: {{ order()?.orderDetails?.['שם הפציינט'] }}</p>
+      <p>סטטוס: {{ order()?.status }}</p>
+      <p>סכום: {{ order()?.orderTotalPrice }}</p>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<div class="left"></div>

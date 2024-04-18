@@ -70,11 +70,16 @@ export class HomeComponent implements OnInit {
     });
   }
 
-  getOrdersByDate(month?: string, year?: string) {
+  getOrdersByDate(month?: string, year?: string, status = 'pending') {
     const user = this.authService.user() as User;
     this.http
       .post<
-        { id: string | null; month?: string; year?: string },
+        {
+          id: string | null;
+          month?: string;
+          year?: string;
+          //  status: string
+        },
         {
           opened: [];
           completed: [];
@@ -84,6 +89,7 @@ export class HomeComponent implements OnInit {
         }
       >(httpRoutes.FETCH_ORDERS, {
         id: user.role === 'admin' ? null : user.id,
+        // status,
         month,
         year,
       })

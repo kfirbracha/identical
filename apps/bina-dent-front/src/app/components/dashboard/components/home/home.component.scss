@@ -62,6 +62,8 @@
       align-items: center;
       background-color: rgba(0, 0, 0, 0.1);
       border-radius: 6px;
+      border: 0.5px solid rgba(0, 0, 0, 0.5);
+      box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.5);
 
       @media screen and (max-width: 500px) {
 
@@ -70,21 +72,29 @@
       }
     }
 
-    .opened {
+    .rejected {
       background-color: red;
     }
 
-    .rejected {}
+    .opened {
+      background-color: white;
+    }
 
     .completed {
-      background-color: lightgreen;
+      background-color: yellowgreen;
     }
 
     .active {
       background-color: $primary;
     }
 
-    .pending {}
+    .inProgress {
+      background-color: lightblue;
+    }
+
+    .pending {
+      background-color: rgba(250, 175, 46, 1);
+    }
 
   }
 

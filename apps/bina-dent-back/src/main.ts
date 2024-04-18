@@ -56,7 +56,10 @@ async function bootstrap(expressInstance: any) {
       threshold: 0,
     })
   );
-  const allowedOrigins = ['https://dental-d4473.web.app']; // Update with your allowed origins
+  const allowedOrigins = [
+    'https://dental-d4473.web.app',
+    'http://localhost:4200',
+  ]; // Update with your allowed origins
 
   app.enableCors({
     origin: allowedOrigins,
@@ -92,6 +95,15 @@ async function bootstrap(expressInstance: any) {
   // );
   return await app.init();
 }
+
+bootstrap(server).then((app) => {
+  app.listen(process.env.PORT || 3000, () => {
+    const logger = new Logger();
+    logger.log(
+      `��� Application is running on: http://localhost:${process.env.PORT}`
+    );
+  });
+});
 
 export const api = functions.https.onRequest(async (req, res) => {
   await bootstrap(server).then((server) => {

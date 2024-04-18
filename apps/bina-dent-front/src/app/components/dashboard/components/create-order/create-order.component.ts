@@ -73,39 +73,8 @@ export class CreateOrderComponent implements OnInit {
   }
 
   private createForm() {
-    const isQueryExist =
-      Object.keys(this.route.snapshot.queryParams)?.length > 0;
-
-    if (isQueryExist) {
-      if (
-        this.user.id !== this.route.snapshot.queryParams['userId'] &&
-        this.user.role !== 'admin'
-      ) {
-        this.router.navigate(['auth']);
-      } else {
-        this.rejectionNote = this.route.snapshot.queryParams['rejectionNote'];
-      }
-    }
-
     const formGroup: { [key: string]: any } = {};
     this.formFields.forEach((field) => {
-      if (
-        field.name === 'צירוף קבצים' &&
-        this.route.snapshot.queryParams[field.name]?.length
-      ) {
-        this.filePreview = this.sanitizer.bypassSecurityTrustResourceUrl(
-          this.route.snapshot.queryParams[field.name]
-        );
-        if (
-          this.route.snapshot.queryParams[field.name].includes('jpg') ||
-          this.route.snapshot.queryParams[field.name].includes('jpeg') ||
-          this.route.snapshot.queryParams[field.name].includes('png')
-        ) {
-          this.isImageFile = true;
-        } else {
-          this.isPdfFile = true;
-        }
-      }
       formGroup[field.name] = [this.route.snapshot.queryParams[field.name]] ?? [
         '',
       ];
