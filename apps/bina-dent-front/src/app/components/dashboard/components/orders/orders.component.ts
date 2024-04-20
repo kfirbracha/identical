@@ -135,7 +135,12 @@ export class OrdersComponent implements OnInit {
         id,
         order,
         paymentStatus,
-        orderDetails: { rejectionNote },
+        orderDetails: {
+          תגובות: {
+            author: (this.authService.user() as User).name,
+            body: rejectionNote,
+          },
+        },
         status: this.selectedStatus,
       })
       .subscribe((res) => {

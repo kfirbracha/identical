@@ -39,6 +39,10 @@ export interface OrderDetails {
   'בקשות/הערות להזמנה'?: string;
   תותבות: string;
   'שם הפציינט': string;
+  תגובות: {
+    author?: string;
+    body?: string;
+  }[];
   rejectionNote?: string;
   documentUrl?: string;
 }

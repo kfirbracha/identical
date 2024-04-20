@@ -113,6 +113,13 @@ export class FirestoreService {
     console.log(data);
 
     const doc = (await db.collection('orders').doc(data.id!).get()).data();
+    const docComments = doc?.orderDetails?.['תגובות']?.length
+      ? doc?.orderDetails?.['תגובות']
+      : [];
+    const comments = data.orderDetails?.['תגובות']?.length
+      ? docComments.push(data.orderDetails?.['תגובות'])
+      : docComments;
+
     return db
       .collection('orders')
       .doc(data.id!)
@@ -120,7 +127,11 @@ export class FirestoreService {
         {
           ...doc,
           ...data,
-          orderDetails: { ...doc?.orderDetails, ...data.orderDetails },
+          orderDetails: {
+            ...doc?.orderDetails,
+            ...data.orderDetails,
+            תגובות: comments,
+          },
         },
         {
           merge: true,

@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
+import { MatAccordion, MatExpansionModule } from '@angular/material/expansion';
 import { ActivatedRoute } from '@angular/router';
 import { Order } from '@bina-dent-workspace';
 import { httpRoutes } from '../../../../shared/http/http.routes';
@@ -11,7 +12,7 @@ interface Ticket extends Order {
 @Component({
   selector: 'app-ticket',
   standalone: true,
-  imports: [CommonModule, MatCardModule],
+  imports: [CommonModule, MatCardModule, MatExpansionModule, MatAccordion],
   templateUrl: './ticket.component.html',
   styleUrl: './ticket.component.scss',
 })
