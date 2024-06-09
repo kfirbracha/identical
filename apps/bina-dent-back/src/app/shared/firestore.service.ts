@@ -79,7 +79,7 @@ export class FirestoreService {
 
   async createOrder(order: Order) {
     const docId = (await db.collection('orders').add({})).id;
-    const docs = (await db.collection('orders').get()).docs.length;
+    const docs = (await db.collection('orders').get()).docs.length + 1001;
 
     console.log(order);
     const author = (await db.collection('users').doc(order.userId).get()).data()
