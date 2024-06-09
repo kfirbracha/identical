@@ -51,11 +51,11 @@ export class AuthComponent {
   router = inject(Router);
   authService = inject(AuthService);
   form = new FormGroup({
-    username: new FormControl<string | undefined>('identicallabo@gmail.com', [
+    username: new FormControl<string | undefined>(undefined, [
       Validators.required,
       Validators.maxLength(30),
     ]),
-    password: new FormControl<string | undefined>('Me@101020203030', [
+    password: new FormControl<string | undefined>(undefined, [
       Validators.required,
       Validators.maxLength(20),
     ]),

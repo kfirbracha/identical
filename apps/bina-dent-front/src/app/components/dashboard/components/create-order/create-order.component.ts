@@ -61,7 +61,7 @@ export class CreateOrderComponent implements OnInit {
 
   rejectionNote?: string;
   form?: FormGroup;
-  formFields!: FormField[];
+  formFields?: FormField[];
   disabled = false;
   ngOnInit(): void {
     this.http.post(httpRoutes.FORM_FIELDS).subscribe((res) => {
@@ -74,7 +74,7 @@ export class CreateOrderComponent implements OnInit {
 
   private createForm() {
     const formGroup: { [key: string]: any } = {};
-    this.formFields.forEach((field) => {
+    this.formFields?.forEach((field) => {
       formGroup[field.name] = [this.route.snapshot.queryParams[field.name]] ?? [
         '',
       ];
