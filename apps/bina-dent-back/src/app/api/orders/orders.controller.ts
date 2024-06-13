@@ -63,8 +63,6 @@ export class OrdersController {
       year?: string;
     }
   ) {
-    console.log('QUICK ');
-
     return await this.ordersService.getQuickViewData(data);
   }
 

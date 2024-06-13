@@ -53,7 +53,7 @@ export class CreateOrderComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private sanitizer = inject(DomSanitizer);
   private router = inject(Router);
-  private user = this.authService.user() as User;
+  public user = this.authService.user() as User;
   private file?: File;
   filePreview?: SafeResourceUrl;
   isPdfFile = false;

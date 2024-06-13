@@ -5,7 +5,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   ViewChild,
-  WritableSignal,
   inject,
 } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -101,7 +100,6 @@ export class OrdersQuickViewComponent implements AfterViewInit {
   }
 
   loadData(pageSize = 5, pageIndex = 0, previousPageIndex = 0, id?: string) {
-    const user = (this.authService.user as WritableSignal<User>)();
     this.httpService
       .post(httpRoutes.QUICK_VIEW_DATA, {
         pageSize,

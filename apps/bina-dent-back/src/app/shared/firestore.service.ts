@@ -79,7 +79,7 @@ export class FirestoreService {
 
   async createOrder(order: Order) {
     const docId = (await db.collection('orders').add({})).id;
-    const docs = (await db.collection('orders').get()).docs.length + 1001;
+    const docs = (await db.collection('orders').get()).docs.length;
 
     console.log(order);
     const author = (await db.collection('users').doc(order.userId).get()).data()
@@ -140,14 +140,18 @@ export class FirestoreService {
   }
 
   async getAllOrders(id?: string): Promise<any> {
+    console.log({ id });
+
     const orders = id
       ? (
-          await db.collection('orders').where('userid', '==', id).get()
+          await db.collection('orders').where('userId', '==', id).get()
         ).docs.map((doc) => doc.data())
       : (await db.collection('orders').get()).docs.map((doc) => doc.data());
 
     //TODO: add pagination - by 25
     // (await db.collection('orders').startAfter(orders[orders.length-1].id).limit(25).get()).docs.map((doc) => doc.data());
+
+    console.log(orders);
 
     return orders.reduce((acc, current) => {
       const { status } = current;
@@ -193,28 +197,35 @@ export class FirestoreService {
       .update({ paymentStatus: status });
   }
 
-  async login(credentials: { email: string; password: string }): Promise<User> {
-    const user = (
-      await db
-        .collection('users')
-        .where('email', '==', credentials.email)
-        .where('password', '==', credentials.password)
-        .get()
-    ).docs[0]?.data();
+  async login(credentials: {
+    email: string;
+    password: string;
+  }): Promise<void | User> {
+    try {
+      const user = (
+        await db
+          .collection('users')
+          .where('email', '==', credentials.email)
+          .where('password', '==', credentials.password)
+          .get()
+      ).docs[0]?.data();
 
-    this.logger.log({ user });
-    return Object.keys(user).reduce((accu, val) => {
-      if (!accu) {
-        return (accu = {});
-      }
-      if (val === 'password') {
-        return accu;
-      }
-      return {
-        ...accu,
-        [val]: user[val],
-      };
-    }, {}) as User;
+      this.logger.log({ user });
+      return Object.keys(user).reduce((accu, val) => {
+        if (!accu) {
+          return (accu = {});
+        }
+        if (val === 'password') {
+          return accu;
+        }
+        return {
+          ...accu,
+          [val]: user[val],
+        };
+      }, {}) as User;
+    } catch (err) {
+      console.log('ERROR LOGIN', err);
+    }
   }
 
   async getFormFields() {
@@ -235,7 +246,6 @@ export class FirestoreService {
     year?: string;
   }) {
     let query = db.collection('orders').orderBy('order', 'asc');
-
     if (data.month) {
       query = query.where('month', '==', data.month);
     }
@@ -243,13 +253,21 @@ export class FirestoreService {
       query = query.where('year', '==', data.year);
     }
     if (data.userid) {
-      query = query.where('userid', '==', data.userid);
+      query = query.where('userId', '==', data.userid);
     }
-    const length = (await db.collection('orders').get()).docs.length;
-    return {
+    const length = data.userid
+      ? (await db.collection('orders').where('userId', '==', data.userid).get())
+          .docs.length
+      : (await db.collection('orders').get()).docs.length;
+    const docs = await query.get();
+    console.log({ docs });
+
+    const response = {
       length,
-      docs: (await query.get()).docs.map((doc) => {
+      docs: docs.docs.map((doc) => {
         const d = doc.data();
+        console.log({ d });
+
         return Object.keys(d).reduce((accu: any, val: any) => {
           if (!accu) {
             accu = {};
@@ -265,6 +283,9 @@ export class FirestoreService {
         }, {});
       }),
     };
+    console.log({ response });
+
+    return response;
   }
 
   async uploadFile(file: Express.Multer.File) {

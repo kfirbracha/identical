@@ -59,6 +59,7 @@ async function bootstrap(expressInstance: any) {
   const allowedOrigins = [
     'https://dental-d4473.web.app',
     'http://localhost:4200',
+    '*',
   ]; // Update with your allowed origins
 
   app.enableCors({
@@ -96,14 +97,14 @@ async function bootstrap(expressInstance: any) {
   return await app.init();
 }
 
-bootstrap(server).then((app) => {
-  app.listen(process.env.PORT || 3000, () => {
-    const logger = new Logger();
-    logger.log(
-      `��� Application is running on: http://localhost:${process.env.PORT}`
-    );
-  });
-});
+// bootstrap(server).then((app) => {
+//   app.listen(process.env.PORT || 3000, () => {
+//     const logger = new Logger();
+//     logger.log(
+//       `��� Application is running on: http://localhost:${process.env.PORT}`
+//     );
+//   });
+// });
 
 export const api = functions.https.onRequest(async (req, res) => {
   await bootstrap(server).then((server) => {
@@ -113,17 +114,17 @@ export const api = functions.https.onRequest(async (req, res) => {
   server(req, res);
   // server(req, res);
 });
-// bootstrap(server).then(async (v) => {
-//   const logger = new Logger('bootstrap');
-//   logger.log('Starting devepopment server on port ', process.env.PORT);
-//   // await v.listen(process.env.PORT || 3000);
-//   // if (module.hot) {
-//   //   module.hot.accept();
-//   //   module.hot.dispose(async () => {
-//   //     await v.close();
-//   //   });
-//   // }
-// });
+bootstrap(server).then(async (v) => {
+  const logger = new Logger('bootstrap');
+  logger.log('Starting devepopment server on port ', process.env.PORT);
+  await v.listen(process.env.PORT || 3000);
+  // if (module.hot) {
+  //   module.hot.accept();
+  //   module.hot.dispose(async () => {
+  //     await v.close();
+  //   });
+  // }
+});
 
 // if (process.env.NODE_ENV === 'production') {
 // }

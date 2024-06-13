@@ -1,6 +1,6 @@
 export enum OrderStatus {
   PENDING = 'pending',
-  COMPLETE = 'complete',
+  COMPLETE = 'completed',
   CANCELLED = 'cancelled',
   PROCESSING = 'processing',
   REJECTED = 'rejected',

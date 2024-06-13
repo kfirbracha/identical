@@ -13,7 +13,7 @@
     "noFallthroughCasesInSwitch": true,
   },
   "exclude": ["jest.config.ts", "src/**/*.spec.ts", "src/**/*.test.ts",],
-  "include": ["src/**/*.ts", "./webpack.config.js" ,"./src/assets/dental-d4473-firebase-adminsdk-5dbvd-1e533b5034.json","../../libs/**/*.ts","src/assets/dental-d4473-firebase-adminsdk-5dbvd-23ae47a689.json","../../apps/dist"
+  "include": ["src/**/*.ts", "./webpack.config.js" ,"./src/assets/dental-d4473-firebase-adminsdk-5dbvd-1e533b5034.json","../../libs/**/*.ts","src/assets/dental-d4473-firebase-adminsdk-5dbvd-23ae47a689.json",
 ]
 
 }

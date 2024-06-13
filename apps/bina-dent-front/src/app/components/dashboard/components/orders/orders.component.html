@@ -41,9 +41,7 @@
           </div>
         </ng-container>
         <!-- Render cell value if not in edit mode or not isAdmin -->
-        <ng-container
-          *ngIf="(column !== 'status' && column !== 'ticket') || !isAdmin"
-        >
+        <ng-container *ngIf="column !== 'status' && column !== 'ticket'">
           <div class="table-div">
             {{ element[column] }}
           </div>
