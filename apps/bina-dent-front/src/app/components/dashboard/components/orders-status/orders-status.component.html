@@ -36,7 +36,12 @@
           >#{{ element['order'] }}</a
         >
         }@else if ( column === 'orderTotalPrice' ) {
-        <div>{{ element['orderTotalPrice'] ?? 0 }}</div>
+        <div>
+          {{
+            element['orderTotalPrice'] || 0
+              | currency : 'ILS' : 'symbol' : '1.0'
+          }}
+        </div>
         }@else if ( column === 'date' ) {
         <div>{{ element['year'] }}-{{ element['month'] }}</div>
         }@else if( column === 'paymentStatus') {

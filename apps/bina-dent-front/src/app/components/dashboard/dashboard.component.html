@@ -12,6 +12,10 @@
       <mat-icon [fontIcon]="'menu'"></mat-icon>
     </button>
     <mat-menu #menu class="mat-menu">
+      <button mat-button class="order-button" (click)="handlerAllOrdersClick()">
+        כל ההזמנות
+        <mat-icon>store</mat-icon>
+      </button>
       <button mat-menu-item class="order-button" (click)="handleOrdersClick()">
         הזמנות-סטטוס תשלום
         <mat-icon>shopping_cart</mat-icon>

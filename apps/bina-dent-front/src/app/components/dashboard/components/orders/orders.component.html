@@ -40,8 +40,19 @@
             {{ element[column] }}
           </div>
         </ng-container>
+        <ng-container *ngIf="column === 'orderTotalPrice'">
+          <div class="table-div">
+            {{ element[column] || 0 | currency : 'ILS' : 'symbol' : '1.0' }}
+          </div>
+        </ng-container>
         <!-- Render cell value if not in edit mode or not isAdmin -->
-        <ng-container *ngIf="column !== 'status' && column !== 'ticket'">
+        <ng-container
+          *ngIf="
+            column !== 'status' &&
+            column !== 'ticket' &&
+            column !== 'orderTotalPrice'
+          "
+        >
           <div class="table-div">
             {{ element[column] }}
           </div>

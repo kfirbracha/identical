@@ -50,7 +50,10 @@ export class DashboardComponent {
 
   handlerAllOrdersClick() {
     this.dashboardService.status.set(undefined);
-    if (this.router.url.includes('/dashboard/orders')) {
+    if (
+      this.router.url.includes('/dashboard/orders') &&
+      !this.router.url.includes('status')
+    ) {
       window.location.reload();
     } else this.router.navigate(['/dashboard/orders']);
   }
