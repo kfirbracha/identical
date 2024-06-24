@@ -1,0 +1,40 @@
+<form class="form" [formGroup]="form">
+  <mat-form-field appearance="outline">
+    <mat-label>כתובת מייל</mat-label>
+    <input
+      matInput
+      formControlName="emailAddress"
+      type="email"
+      [disabled]="emailStatus() === emailStatusEnum.SUCCESS"
+    />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>כותרת</mat-label>
+    <input
+      matInput
+      type="text"
+      formControlName="emailSubject"
+      [disabled]="emailStatus() === emailStatusEnum.SUCCESS"
+    />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>תוכן ההודעה</mat-label>
+    <textarea
+      [disabled]="emailStatus() === emailStatusEnum.SUCCESS"
+      cdkTextareaAutosize
+      matInput
+      formControlName="emailContent"
+      type="text"
+    ></textarea>
+  </mat-form-field>
+</form>
+
+@if(emailStatus() === emailStatusEnum.SUCCESS){
+<p class="success">המייל נשלח בהצלחה</p>
+<button mat-raised-button (click)="closeDialog()">סגור</button>
+}@else if (emailStatus() === emailStatusEnum.ERROR) {
+<mat-error>אירעה שגיאה בעת שליחת המייל</mat-error>
+<button mat-raised-button (click)="handleEmailSent()">שלח שוב</button>
+} @if(emailStatus() === emailStatusEnum.LOADING){
+<button mat-raised-button (click)="handleEmailSent()">שלח מייל</button>
+}

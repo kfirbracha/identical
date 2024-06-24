@@ -16,7 +16,7 @@ export interface Order extends BaseOrder {
 }
 
 export interface OrderUi extends BaseOrder, OrderDetails {
-  ticker: string;
+  ticket: string;
 }
 
 export interface OrderDetails {
@@ -42,6 +42,8 @@ export interface OrderDetails {
   תגובות: {
     author?: string;
     body?: string;
+    image?: string;
+    imageType: string;
   }[];
   rejectionNote?: string;
   documentUrl?: string;

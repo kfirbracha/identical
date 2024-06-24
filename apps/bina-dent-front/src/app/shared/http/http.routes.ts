@@ -11,4 +11,5 @@ export enum httpRoutes {
   CREATE_USER = 'users',
   UPDATE_USER_DATA = 'users/update-user-data',
   GET_USERS = 'users/get-users',
+  EMAIL = 'orders/send-email',
 }

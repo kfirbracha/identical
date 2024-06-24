@@ -13,7 +13,7 @@
     </button>
     <mat-menu #menu class="mat-menu">
       <button mat-menu-item class="order-button" (click)="handleOrdersClick()">
-        הזמנות
+        הזמנות-סטטוס תשלום
         <mat-icon>shopping_cart</mat-icon>
       </button>
       @if (user.role === 'admin') {
@@ -36,8 +36,12 @@
       </button>
     </mat-menu>
     <div class="actions-desktop">
+      <button mat-button class="order-button" (click)="handlerAllOrdersClick()">
+        כל ההזמנות
+        <mat-icon>store</mat-icon>
+      </button>
       <button mat-button class="order-button" (click)="handleOrdersClick()">
-        הזמנות
+        הזמנות - תשלומים
         <mat-icon>shopping_cart</mat-icon>
       </button>
       @if (user.role === 'admin') {

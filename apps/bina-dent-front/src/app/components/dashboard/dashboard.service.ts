@@ -1,8 +1,8 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, WritableSignal, signal } from '@angular/core';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DashboardService {
-  status = signal('');
+  status: WritableSignal<string | undefined> = signal(undefined);
 }

@@ -9,6 +9,7 @@ import {
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatOptionModule } from '@angular/material/core';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -19,6 +20,7 @@ import { finalize, firstValueFrom } from 'rxjs';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
+import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 
 interface FormField {
   type: string;
@@ -40,6 +42,7 @@ interface FormField {
     MatButtonModule,
     MatSelectModule,
     RouterModule,
+    MatDialogModule,
   ],
   templateUrl: './create-order.component.html',
   styleUrl: './create-order.component.scss',
@@ -53,6 +56,7 @@ export class CreateOrderComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private sanitizer = inject(DomSanitizer);
   private router = inject(Router);
+  private dialog = inject(MatDialog);
   public user = this.authService.user() as User;
   private file?: File;
   filePreview?: SafeResourceUrl;
@@ -160,7 +164,11 @@ export class CreateOrderComponent implements OnInit {
 
     this.http
       .post(httpRoutes.ORDERS, {
-        orderDetails: { ...this.form?.value, 'צירוף קבצים': documentUrl },
+        orderDetails: {
+          ...this.form?.value,
+          creationDate: Date.now(),
+          'צירוף קבצים': documentUrl,
+        },
         userId: this.user?.id,
         status: OrderStatus.PENDING,
         paymentStatus: OrderPaymentStatus.PENDING,
@@ -172,7 +180,20 @@ export class CreateOrderComponent implements OnInit {
           this.cdr.markForCheck();
         })
       )
-      .subscribe((res) => {
+      .subscribe((res: any) => {
+        this.dialog.open(ConfirmDialogComponent, {
+          height: '200px',
+          width: '400px',
+          data: {
+            orderId: res.orderId,
+            text: res.success
+              ? `הזמנתך מספר #${res.orderId} נקלטה בהצלחה`
+              : 'משהו השתבש',
+            buttonText: res.success ? 'המשך' : 'חזור',
+            buttonColor: res.success ? 'primary' : 'secondary',
+            isNavigation: res.success,
+          },
+        });
         this.disabled = false;
       });
   }

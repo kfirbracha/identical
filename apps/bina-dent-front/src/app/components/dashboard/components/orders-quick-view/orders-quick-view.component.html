@@ -1,6 +1,6 @@
 <hr />
 
-<h2 ד>סטטוס הזמנות</h2>
+<h2>סטטוס הזמנות</h2>
 <div class="datepicker-container">
   <div class="padding-container">
     <mat-label>בחר חודש להצגה</mat-label>
@@ -26,7 +26,15 @@
   <!-- Define your table columns -->
   <ng-container *ngFor="let column of displayedColumns" [matColumnDef]="column">
     <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ column }}</th>
+    @if (column === 'ticket') {
+    <td mat-cell *matCellDef="let element">
+      <a class="hyper-link" (click)="handleTicketNavigation(element)">
+        {{ element[column] }}
+      </a>
+    </td>
+    }@else {
     <td mat-cell *matCellDef="let element">{{ element[column] }}</td>
+    }
   </ng-container>
 
   <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>

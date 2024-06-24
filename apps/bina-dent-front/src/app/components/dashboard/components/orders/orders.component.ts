@@ -19,6 +19,7 @@ import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
 import { DashboardService } from '../../dashboard.service';
+import { SendEmailDialogComponent } from '../send-email-dialog/send-email-dialog.component';
 import { LocalstorageService } from './../../../../shared/services/localstorage/localstorage.service';
 import { OrdersDialogComponent } from './orders-dialog/orders-dialog.component';
 @Component({
@@ -43,6 +44,7 @@ export class OrdersComponent implements OnInit {
   private dialog = inject(MatDialog);
   private localStorageService = inject(LocalstorageService);
   private router = inject(Router);
+  private user = this.authService.user() as User;
   isAdmin = (this.authService.user() as User).role === 'admin'; // or false, based on your application logic
   editRowIndex = -1;
   statuses = Object.keys(OrderStatus).map((key) => ({
@@ -67,8 +69,8 @@ export class OrdersComponent implements OnInit {
   ngOnInit(): void {
     this.http
       .post(httpRoutes.ORDERS_BY_STATUS, {
-        status: this.localStorageService.getOrderType(),
-        //  this.dashboardService.status(),
+        status: this.dashboardService.status(),
+        id: this.user.id,
       })
       .subscribe((res) => {
         this.dataSource.data = res as any;
@@ -156,5 +158,20 @@ export class OrdersComponent implements OnInit {
 
   navigateToOrder(element: any) {
     this.router.navigate([`/dashboard/ticket/${element.id}`]);
+  }
+
+  onSendEmailHandler(order: string) {
+    this.dialog
+      .open(SendEmailDialogComponent, {
+        data: {
+          order,
+        },
+        height: '400px',
+        width: '400px',
+      })
+      .afterClosed()
+      .subscribe((res) => {
+        console.log(res);
+      });
   }
 }

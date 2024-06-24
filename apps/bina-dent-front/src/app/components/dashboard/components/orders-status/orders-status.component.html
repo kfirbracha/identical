@@ -32,16 +32,26 @@
       <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ column }}</th>
       <td mat-cell *matCellDef="let element">
         @if (column === 'ticket') {
-        <div>#{{ element['order'] }}</div>
+        <a class="hyper-link" (click)="navigateToOrder(element['id'])"
+          >#{{ element['order'] }}</a
+        >
         }@else if ( column === 'orderTotalPrice' ) {
         <div>{{ element['orderTotalPrice'] ?? 0 }}</div>
         }@else if ( column === 'date' ) {
         <div>{{ element['year'] }}-{{ element['month'] }}</div>
         }@else if( column === 'paymentStatus') {
         <div>
-          <span class="color-{{ element[column] }} payments-status">
+          <span
+            class="color-{{
+              element[column] === 'rejected' ? '' : element[column]
+            }} payments-status"
+          >
             {{ orderStatus[element[column]] }}
           </span>
+        </div>
+        }@else if (column === 'creationDate') {
+        <div>
+          {{ element['orderDetails'][column] | date : 'dd/MM/yyyy HH:mm' }}
         </div>
         }@else {
         <div>{{ element[column] }}</div>
@@ -51,5 +61,16 @@
     <tr mat-header-row *matHeaderRowDef="columnDisplay"></tr>
     <tr mat-row *matRowDef="let row; columns: columnDisplay"></tr>
   </table>
+  <hr />
+  <div class="total-payments-wrapper">
+    @for (item of paymentsSums | keyvalue; track $index) {
+    <div>
+      <span class="color-{{ item.key }}">
+        {{ orderStatus[item.key] }}
+      </span>
+      <span>{{ item.value | currency : 'ILS' : 'symbol' : '1.0' }}</span>
+    </div>
+    }
+  </div>
 </div>
 }

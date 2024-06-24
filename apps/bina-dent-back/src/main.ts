@@ -114,6 +114,8 @@ export const api = functions.https.onRequest(async (req, res) => {
   server(req, res);
   // server(req, res);
 });
+
+//REMOVE WHILE DEPLOYING TO PRODUCTION
 bootstrap(server).then(async (v) => {
   const logger = new Logger('bootstrap');
   logger.log('Starting devepopment server on port ', process.env.PORT);

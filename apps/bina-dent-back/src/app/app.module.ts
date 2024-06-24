@@ -10,6 +10,7 @@ import { FirestoreService } from './shared/firestore.service';
 import { CacheControlMiddleware } from './shared/middlewares/cache-control.middleware';
 import { CsrfMiddleware } from './shared/middlewares/csrf.middleware';
 import { LoggerMiddleware } from './shared/middlewares/logger.middleware';
+import { MailerModule } from './shared/modules/mailer/mailer.module';
 import { getEnvPath } from './utils/env.config';
 
 console.log('PROCCESS ENV ', process.env.NODE_ENV);
@@ -26,6 +27,7 @@ console.log(envFilePath);
     UsersModule,
     OrdersModule,
     AuthModule,
+    MailerModule,
   ],
   controllers: [AppController],
   providers: [AppService, FirestoreService],

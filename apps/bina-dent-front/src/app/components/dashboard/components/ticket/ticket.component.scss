@@ -17,7 +17,10 @@
         }
 
         .left {
-            flex: 1
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 64px);
         }
 
     }
@@ -30,5 +33,46 @@
     .mat-expansion-panel-header {
         color: black;
         padding: 0;
+    }
+
+    .add-comment {
+        width: 100%;
+        height: 100px;
+        border: 1px solid black;
+    }
+
+    .chat-box {
+        direction: ltr;
+        width: 100%;
+        background: transparent;
+    }
+
+    .message-input {
+        display: flex;
+        flex-direction: row-reverse;
+        padding: 8px;
+        border: 1px solid black;
+        border-radius: 8px;
+        align-items: center;
+    }
+
+    .mat-mdc-text-field-wrapper {
+        background: transparent;
+
+        &:focus {
+            background: transparent !important;
+        }
+
+        &:hover {
+            background: transparent;
+        }
+    }
+
+    ::ng-deep .mdc-text-field--filled:not(.mdc-text-field--disabled) {
+        background: transparent;
+    }
+
+    ::ng-deep.mat-mdc-form-field-subscript-wrapper {
+        display: none;
     }
 }

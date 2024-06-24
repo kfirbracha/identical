@@ -78,35 +78,47 @@ export class FirestoreService {
   }
 
   async createOrder(order: Order) {
-    const docId = (await db.collection('orders').add({})).id;
-    const docs = (await db.collection('orders').get()).docs.length;
+    try {
+      const docId = (await db.collection('orders').add({})).id;
+      const docs = (await db.collection('orders').get()).docs.length;
 
-    console.log(order);
-    const author = (await db.collection('users').doc(order.userId).get()).data()
-      ?.name;
-    const createdOrder = await db
-      .collection('orders')
-      .doc(docId)
-      .set({
-        ...order,
-        orderDetails: {
-          ...order.orderDetails,
-          תגובות: order.orderDetails?.['בקשות/הערות להזמנה']
-            ? [
-                {
-                  author,
-                  body: order.orderDetails?.['בקשות/הערות להזמנה'],
-                },
-              ]
-            : [],
-        },
-        id: docId,
-        order: docs,
-        year: new Date().getFullYear(),
-        month: new Date().getMonth() + 1,
-      });
+      console.log(order);
+      const author = (
+        await db.collection('users').doc(order.userId).get()
+      ).data()?.name;
+      const createdOrder = await db
+        .collection('orders')
+        .doc(docId)
+        .set({
+          ...order,
+          orderDetails: {
+            ...order.orderDetails,
+            תגובות: order.orderDetails?.['בקשות/הערות להזמנה']
+              ? [
+                  {
+                    author,
+                    body: order.orderDetails?.['בקשות/הערות להזמנה'],
+                  },
+                ]
+              : [],
+          },
+          id: docId,
+          order: docs.toString().padStart(4, '0'),
+          year: new Date().getFullYear(),
+          month: new Date().getMonth() + 1,
+        });
 
-    return createdOrder;
+      return {
+        orderId: docs.toString().padStart(4, '0'),
+        success: true,
+        createdOrder,
+      };
+    } catch (e) {
+      return {
+        success: false,
+        message: e?.message || e,
+      };
+    }
   }
 
   async updateOrder(data: CreateOrderDto) {
@@ -166,9 +178,72 @@ export class FirestoreService {
     return (await db.collection('orders').doc(id).get()).data();
   }
 
-  async getOrdersByStatus(status: string) {
+  async getOrdersByStatus(status?: string, id?: string) {
+    if (id === 'NhdhtbQGxyIoU2hny4uB') {
+      if (!status) {
+        return (await db.collection('orders').get()).docs.map((doc) => {
+          const d = doc.data();
+          return Object.keys(d).reduce((accu, val) => {
+            if (!accu) {
+              accu = {};
+            }
+            if (val === 'id') {
+              accu = { ...accu, ticket: `#${d['order']}`, id: d[val] };
+            } else if (val === 'orderDetails') {
+              accu = { ...accu, ...d[val] };
+            } else {
+              accu = { ...accu, [val]: d[val] };
+            }
+            return accu;
+          }, {});
+        });
+      } else {
+        return (
+          await db.collection('orders').where('status', '==', status).get()
+        ).docs.map((doc) => {
+          const d = doc.data();
+          return Object.keys(d).reduce((accu, val) => {
+            if (!accu) {
+              accu = {};
+            }
+            if (val === 'id') {
+              accu = { ...accu, ticket: `#${d['order']}`, id: d[val] };
+            } else if (val === 'orderDetails') {
+              accu = { ...accu, ...d[val] };
+            } else {
+              accu = { ...accu, [val]: d[val] };
+            }
+            return accu;
+          }, {});
+        });
+      }
+    }
+    if (!status) {
+      return (
+        await db.collection('orders').where('userId', '==', id).get()
+      ).docs.map((doc) => {
+        const d = doc.data();
+        return Object.keys(d).reduce((accu, val) => {
+          if (!accu) {
+            accu = {};
+          }
+          if (val === 'id') {
+            accu = { ...accu, ticket: `#${d['order']}`, id: d[val] };
+          } else if (val === 'orderDetails') {
+            accu = { ...accu, ...d[val] };
+          } else {
+            accu = { ...accu, [val]: d[val] };
+          }
+          return accu;
+        }, {});
+      });
+    }
     return (
-      await db.collection('orders').where('status', '==', status).get()
+      await db
+        .collection('orders')
+        .where('status', '==', status)
+        .where('userId', '==', id)
+        .get()
     ).docs.map((doc) => {
       const d = doc.data();
       return Object.keys(d).reduce((accu, val) => {

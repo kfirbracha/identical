@@ -9,11 +9,18 @@ import {
 } from '@angular/core';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { Router } from '@angular/router';
 import { Order, OrderPaymentStatusToHebrew, User } from '@bina-dent-workspace';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
 
+enum paymentStatus {
+  COMPLETED = 'completed',
+  LATE = 'late',
+  PAID_PARTIALLY = 'paidPartially',
+  PENDING = 'pending',
+}
 @Component({
   selector: 'app-orders-status',
   standalone: true,
@@ -27,6 +34,7 @@ export class OrdersStatusComponent implements OnInit {
   private authService = inject(AuthService);
   private user: User = this.authService.user() as User;
   private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
 
   ordersPaymentStatus: { [key: string]: any } = {
     completed: 0,
@@ -49,11 +57,19 @@ export class OrdersStatusComponent implements OnInit {
 
   columnDisplay = [
     'ticket',
-    'orderTotalPrice',
     'status',
     'date',
     'paymentStatus',
+    'creationDate',
+    'orderTotalPrice',
   ];
+
+  paymentsSums = {
+    [paymentStatus.COMPLETED]: 0,
+    [paymentStatus.PENDING]: 0,
+    [paymentStatus.LATE]: 0,
+    [paymentStatus.PAID_PARTIALLY]: 0,
+  };
   ngOnInit(): void {
     this.http
       .post<{ id?: string | null }, { [key: string]: Order[] }>(
@@ -75,17 +91,47 @@ export class OrdersStatusComponent implements OnInit {
         );
         this.dataSource.data = this.orders();
         this.ordersPaymentStatus['completed'] = this.orders().filter(
-          (order) => order.paymentStatus === 'completed'
+          (order) => {
+            if (order.paymentStatus === 'completed') {
+              this.paymentsSums[paymentStatus.COMPLETED] =
+                this.paymentsSums[paymentStatus.COMPLETED] +
+                order.orderTotalPrice;
+              return true;
+            }
+            return false;
+          }
         ).length;
-        this.ordersPaymentStatus['pending'] = this.orders().filter(
-          (order) => order.paymentStatus === 'pending'
-        ).length;
-        this.ordersPaymentStatus['late'] = this.orders().filter(
-          (order) => order.paymentStatus === 'late'
-        ).length;
+
+        this.ordersPaymentStatus['pending'] = this.orders().filter((order) => {
+          if (order.paymentStatus === 'pending') {
+            this.paymentsSums[paymentStatus.PENDING] =
+              this.paymentsSums[paymentStatus.PENDING] + order.orderTotalPrice;
+            return true;
+          }
+          return false;
+        }).length;
+
+        this.ordersPaymentStatus['late'] = this.orders().filter((order) => {
+          if (order.paymentStatus === 'late') {
+            this.paymentsSums[paymentStatus.LATE] =
+              this.paymentsSums[paymentStatus.LATE] + order.orderTotalPrice;
+            return true;
+          }
+          return false;
+        }).length;
+
         this.ordersPaymentStatus['paidPartially'] = this.orders().filter(
-          (order) => order.paymentStatus === 'paidPartially'
+          (order) => {
+            if (order.paymentStatus === 'paidPartially') {
+              this.paymentsSums[paymentStatus.PAID_PARTIALLY] =
+                this.paymentsSums[paymentStatus.PAID_PARTIALLY] +
+                order.orderTotalPrice;
+              return true;
+            }
+            return false;
+          }
         ).length;
+
         this.cdr.markForCheck();
       });
   }
@@ -95,5 +141,9 @@ export class OrdersStatusComponent implements OnInit {
     return isNaN(percentageValue)
       ? 0
       : +((value / this.dataSource.data.length) * 100).toFixed(2);
+  }
+
+  navigateToOrder(id: string) {
+    this.router.navigate(['dashboard/ticket', id]);
   }
 }

@@ -32,8 +32,11 @@ export class OrdersController {
   }
 
   @Post('get-orders-by-status')
-  async findByStatus(@Body() getOrders: { status: string }) {
-    return await this.ordersService.findByStatus(getOrders.status);
+  async findByStatus(@Body() getOrders: { status?: string; id: string }) {
+    return await this.ordersService.findByStatus(
+      getOrders.status,
+      getOrders.id
+    );
   }
 
   @Get(':id')
@@ -79,5 +82,11 @@ export class OrdersController {
     const imageUrl = await this.ordersService.uploadFile(file);
 
     return imageUrl;
+  }
+
+  @Post('send-email')
+  async sendEmail(@Body() data: any) {
+    console.log(data);
+    return await this.ordersService.sendEmail(data);
   }
 }

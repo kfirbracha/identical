@@ -7,23 +7,51 @@
         <p>סטטוס: {{ order()?.status }}</p>
         <p>{{ order()?.month }}-{{ order()?.year }}</p>
         <p>{{ order()?.paymentStatus }}</p>
-        <p>{{ order()?.orderDetails }}</p>
+        @for (item of order()?.orderDetails|json |keyvalue; track $index) {
+        <div>
+          <span> {{ item.key }}: </span>
+          <span>
+            {{ item.value }}
+          </span>
+        </div>
+        }
+        <p>{{ order()?.orderDetails | json }}</p>
+
         <p>סכום: {{ order()?.orderTotalPrice || 0 }}</p>
       </mat-card-content>
     </mat-card>
   </div>
 
   <div class="left">
-    <mat-accordion multi>
+    <mat-list>
       @for (item of order()?.orderDetails?.['תגובות']; track $index) {
-      <mat-expansion-panel hideToggle [expanded]="true" [disabled]="true">
-        <mat-expansion-panel-header>
-          <mat-panel-title>מאת: {{ item.author }}</mat-panel-title>
-        </mat-expansion-panel-header>
-
-        <p>{{ item.body }}</p>
-      </mat-expansion-panel>
+      <app-message
+        [message]="{
+          sender: item.author || '',
+          content: item.body || '',
+          image: item?.image || null,
+          imageType: item?.imageType || null
+        }"
+      ></app-message>
       }
-    </mat-accordion>
+    </mat-list>
+
+    <div class="message-input">
+      <input type="file" (change)="onFileSelected($event)" hidden #fileInput />
+      <button mat-icon-button color="primary" (click)="fileInput.click()">
+        <mat-icon>attach_file</mat-icon>
+      </button>
+      <mat-form-field
+        class="chat-box"
+        appearance="fill"
+        formControlName="messageContent"
+      >
+        <mat-label>הוסף הערה</mat-label>
+        <input matInput type="text" />
+      </mat-form-field>
+      <button mat-icon-button color="primary" (click)="sendMessage()">
+        <mat-icon>send</mat-icon>
+      </button>
+    </div>
   </div>
 </div>

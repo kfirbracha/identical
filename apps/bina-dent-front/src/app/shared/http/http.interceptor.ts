@@ -7,8 +7,10 @@ export const httpInterceptor: HttpInterceptorFn = (req, next) => {
   const loaderService = inject(LoaderService);
   loaderService.toggleLoading();
   const baseUrl = 'http://localhost:3000/api/';
-  // const baseUrl =
-  // 'https://us-central1-dental-d4473.cloudfunctions.net/api/api/';
+
+  //PROD URL
+  // const baseUrl =  'https://us-central1-dental-d4473.cloudfunctions.net/api/api/';
+
   const newreq = req.clone({
     url: baseUrl + req.url,
     withCredentials: true,

@@ -1,0 +1,27 @@
+:host {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+
+  .form {
+    display: flex;
+    flex-direction: column;
+
+    &>* {
+      padding: 20px 20px;
+    }
+  }
+
+  .form-field-wrapper {
+    display: flex;
+    justify-content: space-around;
+    align-items: baseline;
+    flex-direction: row-reverse;
+  }
+
+  .success {
+    font-size: 16px;
+    color: green;
+  }
+}

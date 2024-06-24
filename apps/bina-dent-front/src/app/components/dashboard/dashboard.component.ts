@@ -8,6 +8,7 @@ import { Router, RouterModule } from '@angular/router';
 import { User } from '@bina-dent-workspace';
 import { AuthService } from '../../shared/services/auth/auth.service';
 import { LocalstorageService } from './../../shared/services/localstorage/localstorage.service';
+import { DashboardService } from './dashboard.service';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
@@ -28,6 +29,7 @@ export class DashboardComponent {
   private router = inject(Router);
   private localStorageService = inject(LocalstorageService);
   private authService = inject(AuthService);
+  private dashboardService = inject(DashboardService);
   user = this.authService.user() as User;
 
   onLogoClick() {
@@ -44,5 +46,12 @@ export class DashboardComponent {
 
   handleOrdersClick() {
     this.router.navigate(['/dashboard/orders-status']);
+  }
+
+  handlerAllOrdersClick() {
+    this.dashboardService.status.set(undefined);
+    if (this.router.url.includes('/dashboard/orders')) {
+      window.location.reload();
+    } else this.router.navigate(['/dashboard/orders']);
   }
 }

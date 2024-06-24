@@ -48,6 +48,10 @@
     color: $partiallyPaid;
   }
 
+  .color-late {
+    color: $notPaid;
+  }
+
   .parogress-bar-container {
     display: flex;
     flex-direction: column;
@@ -168,6 +172,15 @@
   //   /* Red */
   // }
 
+  .hyper-link {
+    text-decoration: underline;
+    color: #4D8DCB;
+    cursor: pointer;
+  }
 
-
+  .total-payments-wrapper {
+    position: sticky;
+    display: flex;
+    justify-content: space-between;
+  }
 }

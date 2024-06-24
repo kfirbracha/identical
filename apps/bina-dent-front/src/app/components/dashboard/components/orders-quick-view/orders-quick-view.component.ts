@@ -22,6 +22,7 @@ import {
 } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { Router } from '@angular/router';
 import { User } from '@bina-dent-workspace';
 import * as moment from 'moment';
 import { Moment } from 'moment';
@@ -94,6 +95,7 @@ export class OrdersQuickViewComponent implements AfterViewInit {
 
   private httpService = inject(HttpService);
   private authService = inject(AuthService);
+  private router = inject(Router);
   ngAfterViewInit() {
     // Fetch initial data
     this.loadData();
@@ -143,5 +145,10 @@ export class OrdersQuickViewComponent implements AfterViewInit {
     this.date.setValue(ctrlValue);
     datepicker.close();
     this.loadData();
+  }
+
+  handleTicketNavigation(ticket: any) {
+    console.log(ticket);
+    this.router.navigate(['/dashboard/ticket', ticket.id]);
   }
 }

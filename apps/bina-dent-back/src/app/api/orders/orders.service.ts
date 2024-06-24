@@ -1,11 +1,15 @@
 import { Order } from '@bina-dent-workspace';
 import { Injectable } from '@nestjs/common';
+import { MailerService } from '../../shared/modules/mailer/mailer.service';
 import { FirestoreService } from './../../shared/firestore.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 
 @Injectable()
 export class OrdersService {
-  constructor(private firestoreService: FirestoreService) {}
+  constructor(
+    private firestoreService: FirestoreService,
+    private mailerService: MailerService
+  ) {}
   async create(createOrderDto: Order) {
     return await this.firestoreService.createOrder(createOrderDto);
   }
@@ -18,8 +22,8 @@ export class OrdersService {
     return await this.firestoreService.getOrder(id);
   }
 
-  async findByStatus(status: string) {
-    return await this.firestoreService.getOrdersByStatus(status);
+  async findByStatus(status?: string, id?: string) {
+    return await this.firestoreService.getOrdersByStatus(status, id);
   }
 
   async getFormFields() {
@@ -44,5 +48,17 @@ export class OrdersService {
 
   async uploadFile(file: Express.Multer.File) {
     return await this.firestoreService.uploadFile(file);
+  }
+
+  async sendEmail(data: {
+    emailAddress: string;
+    emailContent?: string;
+    emailSubject?: string;
+  }) {
+    return await this.mailerService.sendMail(
+      data.emailAddress,
+      data.emailSubject,
+      data.emailContent
+    );
   }
 }

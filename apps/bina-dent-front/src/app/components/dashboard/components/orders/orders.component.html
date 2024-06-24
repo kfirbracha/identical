@@ -60,6 +60,14 @@
               שמור
             </button>
             <button
+              mat-raised-button
+              color="primary"
+              [ngStyle]="{ color: 'white' }"
+              (click)="onSendEmailHandler(element['ticket'])"
+            >
+              שלח אימייל
+            </button>
+            <button
               class="last-button"
               [ngStyle]="{ backgroundColor: 'red', color: 'white' }"
               mat-raised-button
