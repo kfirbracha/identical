@@ -58,7 +58,6 @@ export class OrdersStatusComponent implements OnInit {
   columnDisplay = [
     'ticket',
     'status',
-    'date',
     'paymentStatus',
     'creationDate',
     'orderTotalPrice',
