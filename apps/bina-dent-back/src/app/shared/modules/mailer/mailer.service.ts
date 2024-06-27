@@ -1,11 +1,8 @@
 // mailer.service.ts
 import { Order, OrderDetails } from '@bina-dent-workspace';
 import { Injectable } from '@nestjs/common';
-import { readFileSync } from 'fs';
-import { compile } from 'handlebars';
 import * as nodemailer from 'nodemailer';
 import { Attachment } from 'nodemailer/lib/mailer';
-import path from 'path';
 import { FirestoreService } from '../../firestore.service';
 @Injectable()
 export class MailerService {
@@ -42,28 +39,34 @@ export class MailerService {
     }
   }
 
-  private async compileTemplate(
-    templateName: string,
-    data: any
-  ): Promise<string> {
-    console.log({ data });
-    const filePath = path.resolve(
-      process.cwd(),
-      'apps/bina-dent-back/src/assets',
-      `${templateName}.html`
-    );
+  // private async compileTemplate(
+  //   templateName: string,
+  //   data: any
+  // ): Promise<string> {
+  //   console.log({ data });
+  //   // const filePath = path.resolve(
+  //   //   process.cwd(),
+  //   //   'apps/bina-dent-back/src/assets',
+  //   //   `${templateName}.html`
+  //   // );
 
-    // const filePath = path.join(
-    //   __dirname,
-    //   '..',
-    //   'assets',
-    //   `${templateName}.html`
-    // );
-    const templateHtml = readFileSync(filePath, 'utf8');
-    const template = compile(templateHtml);
-    return template(data);
-  }
-  public async orderHtmlTemplate(order: Order, s): Promise<string> {
+  //   const filePath = path.resolve(
+  //     __dirname,
+  //     '..',
+  //     'assets',
+  //     `${templateName}.html`
+  //   );
+  //   // const filePath = path.join(
+  //   //   __dirname,
+  //   //   '..',
+  //   //   'assets',
+  //   //   `${templateName}.html`
+  //   // );
+  //   const templateHtml = readFileSync(filePath, 'utf8');
+  //   const template = compile(templateHtml);
+  //   return template(data);
+  // }
+  public async orderHtmlTemplate(order: Order): Promise<string> {
     const orderDetailsKeys: string[] = [];
     const orderDetailsFiltered: { [key: string]: any } = Object.keys(
       order.orderDetails!
@@ -115,14 +118,76 @@ export class MailerService {
       })
       .join('');
 
-    const htmlTemplate = await this.compileTemplate('order.template', {
-      orderDetails: orderDetailsString,
-      orderId: order.order,
-      patientName: order.orderDetails!['שם הפציינט'],
+    // const htmlTemplate = await this.compileTemplate('order.template', {
+    //   orderDetails: orderDetailsString,
+    //   orderId: order.order,
+    //   patientName: order.orderDetails!['שם הפציינט'],
+    //   userName: await this.firebaseService
+    //     .getUsers(order.userId)
+    //     .then((user) => user.name),
+    // });
+    return this.orderHtmlStringTemplate({
       userName: await this.firebaseService
         .getUsers(order.userId)
         .then((user) => user.name),
+      patientName: order.orderDetails!['שם הפציינט'],
+      orderId: order.order.toString(),
+      orderDetails: orderDetailsString,
     });
-    return htmlTemplate;
   }
+
+  private orderHtmlStringTemplate = ({
+    userName,
+    patientName,
+    orderDetails,
+    orderId,
+  }: {
+    userName: string;
+    patientName: string;
+    orderDetails: string;
+    orderId: string;
+  }) => {
+    return `<html>
+  <style>
+    .flex-row {
+      display: flex;
+      flex-direction: row;
+    }
+    .flex-column {
+      display: flex;
+      flex-direction: column;
+    }
+    .space-around {
+      justify-content: space-around;
+    }
+
+    .order-id-block {
+      margin-right: 20px;
+      padding: 5px;
+      border: 1px solid black;
+    }
+    .underline {
+      text-decoration: underline;
+    }
+  </style>
+  <body>
+    <div class="flex-row" style="margin-bottom: 40px;">
+      <div class="order-id-block">#${orderId}</div>
+      <div class="flex-column space-around">
+        <div>Dr : <span class="underline"> ${userName} </span></div>
+        <div>
+          Pt :
+          <span class="underline"> ${patientName} </span>
+        </div>
+      </div>
+    </div>
+    <div class="underline" dir="rtl" style="padding: 40px 20px">
+      <span style="padding: 5px 30px"> ${orderDetails} </span>
+    </ג>
+    <div></div>
+  </body>
+</html>
+
+`;
+  };
 }

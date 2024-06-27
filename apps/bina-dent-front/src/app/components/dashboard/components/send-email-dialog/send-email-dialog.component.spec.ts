@@ -1,6 +1,6 @@
 import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { SendEmailDialogComponent } from './send-email-dialog.component';
 
@@ -22,6 +22,12 @@ describe('SendEmailDialogComponent', () => {
             close: () => {
               console.log('close');
             },
+          },
+        },
+        {
+          provide: MAT_DIALOG_DATA,
+          useValue: {
+            order: '123',
           },
         },
       ],

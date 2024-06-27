@@ -15,6 +15,7 @@ import { MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Router, RouterModule } from '@angular/router';
 import { OrderStatus, User } from '@bina-dent-workspace';
+import { firstValueFrom } from 'rxjs';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
@@ -45,6 +46,7 @@ export class OrdersComponent implements OnInit {
   private localStorageService = inject(LocalstorageService);
   private router = inject(Router);
   private user = this.authService.user() as User;
+  private httpService = inject(HttpService);
   isAdmin = (this.authService.user() as User).role === 'admin'; // or false, based on your application logic
   editRowIndex = -1;
   statuses = Object.keys(OrderStatus).map((key) => ({
@@ -58,6 +60,24 @@ export class OrdersComponent implements OnInit {
     'ticket',
     'paymentStatus',
     'status',
+    'אורטודנטיהקשתיות',
+    // 'בהזמנה מוברגת - האם להפוך למודבק על שתלים כשיש חור בבוקל',
+    // 'גוף הכרטיסים',
+    // 'האם לבצע מבנה אינדיבידואלי',
+    // 'האם לכסות שתלים חשופים או נציג של מבנים מעל החניכיים',
+    'הזמנת שליח',
+    // 'כתרים',
+    // 'מידע ויש אנדרקט',
+    // 'מידע ויש בעיית מקום עם הנגדי',
+    // 'מידע וצריך להוסיף חרסינה ורודה דימוי חניכיים האם ניתן להוסיף? ',
+    'נושא',
+    'סוג PIN סריקה',
+    'סוג עבודה',
+    'עדיפות',
+    'צבע',
+    // 'צירוף קבצים',
+    'שרות',
+    'תותבות',
     'orderTotalPrice',
     'edit',
   ]; // Include 'id' column
@@ -67,13 +87,39 @@ export class OrdersComponent implements OnInit {
   dashboardService = inject(DashboardService);
   orders: WritableSignal<any[]> = signal([]);
   ngOnInit(): void {
+    this.loadData();
+  }
+  async loadData() {
+    const formFields = await firstValueFrom(
+      this.httpService.post(httpRoutes.FORM_FIELDS)
+    ).then((res) => res);
     this.http
       .post(httpRoutes.ORDERS_BY_STATUS, {
         status: this.dashboardService.status(),
         id: this.user.id,
       })
       .subscribe((res) => {
-        this.dataSource.data = res as any;
+        this.dataSource.data = (res as any).map((order: any) => {
+          return Object.keys(order).reduce((accu: any, key: string) => {
+            if (!accu) {
+              accu = {};
+            }
+            const formField = (formFields as any)?.find(
+              (formField: any) => formField.name === key
+            );
+            if (formField && formField.type === 'select') {
+              accu = {
+                ...accu,
+                [key]: formField.options.find(
+                  (option: any) => option.value === order[key]
+                )?.label,
+              };
+            } else {
+              accu = { ...accu, [key]: order?.[key] };
+            }
+            return accu;
+          }, {});
+        });
         this.orders.set(res as any[]);
       });
   }

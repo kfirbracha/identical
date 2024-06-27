@@ -6,7 +6,7 @@ export class CreateOrderDto implements Order {
   orderDetails: OrderDetails;
   userId: string;
   orderTotalPrice: number;
-  order: number;
+  order: number | string;
   id?: string;
   year: number;
   month: number;

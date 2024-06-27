@@ -26,7 +26,7 @@ export class OrdersService {
       console.log(pdf);
       const user = await this.userService.findOne(cookie);
       this.mailerService.sendMail(
-        'kfirbracha@gmail.com',
+        user.email,
         'הזמנה חדשה מס׳ #' + order?.order,
         '',
         [

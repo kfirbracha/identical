@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { firstValueFrom } from 'rxjs';
 
 import {
   AfterViewInit,
@@ -101,7 +102,16 @@ export class OrdersQuickViewComponent implements AfterViewInit {
     this.loadData();
   }
 
-  loadData(pageSize = 5, pageIndex = 0, previousPageIndex = 0, id?: string) {
+  async loadData(
+    pageSize = 5,
+    pageIndex = 0,
+    previousPageIndex = 0,
+    id?: string
+  ) {
+    const formFields = await firstValueFrom(
+      this.httpService.post(httpRoutes.FORM_FIELDS)
+    ).then((res) => res);
+
     this.httpService
       .post(httpRoutes.QUICK_VIEW_DATA, {
         pageSize,
@@ -116,7 +126,27 @@ export class OrdersQuickViewComponent implements AfterViewInit {
         year: this.date.value?.year() ?? undefined,
       })
       .subscribe((res) => {
-        this.dataSource.data = (res as any).docs;
+        this.dataSource.data = (res as any).docs.map((order: any) => {
+          return Object.keys(order).reduce((accu: any, key: string) => {
+            if (!accu) {
+              accu = {};
+            }
+            const formField = (formFields as any)?.find(
+              (formField: any) => formField.name === key
+            );
+            if (formField && formField.type === 'select') {
+              accu = {
+                ...accu,
+                [key]: formField.options.find(
+                  (option: any) => option.value === order[key]
+                )?.label,
+              };
+            } else {
+              accu = { ...accu, [key]: order?.[key] };
+            }
+            return accu;
+          }, {});
+        });
         this.length = (res as any).length;
         this.dataSource.sort = this.sort;
         this.paginator.length = (res as any).length;
