@@ -47,4 +47,5 @@ export interface OrderDetails {
   }[];
   rejectionNote?: string;
   documentUrl?: string;
+  creationDate: number;
 }

@@ -13,7 +13,10 @@
         "compiler":"tsc",
         "outputPath":"apps/dist/bina-dent-back",
         "tsConfig":"apps/bina-dent-back/tsconfig.app.json",
-        "outputFilename":"main.js"
+        "outputFilename":"main.js",
+        "assets":[
+          "apps/bina-dent-back/src/assets"
+        ]
       },
       "configurations": {
         "production":{

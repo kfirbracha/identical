@@ -1,12 +1,17 @@
 // mailer.service.ts
+import { Order, OrderDetails } from '@bina-dent-workspace';
 import { Injectable } from '@nestjs/common';
+import { readFileSync } from 'fs';
+import { compile } from 'handlebars';
 import * as nodemailer from 'nodemailer';
-
+import { Attachment } from 'nodemailer/lib/mailer';
+import path from 'path';
+import { FirestoreService } from '../../firestore.service';
 @Injectable()
 export class MailerService {
   private transporter: nodemailer.Transporter;
 
-  constructor() {
+  constructor(private firebaseService: FirestoreService) {
     this.transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {
@@ -16,12 +21,18 @@ export class MailerService {
     });
   }
 
-  async sendMail(to: string, subject?: string, text?: string) {
+  async sendMail(
+    to: string,
+    subject?: string,
+    text?: string,
+    attachments?: Attachment[]
+  ) {
     const mailOptions = {
-      from: 'identicalsolutions.il@gmail.com',
+      from: 'identicalsolutions.il',
       to,
       subject,
       text,
+      attachments,
     };
     try {
       await this.transporter.sendMail(mailOptions);
@@ -29,5 +40,89 @@ export class MailerService {
     } catch (error) {
       return { emailStatus: 'error' };
     }
+  }
+
+  private async compileTemplate(
+    templateName: string,
+    data: any
+  ): Promise<string> {
+    console.log({ data });
+    const filePath = path.resolve(
+      process.cwd(),
+      'apps/bina-dent-back/src/assets',
+      `${templateName}.html`
+    );
+
+    // const filePath = path.join(
+    //   __dirname,
+    //   '..',
+    //   'assets',
+    //   `${templateName}.html`
+    // );
+    const templateHtml = readFileSync(filePath, 'utf8');
+    const template = compile(templateHtml);
+    return template(data);
+  }
+  public async orderHtmlTemplate(order: Order, s): Promise<string> {
+    const orderDetailsKeys: string[] = [];
+    const orderDetailsFiltered: { [key: string]: any } = Object.keys(
+      order.orderDetails!
+    ).reduce(
+      (accu, curr: keyof OrderDetails) => {
+        if (!accu) {
+          accu = {};
+        }
+        if (
+          order.orderDetails![curr] &&
+          curr !== 'תגובות' &&
+          curr !== 'documentUrl'
+        ) {
+          const value =
+            curr === 'creationDate'
+              ? new Date(order.orderDetails!.creationDate)
+              : order.orderDetails![curr];
+          accu = {
+            ...accu,
+            [curr]: value,
+          };
+          orderDetailsKeys.push(curr);
+        }
+        return accu;
+      },
+
+      {}
+    );
+    const formFields = await this.firebaseService.getFormFields();
+    const orderDetailsString = orderDetailsKeys
+      .map((orderDetail) => {
+        const formField = formFields.find(
+          (field) => field.name === orderDetail
+        );
+        if (formField) {
+          if (formField.type !== 'select') {
+            return `${formField.name}: ${
+              order.orderDetails![orderDetail as keyof OrderDetails]
+            } ,`;
+          }
+          const option = formField.options?.find(
+            (option: any) =>
+              option.value ===
+              order.orderDetails![orderDetail as keyof OrderDetails]
+          );
+          return `${formField.name}: 
+        ${option?.label} , `;
+        }
+      })
+      .join('');
+
+    const htmlTemplate = await this.compileTemplate('order.template', {
+      orderDetails: orderDetailsString,
+      orderId: order.order,
+      patientName: order.orderDetails!['שם הפציינט'],
+      userName: await this.firebaseService
+        .getUsers(order.userId)
+        .then((user) => user.name),
+    });
+    return htmlTemplate;
   }
 }

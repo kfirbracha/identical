@@ -1,6 +1,8 @@
 import { Order } from '@bina-dent-workspace';
 import { Injectable } from '@nestjs/common';
 import { MailerService } from '../../shared/modules/mailer/mailer.service';
+import { PdfService } from '../../shared/services/pdf/pdf.service';
+import { UsersService } from '../users/users.service';
 import { FirestoreService } from './../../shared/firestore.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 
@@ -8,10 +10,35 @@ import { CreateOrderDto } from './dto/create-order.dto';
 export class OrdersService {
   constructor(
     private firestoreService: FirestoreService,
-    private mailerService: MailerService
+    private mailerService: MailerService,
+    private pdfService: PdfService,
+    private userService: UsersService
   ) {}
-  async create(createOrderDto: Order) {
-    return await this.firestoreService.createOrder(createOrderDto);
+  async create(createOrderDto: Order, cookie: string) {
+    const orderResponse = await this.firestoreService.createOrder(
+      createOrderDto
+    );
+    if (orderResponse.success) {
+      const order = orderResponse.order as Order;
+      const pdf = await this.pdfService.generatePdf(
+        await this.mailerService.orderHtmlTemplate(order)
+      );
+      console.log(pdf);
+      const user = await this.userService.findOne(cookie);
+      this.mailerService.sendMail(
+        'kfirbracha@gmail.com',
+        'הזמנה חדשה מס׳ #' + order?.order,
+        '',
+        [
+          {
+            filename: `הזמנה חדשה #${order?.order}.pdf`,
+            content: pdf,
+            contentType: 'application/pdf',
+          },
+        ]
+      );
+      return orderResponse;
+    }
   }
 
   async findAll(id?: string) {

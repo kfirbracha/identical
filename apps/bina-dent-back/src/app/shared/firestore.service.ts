@@ -112,6 +112,7 @@ export class FirestoreService {
         orderId: docs.toString().padStart(4, '0'),
         success: true,
         createdOrder,
+        order: (await db.collection('orders').doc(docId).get()).data(),
       };
     } catch (e) {
       return {

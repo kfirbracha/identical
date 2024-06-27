@@ -4,10 +4,12 @@ import {
   Get,
   Param,
   Post,
+  Req,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { Request } from 'express';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { OrdersService } from './orders.service';
 import multer = require('multer');
@@ -16,8 +18,9 @@ export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Post()
-  async create(@Body() createOrderDto: any) {
-    return await this.ordersService.create(createOrderDto);
+  async create(@Body() createOrderDto: any, @Req() req: Request) {
+    const cookie = req.cookies.__session;
+    return await this.ordersService.create(createOrderDto, cookie);
   }
 
   @Post('fetch')
