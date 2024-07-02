@@ -6,7 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatAccordion, MatExpansionModule } from '@angular/material/expansion';
@@ -45,7 +45,7 @@ interface Ticket extends Order {
 export class TicketComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private httpService = inject(HttpService);
-  public order = signal<Ticket | null>(null);
+  public order = signal<Ticket | undefined>(undefined);
   private sanitizer = inject(DomSanitizer);
   isImageFile = false;
   isPdfFile = false;
@@ -53,30 +53,44 @@ export class TicketComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private authService = inject(AuthService);
   private user = this.authService.user() as User;
-  messageContent = '';
+  private fb = inject(FormBuilder);
+
+  orderDetails = {};
+  messageContent = new FormControl();
   filePreview?: SafeResourceUrl;
   ngOnInit(): void {
-    console.log(this.route.snapshot.params);
+    this.getOrderDetails();
+  }
+
+  private getOrderDetails() {
     this.httpService
       .post<null, Order>(
         httpRoutes.ORDERS + '/order/' + this.route.snapshot.params['id']
       )
       .subscribe((res: Order) => {
         this.order.set({ ...res, ticket: '#' + res.order });
-        console.log({ order: this.order });
+        console.log({ order: this.order(), details: this.orderDetails });
+        if (res.orderDetails) {
+          this.orderDetails = res.orderDetails;
+        }
+        this.cdr.markForCheck();
       });
   }
-
   async sendMessage() {
     console.log('sendMessage');
+    console.log(this.messageContent.value);
+
     if (this.file) {
       const formData = new FormData();
       formData.append('file', this.file);
       await firstValueFrom(
         this.httpService.post(httpRoutes.UPLOAD_FILE, formData)
       ).then((res: any) => {
+        this.sendFormDataToServer((res as any).documentUrl);
         console.log((res as any).documentUrl);
       });
+    } else {
+      this.sendFormDataToServer();
     }
   }
 
@@ -109,13 +123,16 @@ export class TicketComponent implements OnInit {
     console.log(documentUrl);
     console.log(this.order());
     this.httpService
-      .post(httpRoutes.CREATE_USER, {
+      .post(httpRoutes.ADD_MESSAGE, {
         image: documentUrl,
-        body: this.messageContent,
+        body: this.messageContent.value,
         author: this.user.id,
         imageType: this.file?.type,
+        creationDate: new Date().getTime(),
+        orderId: this.route.snapshot.params['id'],
       })
       .subscribe((res: any) => {
+        this.getOrderDetails();
         console.log(res);
       });
   }

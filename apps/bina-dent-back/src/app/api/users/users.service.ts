@@ -1,11 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { FirestoreService } from '../../shared/firestore.service';
+import { MailerService } from '../../shared/modules/mailer/mailer.service';
 import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserBalanceDto } from './dto/update-user-balance.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
 @Injectable()
 export class UsersService {
-  constructor(private firestoreService: FirestoreService) {}
+  constructor(
+    private firestoreService: FirestoreService,
+    private mailService: MailerService
+  ) {}
   async create(createUserDto: CreateUserDto) {
     return await this.firestoreService.createUser(createUserDto);
   }
@@ -28,5 +33,19 @@ export class UsersService {
 
   async updateUserData(data: any) {
     return await this.firestoreService.updateUser(data.id, data);
+  }
+
+  async addUserBalance(data: UpdateUserBalanceDto) {
+    const response = await this.firestoreService.updateUserBalance(data);
+    await this.mailService.sendMail(
+      'kfirbracha@gmail.com',
+      'מסמך תשלום חדש',
+      `התקבל מסמך תשלום חדש מאת ${response} 
+      להורדה : ${data.data.documentUrl}
+      `
+    );
+    return {
+      success: true,
+    };
   }
 }

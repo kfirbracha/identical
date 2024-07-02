@@ -1,7 +1,31 @@
 <mat-card>
-  <mat-card-content>
+  <mat-card-content class="{{ sender() ? 'isMe' : '' }}">
     <p>
-      <strong>{{ message?.sender }}:</strong> {{ message?.content }}
+      @if (sender()) {
+      <strong> אני:</strong>
+      }@else {
+      <strong>{{ isAdmin() ? 'לקוח:' : 'מנהל מערכת:' }}</strong>
+      }
     </p>
+    <div class="message-body">
+      @if (message?.image) {
+      <div class="attached-files">
+        <p>מסמכים מצורפים:</p>
+
+        <div>
+          @if(message?.imageType?.includes('image/')){
+          <img [src]="sanitizeUrl()" alt="Priview" />
+          }@else {
+          <embed
+            [src]="sanitizeUrl()"
+            type="application/pdf"
+            class="pdf-View"
+          />
+          }
+        </div>
+      </div>
+      }
+      <p>{{ message?.content }}</p>
+    </div>
   </mat-card-content>
 </mat-card>

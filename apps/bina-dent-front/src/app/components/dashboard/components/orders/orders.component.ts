@@ -60,6 +60,7 @@ export class OrdersComponent implements OnInit {
     'ticket',
     'paymentStatus',
     'status',
+    'creationDate',
     'אורטודנטיהקשתיות',
     // 'בהזמנה מוברגת - האם להפוך למודבק על שתלים כשיש חור בבוקל',
     // 'גוף הכרטיסים',

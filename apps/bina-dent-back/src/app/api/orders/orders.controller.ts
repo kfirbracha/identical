@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Request } from 'express';
+import { AddMessage } from './dto/add-message.dto';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { OrdersService } from './orders.service';
 import multer = require('multer');
@@ -80,16 +81,26 @@ export class OrdersController {
   @Post('upload-file')
   @UseInterceptors(FileInterceptor('file'))
   async uploadFile(@UploadedFile() file: Express.Multer.File) {
-    console.log(file);
-
     const imageUrl = await this.ordersService.uploadFile(file);
 
     return imageUrl;
   }
 
+  @Post('upload-new-payment')
+  @UseInterceptors(FileInterceptor('file'))
+  async uploadNewPayment(@UploadedFile() file: Express.Multer.File) {
+    const imageUrl = await this.ordersService.uploadNewPayment(file);
+
+    return imageUrl;
+  }
   @Post('send-email')
   async sendEmail(@Body() data: any) {
     console.log(data);
     return await this.ordersService.sendEmail(data);
+  }
+
+  @Post('add-message')
+  async addMessage(@Body() data: AddMessage) {
+    return await this.ordersService.addMessage(data);
   }
 }

@@ -8,6 +8,7 @@ import {
   Post,
 } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserBalanceDto } from './dto/update-user-balance.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UsersService } from './users.service';
 
@@ -43,5 +44,10 @@ export class UsersController {
   @Post('update-user-data')
   async updateUserData(@Body() data: any) {
     return await this.usersService.updateUserData(data);
+  }
+
+  @Post('add-user-balance')
+  async addUserBalance(@Body() data: UpdateUserBalanceDto) {
+    return await this.usersService.addUserBalance(data);
   }
 }

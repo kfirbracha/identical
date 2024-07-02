@@ -4,6 +4,7 @@ import { MailerService } from '../../shared/modules/mailer/mailer.service';
 import { PdfService } from '../../shared/services/pdf/pdf.service';
 import { UsersService } from '../users/users.service';
 import { FirestoreService } from './../../shared/firestore.service';
+import { AddMessage } from './dto/add-message.dto';
 import { CreateOrderDto } from './dto/create-order.dto';
 
 @Injectable()
@@ -50,7 +51,17 @@ export class OrdersService {
   }
 
   async findByStatus(status?: string, id?: string) {
-    return await this.firestoreService.getOrdersByStatus(status, id);
+    const response = await this.firestoreService.getOrdersByStatus(status, id);
+    return response.map((order: any) => {
+      return {
+        ...order,
+        lastResponseDate: order.orderDetails?.['תגובות'].length
+          ? order.orderDetails['תגובות'].reduce(
+              (curr: any, prev: any) => curr?.creationDate > prev?.creationDate
+            ).creationDate
+          : order.creationDate,
+      };
+    });
   }
 
   async getFormFields() {
@@ -77,6 +88,10 @@ export class OrdersService {
     return await this.firestoreService.uploadFile(file);
   }
 
+  async uploadNewPayment(file: Express.Multer.File) {
+    return await this.firestoreService.uploadFile(file, 'payments/');
+  }
+
   async sendEmail(data: {
     emailAddress: string;
     emailContent?: string;
@@ -87,5 +102,9 @@ export class OrdersService {
       data.emailSubject,
       data.emailContent
     );
+  }
+
+  async addMessage(message: AddMessage) {
+    return await this.firestoreService.addMessage(message);
   }
 }

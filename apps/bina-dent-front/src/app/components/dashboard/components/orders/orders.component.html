@@ -7,7 +7,11 @@
     >
       <th mat-header-cell *matHeaderCellDef mat-sort-header>
         <div class="table-div">
+          @switch (column) { @case ("creationDate"){ תאריך יצירה } @case
+          ("status"){סטטוס הזמנה} @case ("paymentStatus"){סטטוס תשלום} @case
+          ('ticket') {טיקט} @case ('orderTotalPrice'){סה״כ} @default {
           {{ column === 'edit' ? '' : column }}
+          } }
         </div>
       </th>
       <td mat-cell *matCellDef="let element; let rowIndex = index">
@@ -16,6 +20,11 @@
             <a class="link" (click)="navigateToOrder(element)">{{
               element[column]
             }}</a>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="column === 'creationDate'">
+          <div class="table-div">
+            <p>{{ element[column] | date : 'dd/MM/YYYY HH:mm' }}</p>
           </div>
         </ng-container>
         <!-- Check if the column is 'status' and if in edit mode -->
@@ -50,7 +59,8 @@
           *ngIf="
             column !== 'status' &&
             column !== 'ticket' &&
-            column !== 'orderTotalPrice'
+            column !== 'orderTotalPrice' &&
+            column !== 'creationDate'
           "
         >
           <div class="table-div">

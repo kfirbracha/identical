@@ -364,15 +364,65 @@ export class FirestoreService {
     return response;
   }
 
-  async uploadFile(file: Express.Multer.File) {
+  async uploadFile(file: Express.Multer.File, storagePath = 'documents/') {
     const storage = admin.storage().bucket();
     const time = Date.now();
     const fileName = `${time}-${file.originalname}`;
-    const storageFile = storage.file('documents/' + fileName);
+    const storageFile = storage.file(storagePath + fileName);
 
     return await storageFile.save(file.buffer).then(async () => {
       const documentUrl = await getDownloadURL(storageFile);
       return { documentUrl };
     });
+  }
+
+  async updateUserBalance({
+    id,
+    data,
+  }: {
+    id: string;
+    data: {
+      date: string;
+      documentUrl: string;
+    };
+  }) {
+    console.log('BALANCE', id, data);
+    const user = (await db.collection('users').doc(id).get()).data();
+    const balanceArray = user?.balanceArray ? user?.balanceArray : [];
+    balanceArray.push({ ...data, order: balanceArray.length + 1 });
+    const response = await db
+      .collection('users')
+      .doc(id)
+      .set({ balanceArray }, { merge: true });
+    return user?.name;
+  }
+
+  async addMessage(message: {
+    image: string;
+    body: string;
+    author: string;
+    imageType: string;
+    orderId: string;
+    creationDate: number;
+  }) {
+    const doc = (
+      await db.collection('orders').doc(message.orderId).get()
+    ).data();
+    const response = await db
+      .collection('orders')
+      .doc(message.orderId)
+      .update({
+        ...doc,
+        orderDetails: {
+          ...doc?.orderDetails,
+          תגובות: [
+            ...doc!.orderDetails['תגובות']!,
+            {
+              ...message,
+            },
+          ],
+        },
+      });
+    return response;
   }
 }

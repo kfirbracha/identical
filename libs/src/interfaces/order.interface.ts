@@ -5,7 +5,7 @@ export interface BaseOrder {
   id?: string;
   paymentStatus: string;
   status: OrderStatus;
-  order: string | number;
+  order: number;
   year: number;
   month: number;
   userId: string;

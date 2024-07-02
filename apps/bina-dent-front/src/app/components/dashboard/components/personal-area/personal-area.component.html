@@ -23,10 +23,14 @@
         הזמנה חדשה
         <mat-icon color="white" fontIcon="add"></mat-icon>
       </button>
-      <button mat-button>
+      <button mat-button (click)="handleNewLoadBalancigClick()">
         הטענת יתרה
         <mat-icon fontIcon="payments"></mat-icon>
       </button>
     </div>
   </mat-card-actions>
 </mat-card>
+
+@if(loadBalanceWindow()){
+<app-load-balance></app-load-balance>
+}

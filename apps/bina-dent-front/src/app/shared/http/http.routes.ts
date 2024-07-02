@@ -12,4 +12,7 @@ export enum httpRoutes {
   UPDATE_USER_DATA = 'users/update-user-data',
   GET_USERS = 'users/get-users',
   EMAIL = 'orders/send-email',
+  ADD_USER_BALANCE = 'users/add-user-balance',
+  ADD_MESSAGE = 'orders/add-message',
+  UPLOAD_NEW_PAYMENT = 'orders/upload-new-payment',
 }
