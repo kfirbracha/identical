@@ -171,6 +171,9 @@ export class MailerService {
     }
   </style>
   <body>
+  <img src="https://firebasestorage.googleapis.com/v0/b/dental-d4473.appspot.com/o/system%2Fbina-dent-logo.png?alt=media&token=240e04b0-ee50-4c0a-9d27-6f4cc7beb4a8"
+  style="width: 220px; height: 150px;margin-top:15px;aspect-ration: auth 150/220;"
+  />
     <div class="flex-row" style="margin-bottom: 40px;">
       <div class="order-id-block">#${orderId}</div>
       <div class="flex-column space-around">
