@@ -11,8 +11,9 @@ import { CacheControlMiddleware } from './shared/middlewares/cache-control.middl
 import { CsrfMiddleware } from './shared/middlewares/csrf.middleware';
 import { LoggerMiddleware } from './shared/middlewares/logger.middleware';
 import { MailerModule } from './shared/modules/mailer/mailer.module';
-import { getEnvPath } from './utils/env.config';
 import { PdfService } from './shared/services/pdf/pdf.service';
+import { WhatsappService } from './shared/services/whatsapp/whatsapp.service';
+import { getEnvPath } from './utils/env.config';
 
 console.log('PROCCESS ENV ', process.env.NODE_ENV);
 
@@ -31,7 +32,7 @@ console.log(envFilePath);
     MailerModule,
   ],
   controllers: [AppController],
-  providers: [AppService, FirestoreService, PdfService],
+  providers: [AppService, FirestoreService, PdfService, WhatsappService],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
