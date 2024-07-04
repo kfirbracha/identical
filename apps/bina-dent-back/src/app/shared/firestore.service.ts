@@ -14,6 +14,12 @@ import multer = require('multer');
 //   appId: '1:448219428395:web:a312f53c6b4b74b0579c6e',
 //   measurementId: 'G-3BN9D9D3D7',
 // };
+enum paymentStatus {
+  COMPLETED = 'completed',
+  LATE = 'late',
+  PAID_PARTIALLY = 'paidPartially',
+  PENDING = 'pending',
+}
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount as admin.ServiceAccount),
   storageBucket: 'gs://dental-d4473.appspot.com',
@@ -450,6 +456,48 @@ export class FirestoreService {
       .catch((err) => {
         return {
           success: false,
+        };
+      });
+  }
+
+  async reduceUserBalance(
+    userId: string,
+    amount: number
+  ): Promise<{
+    success: boolean;
+    negativeBalance: boolean | 'none';
+    paidStatus?: paymentStatus;
+  }> {
+    const user = (await db.collection('users').doc(userId).get()).data();
+    const userCurrentBalance = user?.balance ? user?.balance : 0;
+    return await db
+      .collection('users')
+      .doc(userId)
+      .update({
+        balance: userCurrentBalance - amount,
+      })
+      .then((res) => {
+        if (userCurrentBalance - amount > 0) {
+          return {
+            success: true,
+            negativeBalance: false,
+            paidStatus: paymentStatus.COMPLETED,
+          };
+        } else {
+          return {
+            success: true,
+            negativeBalance: true,
+            paidStatus:
+              userCurrentBalance === 0
+                ? paymentStatus.LATE
+                : paymentStatus.PAID_PARTIALLY,
+          };
+        }
+      })
+      .catch((err) => {
+        return {
+          success: false,
+          negativeBalance: 'none',
         };
       });
   }

@@ -1,4 +1,4 @@
-import { Order } from '@bina-dent-workspace';
+import { Order, User } from '@bina-dent-workspace';
 import { Injectable } from '@nestjs/common';
 import { MailerService } from '../../shared/modules/mailer/mailer.service';
 import { PdfService } from '../../shared/services/pdf/pdf.service';
@@ -7,6 +7,12 @@ import { FirestoreService } from './../../shared/firestore.service';
 import { AddMessage } from './dto/add-message.dto';
 import { CreateOrderDto } from './dto/create-order.dto';
 
+enum paymentStatus {
+  COMPLETED = 'completed',
+  LATE = 'late',
+  PAID_PARTIALLY = 'paidPartially',
+  PENDING = 'pending',
+}
 @Injectable()
 export class OrdersService {
   constructor(
@@ -81,7 +87,34 @@ export class OrdersService {
   }
 
   async updateOrder(data: CreateOrderDto) {
-    return await this.firestoreService.updateOrder(data);
+    if (data.status === 'processing') {
+      const user: User = await this.firestoreService.getUsers(data.userId);
+      console.log({ user });
+      console.log('IM A USER');
+      this.sendEmail({
+        emailAddress: user.email,
+        emailSubject: `הזמנה מס׳ ${data.order}`,
+        emailContent: `
+        הזמנה מס׳ ${data.order} ��עדכנה לסטטוס ${data.status} 
+        ותסופק עד 7 ימי עבודה 
+        `,
+      });
+      const reducedClientBalance =
+        await this.firestoreService.reduceUserBalance(
+          data.userId,
+          data.orderTotalPrice
+        );
+      if (reducedClientBalance.success) {
+        data.paymentStatus = reducedClientBalance.paidStatus
+          ? reducedClientBalance.paidStatus
+          : data.paymentStatus;
+        return await this.firestoreService.updateOrder(data);
+      } else {
+        throw Error('ERROR');
+      }
+    } else {
+      return await this.firestoreService.updateOrder(data);
+    }
   }
 
   async uploadFile(file: Express.Multer.File) {

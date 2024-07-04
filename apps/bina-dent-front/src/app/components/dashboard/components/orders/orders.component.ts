@@ -184,6 +184,7 @@ export class OrdersComponent implements OnInit {
         id,
         order,
         paymentStatus,
+        userId: element.userId,
         orderDetails: {
           תגובות: {
             author: (this.authService.user() as User).name,
@@ -191,6 +192,7 @@ export class OrdersComponent implements OnInit {
           },
         },
         status: this.selectedStatus,
+        orderTotalPrice: element.orderTotalPrice,
       })
       .subscribe((res) => {
         if (res) {
