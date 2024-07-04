@@ -50,4 +50,9 @@ export class UsersController {
   async addUserBalance(@Body() data: UpdateUserBalanceDto) {
     return await this.usersService.addUserBalance(data);
   }
+
+  @Post('top-up-user-balance')
+  async topUpUserBalance(@Body() data: { userId: string; amount: number }) {
+    return await this.usersService.topUpUserBalance(data);
+  }
 }

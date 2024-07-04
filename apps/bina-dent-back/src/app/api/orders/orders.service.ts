@@ -105,6 +105,17 @@ export class OrdersService {
   }
 
   async addMessage(message: AddMessage) {
+    const email = await this.sendEmail({
+      emailAddress: 'identicallabo@gmail.com',
+      emailSubject: `תגובה חדשה מהזמנה מס׳ ${message.orderId}`,
+      emailContent: `
+      מאת : ${message.author} .
+      תוכן : ${message.body} , 
+      מסמכים : ${message.image},
+      `,
+    });
+    console.log('EMAIL SENT : ', email);
+
     return await this.firestoreService.addMessage(message);
   }
 }

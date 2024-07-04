@@ -15,4 +15,5 @@ export enum httpRoutes {
   ADD_USER_BALANCE = 'users/add-user-balance',
   ADD_MESSAGE = 'orders/add-message',
   UPLOAD_NEW_PAYMENT = 'orders/upload-new-payment',
+  TOP_UP_USER_BALANCE = 'users/top-up-user-balance',
 }

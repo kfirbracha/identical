@@ -27,10 +27,23 @@
         הטענת יתרה
         <mat-icon fontIcon="payments"></mat-icon>
       </button>
+
+      <button mat-button (click)="handlePapersHistoryClick()">
+        היסטוריית מסמכי הטענה
+        <mat-icon fontIcon="description"></mat-icon>
+      </button>
+      <button mat-button (click)="handleShowChargingHistoryClick()">
+        היסטוריית הטענות
+        <mat-icon fontIcon="account_balance_wallet"></mat-icon>
+      </button>
     </div>
   </mat-card-actions>
 </mat-card>
 
 @if(loadBalanceWindow()){
 <app-load-balance></app-load-balance>
+} @if (papersHistoryWindow()) {
+<app-balance-paper-history></app-balance-paper-history>
+} @if (chargingHistoryWindow()) {
+<app-balance-charging-history></app-balance-charging-history>
 }

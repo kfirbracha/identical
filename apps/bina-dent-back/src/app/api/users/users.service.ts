@@ -38,7 +38,7 @@ export class UsersService {
   async addUserBalance(data: UpdateUserBalanceDto) {
     const response = await this.firestoreService.updateUserBalance(data);
     await this.mailService.sendMail(
-      'kfirbracha@gmail.com',
+      'identicallabo@gmail.com',
       'מסמך תשלום חדש',
       `התקבל מסמך תשלום חדש מאת ${response} 
       להורדה : ${data.data.documentUrl}
@@ -47,5 +47,12 @@ export class UsersService {
     return {
       success: true,
     };
+  }
+
+  async topUpUserBalance(data: { amount: number; userId: string }) {
+    return await this.firestoreService.topUpUserBalance(
+      data.userId,
+      data.amount
+    );
   }
 }

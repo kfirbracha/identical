@@ -1,0 +1,10 @@
+<h2>הטענת יתרה ללקוח</h2>
+
+<form [formGroup]="form">
+  <mat-form-field appearance="outline">
+    <input matInput type="number" formControlName="amount" />
+    <mat-error> אנא הכנס מספר חיובי </mat-error>
+  </mat-form-field>
+
+  <button mat-raised-button (click)="onAddBalance()">אישור</button>
+</form>

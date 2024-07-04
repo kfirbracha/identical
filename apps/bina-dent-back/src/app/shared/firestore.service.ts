@@ -425,4 +425,32 @@ export class FirestoreService {
       });
     return response;
   }
+
+  public async topUpUserBalance(userId: string, amount: number) {
+    const user = (await db.collection('users').doc(userId).get()).data();
+    const userCurrentBalance = user?.balance ? user?.balance : 0;
+    const balance = userCurrentBalance + amount;
+    const userTopUpArray = user?.topUpArray ? user?.topUpArray : [];
+    userTopUpArray.push({
+      amount,
+      date: Date.now(),
+    });
+    return await db
+      .collection('users')
+      .doc(userId)
+      .update({
+        balance,
+        userTopUpArray,
+      })
+      .then((res) => {
+        return {
+          success: true,
+        };
+      })
+      .catch((err) => {
+        return {
+          success: false,
+        };
+      });
+  }
 }

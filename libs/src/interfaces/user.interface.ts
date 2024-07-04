@@ -4,6 +4,14 @@ export interface User {
   name: string;
   role: string;
   balance?: number;
+  balanceArray?: {
+    date: string;
+    documentUrl: string;
+  }[];
+  userTopUpArray?: {
+    date: number;
+    amount: number;
+  }[];
 }
 
 export enum UserEnum {

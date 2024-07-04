@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -17,6 +18,7 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { User, UserEnum, UserToHebrew } from '@bina-dent-workspace';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
+import { ClientAddBalanceDialogComponent } from './client-add-balance-dialog/client-add-balance-dialog.component';
 @Component({
   selector: 'app-clients',
   standalone: true,
@@ -29,6 +31,7 @@ import { HttpService } from '../../../../shared/http/http.service';
     ReactiveFormsModule,
     MatProgressBarModule,
     FormsModule,
+    MatDialogModule,
   ],
   templateUrl: './clients.component.html',
   styleUrl: './clients.component.scss',
@@ -37,6 +40,8 @@ import { HttpService } from '../../../../shared/http/http.service';
 export class ClientsComponent implements OnInit {
   private http = inject(HttpService);
   private cdr = inject(ChangeDetectorRef);
+  private dialog = inject(MatDialog);
+
   balance = new FormControl(0);
   users: WritableSignal<User[]> = signal([]);
   dataSource = new MatTableDataSource<User>(this.users());
@@ -56,6 +61,10 @@ export class ClientsComponent implements OnInit {
   paidOrders = 0;
   awaitingPaymentOrders = 0;
   ngOnInit(): void {
+    this.getClients();
+  }
+
+  private getClients() {
     this.http.post(httpRoutes.GET_USERS, { id: undefined }).subscribe((res) => {
       this.users.set(res as User[]);
       this.initialDataSource = res as User[];
@@ -63,7 +72,6 @@ export class ClientsComponent implements OnInit {
       this.cdr.markForCheck();
     });
   }
-
   isEditMode(index: number): boolean {
     return this.editRowIndex === index;
   }
@@ -117,5 +125,20 @@ export class ClientsComponent implements OnInit {
     }
 
     this.cdr.markForCheck();
+  }
+
+  onAddBalance(element: User) {
+    console.log({ element });
+
+    this.dialog
+      .open(ClientAddBalanceDialogComponent, {
+        data: {
+          user: element,
+        },
+      })
+      .afterClosed()
+      .subscribe((res) => {
+        this.getClients();
+      });
   }
 }
