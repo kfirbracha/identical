@@ -96,43 +96,44 @@ export class MailerService {
       {}
     );
     const formFields = await this.firebaseService.getFormFields();
-    const orderDetailsString = orderDetailsKeys
-      .map((orderDetail) => {
-        const formField = formFields.find(
-          (field) => field.name === orderDetail
-        );
-        if (formField) {
-          if (formField.type !== 'select') {
-            return `${formField.name}: ${
-              order.orderDetails![orderDetail as keyof OrderDetails]
-            } ,`;
-          }
-          const option = formField.options?.find(
-            (option: any) =>
-              option.value ===
-              order.orderDetails![orderDetail as keyof OrderDetails]
-          );
-          return `${formField.name}: 
-        ${option?.label} , `;
-        }
-      })
-      .join('');
 
-    // const htmlTemplate = await this.compileTemplate('order.template', {
-    //   orderDetails: orderDetailsString,
-    //   orderId: order.order,
-    //   patientName: order.orderDetails!['שם הפציינט'],
-    //   userName: await this.firebaseService
-    //     .getUsers(order.userId)
-    //     .then((user) => user.name),
-    // });
+    const newOrderDetails = orderDetailsKeys.reduce((accu, curr) => {
+      if (!accu) {
+        accu = {};
+        return accu;
+      }
+      const formField = formFields.find((field) => field.name === curr);
+      if (formField) {
+        if (formField.type !== 'select') {
+          accu = {
+            ...accu,
+            [curr]: order.orderDetails![curr as keyof OrderDetails],
+          };
+          return accu;
+        }
+
+        const option = formField.options?.find(
+          (option: any) =>
+            option.value === order.orderDetails![curr as keyof OrderDetails]
+        );
+        accu = { ...accu, [curr]: option?.label };
+        return accu;
+      } else {
+        accu = {
+          ...accu,
+          [curr]: order.orderDetails![curr as keyof OrderDetails],
+        };
+      }
+      return accu;
+    }, {});
+
     return this.orderHtmlStringTemplate({
       userName: await this.firebaseService
         .getUsers(order.userId)
         .then((user) => user.name),
       patientName: order.orderDetails!['שם הפציינט'],
       orderId: order.order.toString(),
-      orderDetails: orderDetailsString,
+      orderDetails: newOrderDetails,
     });
   }
 
@@ -144,7 +145,7 @@ export class MailerService {
   }: {
     userName: string;
     patientName: string;
-    orderDetails: string;
+    orderDetails: { [key: string]: any };
     orderId: string;
   }) => {
     return `<html>
@@ -164,18 +165,24 @@ export class MailerService {
     .order-id-block {
       margin-right: 20px;
       padding: 5px;
-      border: 1px solid black;
     }
     .underline {
       text-decoration: underline;
     }
   </style>
-  <body>
+  <body style="margin: 0 20px" dir="${'rtl'}">
+  <div style="text-align:center;display:flex;width:100%;justify-content:center"> 
   <img src="https://firebasestorage.googleapis.com/v0/b/dental-d4473.appspot.com/o/system%2Fbina-dent-logo.png?alt=media&token=240e04b0-ee50-4c0a-9d27-6f4cc7beb4a8"
-  style="width: 220px; height: 150px;margin-top:15px;aspect-ration: auth 150/220;"
+  style="text-align:center;height:300px;aspect-ration: auth 150/220;"
   />
+  
+  </div>
     <div class="flex-row" style="margin-bottom: 40px;">
-      <div class="order-id-block">#${orderId}</div>
+      <div class="order-id-block">Case number:
+      <span class="underline">
+      ${orderId}
+      </span>
+      </div>
       <div class="flex-column space-around">
         <div>Dr : <span class="underline"> ${userName} </span></div>
         <div>
@@ -184,13 +191,13 @@ export class MailerService {
         </div>
       </div>
     </div>
-    <div class="underline" dir="rtl" style="padding: 40px 20px">
-      <span style="padding: 5px 30px"> ${orderDetails} </span>
-    </ג>
-    <div></div>
+    <ol  style="padding: 40px 20px">
+    ${Object.entries(orderDetails).map(
+      ([key, value]) => '<li>' + key + '-' + value + '</li>'
+    )}
+    </ol>
   </body>
 </html>
-
 `;
   };
 }

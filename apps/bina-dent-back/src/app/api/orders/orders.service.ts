@@ -33,7 +33,7 @@ export class OrdersService {
       console.log(pdf);
       const user = await this.userService.findOne(cookie);
       this.mailerService.sendMail(
-        user.email,
+        'kfirbracha@gmail.com',
         'הזמנה חדשה מס׳ #' + order?.order,
         '',
         [
