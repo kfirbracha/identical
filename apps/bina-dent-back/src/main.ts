@@ -116,17 +116,17 @@ export const api = functions.https.onRequest(async (req, res) => {
 });
 
 //REMOVE WHILE DEPLOYING TO PRODUCTION
-bootstrap(server).then(async (v) => {
-  const logger = new Logger('bootstrap');
-  logger.log('Starting devepopment server on port ', process.env.PORT);
-  await v.listen(process.env.PORT || 3000);
-  // if (module.hot) {
-  //   module.hot.accept();
-  //   module.hot.dispose(async () => {
-  //     await v.close();
-  //   });
-  // }
-});
+// bootstrap(server).then(async (v) => {
+//   const logger = new Logger('bootstrap');
+//   logger.log('Starting devepopment server on port ', process.env.PORT);
+//   await v.listen(process.env.PORT || 3000);
+//   // if (module.hot) {
+//   //   module.hot.accept();
+//   //   module.hot.dispose(async () => {
+//   //     await v.close();
+//   //   });
+//   // }
+// });
 
 // if (process.env.NODE_ENV === 'production') {
 // }
