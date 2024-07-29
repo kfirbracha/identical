@@ -51,6 +51,7 @@ export class ClientsComponent implements OnInit {
   private user = {
     id: '',
     email: '',
+    password: '',
     name: '',
     role: '',
     balance: 0,

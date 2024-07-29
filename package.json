@@ -49,6 +49,7 @@
     "reflect-metadata": "^0.1.13",
     "run-script-webpack-plugin": "^0.2.0",
     "rxjs": "~7.8.0",
+    "tailwind": "^4.0.0",
     "tslib": "^2.3.0",
     "winston": "^3.13.0",
     "zone.js": "~0.14.3"

@@ -12,7 +12,7 @@ import { CsrfMiddleware } from './shared/middlewares/csrf.middleware';
 import { LoggerMiddleware } from './shared/middlewares/logger.middleware';
 import { MailerModule } from './shared/modules/mailer/mailer.module';
 import { PdfService } from './shared/services/pdf/pdf.service';
-import { WhatsappService } from './shared/services/whatsapp/whatsapp.service';
+import { WhatsappModule } from './shared/whatsapp/whatsapp.module';
 import { getEnvPath } from './utils/env.config';
 
 console.log('PROCCESS ENV ', process.env.NODE_ENV);
@@ -30,9 +30,10 @@ console.log(envFilePath);
     OrdersModule,
     AuthModule,
     MailerModule,
+    WhatsappModule,
   ],
   controllers: [AppController],
-  providers: [AppService, FirestoreService, PdfService, WhatsappService],
+  providers: [AppService, FirestoreService, PdfService, WhatsappModule],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

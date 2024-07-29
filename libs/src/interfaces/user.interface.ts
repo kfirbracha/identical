@@ -28,4 +28,5 @@ export enum UserToHebrew {
   name = 'שם',
   role = 'גודל',
   balance = 'יתרה',
+  password = 'סיסמה',
 }

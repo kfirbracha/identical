@@ -73,8 +73,8 @@ export class AuthComponent {
           },
           User
         >(httpRoutes.AUTH, {
-          email: this.form.value.username as string,
-          password: this.form.value.password as string,
+          email: this.form.value.username?.trim() as string,
+          password: this.form.value.password?.trim() as string,
         })
         .subscribe((res) => {
           if (res) {

@@ -1,3 +1,4 @@
+import { HttpModule } from '@nestjs/axios';
 import { Test, TestingModule } from '@nestjs/testing';
 import { WhatsappService } from './whatsapp.service';
 
@@ -7,6 +8,7 @@ describe('WhatsappService', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [WhatsappService],
+      imports: [HttpModule],
     }).compile();
 
     service = module.get<WhatsappService>(WhatsappService);
