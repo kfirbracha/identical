@@ -38,6 +38,9 @@ export class AuthController {
       const user = await this.userService.findOne(cookie);
       return user;
     }
-    return null;
+    return {
+      error: true,
+      cookie,
+    };
   }
 }
