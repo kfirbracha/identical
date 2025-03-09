@@ -72,6 +72,28 @@ export class TicketComponent implements OnInit {
         console.log({ order: this.order(), details: this.orderDetails });
         if (res.orderDetails) {
           this.orderDetails = res.orderDetails;
+          const orderTotalPrice = this.order()?.orderTotalPrice;
+          if (!orderTotalPrice || orderTotalPrice === 0) {
+            const total = Object.entries(res.orderDetails).reduce(
+              (sum, [_, value]) => {
+                if (_ === 'creationDate') {
+                  return sum;
+                }
+                if (typeof value === 'number') {
+                  console.log({ sum, value });
+
+                  return (sum += value);
+                }
+                const numValue = Number(value);
+                if (!isNaN(numValue)) {
+                  return (sum += numValue);
+                }
+                return sum;
+              },
+              0
+            );
+            this.order.set({ ...this.order()!, orderTotalPrice: total });
+          }
         }
         this.cdr.markForCheck();
       });

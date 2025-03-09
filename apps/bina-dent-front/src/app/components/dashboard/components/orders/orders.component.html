@@ -9,7 +9,7 @@
         <div class="table-div">
           @switch (column) { @case ("creationDate"){ תאריך יצירה } @case
           ("status"){סטטוס הזמנה} @case ("paymentStatus"){סטטוס תשלום} @case
-          ('ticket') {טיקט} @case ('orderTotalPrice'){סה״כ} @default {
+          ('ticket') {מספר עבודה} @case ('orderTotalPrice'){סה״כ} @default {
           {{ column === 'edit' ? '' : column }}
           } }
         </div>

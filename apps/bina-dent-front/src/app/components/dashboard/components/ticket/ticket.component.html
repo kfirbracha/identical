@@ -13,7 +13,10 @@
         }@else {
         <p>{{ item.key }} : {{ item.value }}</p>
         } } } }
-        <p>סכום: {{ order()?.orderTotalPrice || 0 }}</p>
+        <p>
+          סכום:
+          {{ order()?.orderTotalPrice | currency : 'ILS' : 'symbol' : '1.2-2' }}
+        </p>
       </mat-card-content>
     </mat-card>
   </div>

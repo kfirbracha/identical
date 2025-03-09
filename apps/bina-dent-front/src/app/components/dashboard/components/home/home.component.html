@@ -2,12 +2,15 @@
   <mat-card-title class="title"> סטטוס הזמנות </mat-card-title>
   <div class="container">
     <div class="actions-container">
+      @if (user.role === 'admin') {
       <button mat-raised-button (click)="handleNewClient()">
         לקוח חדש
         <mat-icon color="white">add</mat-icon>
       </button>
+      }
       <button mat-raised-button (click)="handleNewOrderClick()">
         הזמנה חדשה
+        <mat-icon color="white">add</mat-icon>
       </button>
     </div>
   </div>

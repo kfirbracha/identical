@@ -42,6 +42,7 @@ export class HomeComponent implements OnInit {
   router = inject(Router);
   activatedRoute = inject(ActivatedRoute);
   localStorageService = inject(LocalstorageService);
+  public user = this.authService.user() as User;
   ngOnInit(): void {
     this.getOrdersByDate();
   }

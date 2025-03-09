@@ -88,7 +88,7 @@ export class FirestoreService {
       const docId = (await db.collection('orders').add({})).id;
       const docs = (await db.collection('orders').get()).docs.length;
 
-      console.log(order);
+      console.log({ order });
       const author = (
         await db.collection('users').doc(order.userId).get()
       ).data()?.name;
@@ -113,6 +113,7 @@ export class FirestoreService {
           year: new Date().getFullYear(),
           month: new Date().getMonth() + 1,
         });
+      console.log({ createdOrder });
 
       return {
         orderId: docs.toString().padStart(4, '0'),

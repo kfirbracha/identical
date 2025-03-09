@@ -107,7 +107,8 @@ export class MailerService {
         if (formField.type !== 'select') {
           accu = {
             ...accu,
-            [curr]: order.orderDetails![curr as keyof OrderDetails],
+            [formField.englishName]:
+              order.orderDetails![curr as keyof OrderDetails],
           };
           return accu;
         }
@@ -116,7 +117,7 @@ export class MailerService {
           (option: any) =>
             option.value === order.orderDetails![curr as keyof OrderDetails]
         );
-        accu = { ...accu, [curr]: option?.label };
+        accu = { ...accu, [formField.englishName]: option?.englishLabel };
         return accu;
       } else {
         accu = {
@@ -170,11 +171,11 @@ export class MailerService {
       text-decoration: underline;
     }
   </style>
-  <body style="margin: 0 20px" dir="${'rtl'}">
+  <body style="margin: 0 20px" dir="${'ltr'}">
   <div style="text-align:center;display:flex;width:100%;justify-content:center"> 
   <img src="https://firebasestorage.googleapis.com/v0/b/dental-d4473.appspot.com/o/system%2Fbina-dent-logo.png?alt=media&token=240e04b0-ee50-4c0a-9d27-6f4cc7beb4a8"
-  style="text-align:center;height:300px;aspect-ration: auth 150/220;"
-  />
+        alt="Bina Dent Logo"
+        style="text-align:center;height:300px;aspect-ratio:150/220;" />
   
   </div>
     <div class="flex-row" style="margin-bottom: 40px;">

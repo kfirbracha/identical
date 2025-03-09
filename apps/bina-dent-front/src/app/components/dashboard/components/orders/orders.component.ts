@@ -4,6 +4,7 @@ import {
   ChangeDetectorRef,
   Component,
   OnInit,
+  ViewChild,
   WritableSignal,
   inject,
   signal,
@@ -11,7 +12,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
-import { MatSortModule } from '@angular/material/sort';
+import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Router, RouterModule } from '@angular/router';
 import { OrderStatus, User } from '@bina-dent-workspace';
@@ -41,6 +42,7 @@ import { OrdersDialogComponent } from './orders-dialog/orders-dialog.component';
 })
 export class OrdersComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
+  @ViewChild(MatSort) sort!: MatSort;
   private authService = inject(AuthService);
   private dialog = inject(MatDialog);
   private localStorageService = inject(LocalstorageService);
@@ -100,6 +102,7 @@ export class OrdersComponent implements OnInit {
         id: this.user.id,
       })
       .subscribe((res) => {
+        this.dataSource.sort = this.sort;
         this.dataSource.data = (res as any).map((order: any) => {
           return Object.keys(order).reduce((accu: any, key: string) => {
             if (!accu) {

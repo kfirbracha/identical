@@ -22,18 +22,23 @@ export class OrdersService {
     private userService: UsersService
   ) {}
   async create(createOrderDto: Order, cookie: string) {
+    console.log('init create log');
     const orderResponse = await this.firestoreService.createOrder(
       createOrderDto
     );
+    console.log({ orderResponse });
+
     if (orderResponse.success) {
       const order = orderResponse.order as Order;
-      const pdf = await this.pdfService.generatePdf(
-        await this.mailerService.orderHtmlTemplate(order)
-      );
-      console.log(pdf);
+      const htmlTemplate = await this.mailerService.orderHtmlTemplate(order);
+      console.log({ htmlTemplate });
+
+      const pdf = await this.pdfService.generatePdf(htmlTemplate);
+      console.log({ pdf });
+
       const user = await this.userService.findOne(cookie);
-      this.mailerService.sendMail(
-        'identicallabo@gmail.com',
+      const mail = await this.mailerService.sendMail(
+        'officeidentical@gmail.com',
         'הזמנה חדשה מס׳ #' + order?.order,
         '',
         [
@@ -44,6 +49,8 @@ export class OrdersService {
           },
         ]
       );
+      console.log({ mail });
+
       return orderResponse;
     }
   }
