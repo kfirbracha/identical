@@ -21,6 +21,13 @@ import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
 import { MessageComponent } from './message/message.component';
+interface FormField {
+  type: string;
+  id: string;
+  name: string;
+  placeholder: string;
+  options?: { value: string; label: string }[];
+}
 interface Ticket extends Order {
   ticket: string;
 }
@@ -58,7 +65,12 @@ export class TicketComponent implements OnInit {
   orderDetails = {};
   messageContent = new FormControl();
   filePreview?: SafeResourceUrl;
+  private formFields: FormField[] = [];
+
   ngOnInit(): void {
+    this.httpService
+      .post(httpRoutes.FORM_FIELDS)
+      .subscribe((res) => (this.formFields = res as FormField[]));
     this.getOrderDetails();
   }
 
@@ -69,6 +81,8 @@ export class TicketComponent implements OnInit {
       )
       .subscribe((res: Order) => {
         this.order.set({ ...res, ticket: '#' + res.order });
+        console.log({ res });
+
         console.log({ order: this.order(), details: this.orderDetails });
         if (res.orderDetails) {
           this.orderDetails = res.orderDetails;
@@ -79,14 +93,21 @@ export class TicketComponent implements OnInit {
                 if (_ === 'creationDate') {
                   return sum;
                 }
-                if (typeof value === 'number') {
-                  console.log({ sum, value });
+                const formField = this.formFields.find(
+                  (field) => field.name === _
+                );
+                console.log({ formField });
+                const option = formField?.options?.find(
+                  (option) => option.label === value
+                );
+                console.log({ option });
+                const price = option?.value;
+                console.log({ price });
 
-                  return (sum += value);
-                }
-                const numValue = Number(value);
-                if (!isNaN(numValue)) {
-                  return (sum += numValue);
+                if (price && typeof +price === 'number') {
+                  console.log('price ADd', Number(price) || 0);
+
+                  sum += Number(price) || 0;
                 }
                 return sum;
               },

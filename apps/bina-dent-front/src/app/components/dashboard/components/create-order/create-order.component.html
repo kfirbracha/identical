@@ -10,13 +10,13 @@
       <mat-select [formControlName]="field.name">
         @if(field.id === 'jgLK9ZDOFdSLHxbIQyey') { @if (user.role === 'admin') {
         @for (option of field.options; track $index) {
-        <mat-option [value]="option.value">
+        <mat-option [value]="option.label">
           {{ option.label }}
         </mat-option>
         } }@else {
         <mat-option [value]="'גשר שקוף'"> גשר שקוף </mat-option>
         } }@else { @for (option of field.options; track $index) {
-        <mat-option [value]="option.value">
+        <mat-option [value]="option.label">
           {{ option.label }}
         </mat-option>
         } }
