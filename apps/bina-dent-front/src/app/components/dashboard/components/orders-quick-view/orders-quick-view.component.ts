@@ -25,6 +25,7 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
 import { User } from '@bina-dent-workspace';
+import { FormField } from 'apps/bina-dent-front/src/app/shared/interfaces/form-field.interface';
 import * as moment from 'moment';
 import { Moment } from 'moment';
 import { httpRoutes } from '../../../../shared/http/http.routes';
@@ -97,6 +98,7 @@ export class OrdersQuickViewComponent implements AfterViewInit {
   private httpService = inject(HttpService);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private formFieldsArray: FormField[] = [];
   ngAfterViewInit() {
     // Fetch initial data
     this.loadData();
@@ -111,7 +113,7 @@ export class OrdersQuickViewComponent implements AfterViewInit {
     const formFields = await firstValueFrom(
       this.httpService.post(httpRoutes.FORM_FIELDS)
     ).then((res) => res);
-
+    this.formFieldsArray = formFields as FormField[];
     this.httpService
       .post(httpRoutes.QUICK_VIEW_DATA, {
         pageSize,
@@ -138,7 +140,7 @@ export class OrdersQuickViewComponent implements AfterViewInit {
               accu = {
                 ...accu,
                 [key]: formField.options.find(
-                  (option: any) => option.value === order[key]
+                  (option: any) => option.label === order[key]
                 )?.label,
               };
             } else {
@@ -180,5 +182,23 @@ export class OrdersQuickViewComponent implements AfterViewInit {
   handleTicketNavigation(ticket: any) {
     console.log(ticket);
     this.router.navigate(['/dashboard/ticket', ticket.id]);
+  }
+
+  getElementTotalPrice(field: any) {
+    return Object.entries(field).reduce((sum: number, [_, value]) => {
+      if (_ === 'creationDate') {
+        return sum;
+      }
+      const formField = this.formFieldsArray.find((field) => field.name === _);
+      const option = formField?.options?.find(
+        (option) => option.label === value
+      );
+      const price = option?.value;
+
+      if (price && typeof +price === 'number') {
+        sum += Number(price) || 0;
+      }
+      return sum;
+    }, 0);
   }
 }

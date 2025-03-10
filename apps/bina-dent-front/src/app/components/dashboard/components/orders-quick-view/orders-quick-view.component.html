@@ -34,7 +34,10 @@
     </td>
     }@else if (column === 'orderTotalPrice') {
     <td mat-cell *matCellDef="let element">
-      {{ element[column] || 0 | currency : 'ILS' : 'symbol' : '1.0' }}
+      {{
+        element[column] || getElementTotalPrice(element)
+          | currency : 'ILS' : 'symbol' : '1.0'
+      }}
     </td>
 
     }@else {

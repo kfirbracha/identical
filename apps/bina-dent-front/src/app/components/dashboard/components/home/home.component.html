@@ -12,6 +12,12 @@
         הזמנה חדשה
         <mat-icon color="white">add</mat-icon>
       </button>
+      @if(user.role === 'admin'){
+      <button mat-raised-button (click)="handlerPricingClick()">
+        טבלת מוצרים
+        <mat-icon>inventory</mat-icon>
+      </button>
+      }
     </div>
   </div>
   <mat-card-content>

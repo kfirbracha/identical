@@ -5,6 +5,7 @@ import { ClientsComponent } from './components/clients/clients.component';
 import { CreateOrderComponent } from './components/create-order/create-order.component';
 import { CreateUserComponent } from './components/create-user/create-user.component';
 import { HomeComponent } from './components/home/home.component';
+import { InventoryComponent } from './components/inventory/inventory.component';
 import { OrdersStatusComponent } from './components/orders-status/orders-status.component';
 import { OrdersComponent } from './components/orders/orders.component';
 import { PersonalAreaComponent } from './components/personal-area/personal-area.component';
@@ -20,6 +21,10 @@ const routes: Routes = [
       {
         path: 'orders',
         component: OrdersComponent,
+      },
+      {
+        path: 'inventory',
+        component: InventoryComponent,
       },
       {
         path: 'create-order',

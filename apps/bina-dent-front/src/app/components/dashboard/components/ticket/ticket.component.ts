@@ -19,15 +19,10 @@ import { Order, User } from '@bina-dent-workspace';
 import { firstValueFrom } from 'rxjs';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
+import { FormField } from '../../../../shared/interfaces/form-field.interface';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
 import { MessageComponent } from './message/message.component';
-interface FormField {
-  type: string;
-  id: string;
-  name: string;
-  placeholder: string;
-  options?: { value: string; label: string }[];
-}
+
 interface Ticket extends Order {
   ticket: string;
 }

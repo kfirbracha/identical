@@ -104,4 +104,10 @@ export class HomeComponent implements OnInit {
       relativeTo: this.activatedRoute,
     });
   }
+
+  handlerPricingClick() {
+    this.router.navigate(['inventory'], {
+      relativeTo: this.activatedRoute,
+    });
+  }
 }
