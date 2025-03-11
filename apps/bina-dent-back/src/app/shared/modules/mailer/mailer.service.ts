@@ -185,18 +185,18 @@ export class MailerService {
         style="text-align:center;height:300px;aspect-ratio:150/220;" />
   
   </div>
-    <div class="flex-row" style="margin-bottom: 40px;">
+    <div class="flex-column" style="margin-bottom: 40px;">
       <div class="order-id-block">Case number:
-      <span class="underline">
+      <h3 class="underline">
       ${orderId}
-      </span>
+      </h3>
       </div>
       <div class="flex-column space-around">
-        <div>Dr : <span class="underline"> ${userName} </span></div>
-        <div>
+        <h4>Dr : <span class="underline"> ${userName} </span></h4>
+        <h4>
           Pt :
           <span class="underline"> ${patientName} </span>
-        </div>
+        </h4>
       </div>
     </div>
     <ol  style="padding: 40px 20px">

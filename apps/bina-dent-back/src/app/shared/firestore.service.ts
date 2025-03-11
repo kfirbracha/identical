@@ -341,30 +341,33 @@ export class FirestoreService {
     const length = data.userid
       ? (await db.collection('orders').where('userId', '==', data.userid).get())
           .docs.length
-      : (await db.collection('orders').get()).docs.length;
+      : (await db.collection('orders').orderBy('order', 'desc').get()).docs
+          .length;
     const docs = await query.get();
     console.log({ docs });
 
     const response = {
       length,
-      docs: docs.docs.map((doc) => {
-        const d = doc.data();
-        console.log({ d });
+      docs: docs.docs
+        .map((doc) => {
+          const d = doc.data();
+          console.log({ d });
 
-        return Object.keys(d).reduce((accu: any, val: any) => {
-          if (!accu) {
-            accu = {};
-          }
-          if (val === 'id') {
-            accu = { ...accu, ticket: `#${d['order']}`, id: d[val] };
-          } else if (val === 'orderDetails') {
-            accu = { ...accu, ...d[val] };
-          } else {
-            accu = { ...accu, [val]: d[val] };
-          }
-          return accu;
-        }, {});
-      }),
+          return Object.keys(d).reduce((accu: any, val: any) => {
+            if (!accu) {
+              accu = {};
+            }
+            if (val === 'id') {
+              accu = { ...accu, ticket: `#${d['order']}`, id: d[val] };
+            } else if (val === 'orderDetails') {
+              accu = { ...accu, ...d[val] };
+            } else {
+              accu = { ...accu, [val]: d[val] };
+            }
+            return accu;
+          }, {});
+        })
+        .sort((a, b) => parseInt(b.order, 10) - parseInt(a.order, 10)), // Sort by order number
     };
     console.log({ response });
 

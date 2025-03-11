@@ -19,6 +19,7 @@ import { OrderStatus, User } from '@bina-dent-workspace';
 import { firstValueFrom } from 'rxjs';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
+import { FormField } from '../../../../shared/interfaces/form-field.interface';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
 import { DashboardService } from '../../dashboard.service';
 import { SendEmailDialogComponent } from '../send-email-dialog/send-email-dialog.component';
@@ -89,6 +90,7 @@ export class OrdersComponent implements OnInit {
   private http = inject(HttpService);
   dashboardService = inject(DashboardService);
   orders: WritableSignal<any[]> = signal([]);
+  formFieldsArray: FormField[] = [];
   ngOnInit(): void {
     this.loadData();
   }
@@ -96,6 +98,7 @@ export class OrdersComponent implements OnInit {
     const formFields = await firstValueFrom(
       this.httpService.post(httpRoutes.FORM_FIELDS)
     ).then((res) => res);
+    this.formFieldsArray = formFields as FormField[];
     this.http
       .post(httpRoutes.ORDERS_BY_STATUS, {
         status: this.dashboardService.status(),
@@ -108,14 +111,16 @@ export class OrdersComponent implements OnInit {
             if (!accu) {
               accu = {};
             }
+
             const formField = (formFields as any)?.find(
               (formField: any) => formField.name === key
             );
+
             if (formField && formField.type === 'select') {
               accu = {
                 ...accu,
                 [key]: formField.options.find(
-                  (option: any) => option.value === order[key]
+                  (option: any) => option.label === order[key]
                 )?.label,
               };
             } else {
@@ -225,5 +230,34 @@ export class OrdersComponent implements OnInit {
       .subscribe((res) => {
         console.log(res);
       });
+  }
+  getElementTotalPrice(field: any) {
+    if (field.order === '0124') {
+      console.log({ field });
+      console.log(this.formFieldsArray);
+    } else {
+      console.log('STOP');
+    }
+    const orderDetails = this.orders().find((order) => order.id === field.id);
+    const price = Object.entries(field).reduce((sum: number, [_, value]) => {
+      if (_ === 'creationDate') {
+        return sum;
+      }
+      const formField = this.formFieldsArray.find(
+        (_field) => _field.name === _
+      );
+      const option = formField?.options?.find(
+        (option) => option.label === value
+      );
+      const price = option?.value || 0;
+      console.log({ option, value: option?.value });
+
+      if (price && typeof +price === 'number') {
+        sum += Number(price) || 0;
+      }
+      console.log({ sum, price, value, formField });
+      return sum;
+    }, 0);
+    return price;
   }
 }

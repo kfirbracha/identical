@@ -66,16 +66,19 @@ export class OrdersService {
 
   async findByStatus(status?: string, id?: string) {
     const response = await this.firestoreService.getOrdersByStatus(status, id);
-    return response.map((order: any) => {
-      return {
-        ...order,
-        lastResponseDate: order.orderDetails?.['תגובות'].length
-          ? order.orderDetails['תגובות'].reduce(
-              (curr: any, prev: any) => curr?.creationDate > prev?.creationDate
-            ).creationDate
-          : order.creationDate,
-      };
-    });
+    return response
+      .map((order: any) => {
+        return {
+          ...order,
+          lastResponseDate: order.orderDetails?.['תגובות'].length
+            ? order.orderDetails['תגובות'].reduce(
+                (curr: any, prev: any) =>
+                  curr?.creationDate > prev?.creationDate
+              ).creationDate
+            : order.creationDate,
+        };
+      })
+      .sort((a, b) => parseInt(b.order, 10) - parseInt(a.order, 10));
   }
 
   async getFormFields() {

@@ -1,0 +1,41 @@
+[debug] [2025-03-11T20:39:55.802Z] ----------------------------------------------------------------------
+[debug] [2025-03-11T20:39:55.804Z] Command:       /opt/homebrew/Cellar/node/23.4.0/bin/node /opt/homebrew/bin/firebase deploy --only functions
+[debug] [2025-03-11T20:39:55.804Z] CLI Version:   13.32.0
+[debug] [2025-03-11T20:39:55.804Z] Platform:      darwin
+[debug] [2025-03-11T20:39:55.804Z] Node Version:  v23.4.0
+[debug] [2025-03-11T20:39:55.804Z] Time:          Tue Mar 11 2025 22:39:55 GMT+0200 (Israel Standard Time)
+[debug] [2025-03-11T20:39:55.804Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2025-03-11T20:39:55.806Z] >>> [apiv2][query] GET https://firebase-public.firebaseio.com/cli.json [none]
+[debug] [2025-03-11T20:39:55.901Z] Object "/hosting" in "firebase.json" has unknown property: {"additionalProperty":"root"}
+[debug] [2025-03-11T20:39:55.902Z] Field "/hosting" in "firebase.json" is possibly invalid: must be array
+[debug] [2025-03-11T20:39:55.902Z] Field "/hosting" in "firebase.json" is possibly invalid: must match a schema in anyOf
+[debug] [2025-03-11T20:39:55.906Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2025-03-11T20:39:55.906Z] > authorizing via signed-in user (identicalsolutions.il@gmail.com)
+[debug] [2025-03-11T20:39:55.906Z] [iam] checking project dental-d4473 for permissions ["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","firebase.projects.get"]
+[debug] [2025-03-11T20:39:55.906Z] Checked if tokens are valid: false, expires at: 1741720998781
+[debug] [2025-03-11T20:39:55.906Z] Checked if tokens are valid: false, expires at: 1741720998781
+[debug] [2025-03-11T20:39:55.906Z] > refreshing access token with scopes: []
+[debug] [2025-03-11T20:39:55.906Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2025-03-11T20:39:55.906Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2025-03-11T20:39:56.089Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 200
+[debug] [2025-03-11T20:39:56.089Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2025-03-11T20:39:56.099Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/dental-d4473:testIamPermissions [none]
+[debug] [2025-03-11T20:39:56.099Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/dental-d4473:testIamPermissions x-goog-quota-user=projects/dental-d4473
+[debug] [2025-03-11T20:39:56.099Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/dental-d4473:testIamPermissions {"permissions":["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","firebase.projects.get"]}
+[debug] [2025-03-11T20:39:56.236Z] <<< [apiv2][status] GET https://firebase-public.firebaseio.com/cli.json 200
+[debug] [2025-03-11T20:39:56.236Z] <<< [apiv2][body] GET https://firebase-public.firebaseio.com/cli.json {"cloudBuildErrorAfter":1594252800000,"cloudBuildWarnAfter":1590019200000,"defaultNode10After":1594252800000,"minVersion":"3.0.5","node8DeploysDisabledAfter":1613390400000,"node8RuntimeDisabledAfter":1615809600000,"node8WarnAfter":1600128000000}
+[debug] [2025-03-11T20:39:57.066Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/dental-d4473:testIamPermissions 200
+[debug] [2025-03-11T20:39:57.066Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/dental-d4473:testIamPermissions {"permissions":["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","firebase.projects.get"]}
+[debug] [2025-03-11T20:39:57.066Z] Checked if tokens are valid: true, expires at: 1741729195089
+[debug] [2025-03-11T20:39:57.066Z] Checked if tokens are valid: true, expires at: 1741729195089
+[debug] [2025-03-11T20:39:57.066Z] >>> [apiv2][query] POST https://iam.googleapis.com/v1/projects/dental-d4473/serviceAccounts/dental-d4473@appspot.gserviceaccount.com:testIamPermissions [none]
+[debug] [2025-03-11T20:39:57.066Z] >>> [apiv2][body] POST https://iam.googleapis.com/v1/projects/dental-d4473/serviceAccounts/dental-d4473@appspot.gserviceaccount.com:testIamPermissions {"permissions":["iam.serviceAccounts.actAs"]}
+[debug] [2025-03-11T20:39:58.103Z] <<< [apiv2][status] POST https://iam.googleapis.com/v1/projects/dental-d4473/serviceAccounts/dental-d4473@appspot.gserviceaccount.com:testIamPermissions 200
+[debug] [2025-03-11T20:39:58.103Z] <<< [apiv2][body] POST https://iam.googleapis.com/v1/projects/dental-d4473/serviceAccounts/dental-d4473@appspot.gserviceaccount.com:testIamPermissions {"permissions":["iam.serviceAccounts.actAs"]}
+[info] 
+[info] === Deploying to 'dental-d4473'...
+[info] 
+[info] i  deploying functions 
+[info] Running command: npx nx run bina-dent-back:lint 
+[info] Running command: npx nx run bina-dent-back:build 
