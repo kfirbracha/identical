@@ -6,30 +6,36 @@
       </mat-panel-title>
     </mat-expansion-panel-header>
     <form [formGroup]="getFormGroup(field)">
-      <div *ngFor="let property of getFieldProperties(field)">
-        @if (property.name === 'options' && field.options?.length) {
-        <label>{{ property?.label }}</label>
-        <div *ngFor="let option of field.options">
+      <div>
+        <label>Name:</label>
+        <input matInput formControlName="name" />
+      </div>
+      <div>
+        <label>English Name:</label>
+        <input matInput formControlName="englishName" />
+      </div>
+      <div formArrayName="options">
+        <div
+          *ngFor="
+            let option of getOptionsFormArray(field).controls;
+            let i = index
+          "
+          [formGroupName]="i"
+        >
+          <h3>Option {{ i + 1 }}</h3>
           <div>
             <label>English Label:</label>
-            <span>{{ option.englishLabel }}</span>
-            <input matInput />
+            <input matInput formControlName="englishLabel" />
           </div>
           <div>
             <label>Label:</label>
-            {{ option.label }}
-            <input matInput />
+            <input matInput formControlName="label" />
           </div>
           <div>
             <label>Value:</label>
-            <span>{{ option.value }}</span>
-            <input matInput />
+            <input matInput formControlName="value" />
           </div>
         </div>
-        }@else {
-        <label>{{ property?.label }}</label>
-        <input matInput [formControlName]="property.name" />
-        }
       </div>
       <button mat-raised-button type="button" (click)="saveField(field)">
         Save

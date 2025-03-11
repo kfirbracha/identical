@@ -116,4 +116,9 @@ export class OrdersController {
   async addMessage(@Body() data: AddMessage) {
     return await this.ordersService.addMessage(data);
   }
+
+  @Post('update-field')
+  async updateField(@Body() data: any) {
+    return await this.ordersService.updateField(data);
+  }
 }

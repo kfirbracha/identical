@@ -7,7 +7,9 @@ import {
   signal,
 } from '@angular/core';
 import {
+  FormArray,
   FormBuilder,
+  FormControl,
   FormGroup,
   ReactiveFormsModule,
   Validators,
@@ -21,6 +23,18 @@ import { MatTableModule } from '@angular/material/table';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
 import { FormField } from '../../../../shared/interfaces/form-field.interface';
+
+interface Option {
+  value: string;
+  label: string;
+  englishLabel: string;
+}
+
+interface FormFieldInterface {
+  name: string;
+  type: string;
+  options?: Option[];
+}
 
 @Component({
   selector: 'app-inventory',
@@ -79,10 +93,20 @@ export class InventoryComponent implements OnInit {
       .subscribe((fields) => {
         this.formFields.set(fields);
         fields.forEach((field) => {
+          const options = field.options?.map((option) => {
+            console.log({ option });
+
+            return this.fb.group({
+              value: [option.value, Validators.required],
+              label: [option.label, Validators.required],
+              englishLabel: [option.englishLabel, Validators.required],
+            });
+          });
           this.formGroups[field.name] = this.fb.group({
+            id: [field.id, Validators.required],
             name: [field.name, Validators.required],
-            type: [field.type, Validators.required],
-            options: [field.options || []],
+            englishName: [field.englishName, Validators.required],
+            options: this.fb.array(options || []),
           });
         });
 
@@ -116,9 +140,26 @@ export class InventoryComponent implements OnInit {
     ];
   }
 
+  getOptionsFormGroup(field: FormField): FormArray {
+    return this.getFormGroup(field).get('options') as FormArray;
+  }
+
+  getOption(field: FormField, option: string, i: number): FormControl {
+    const optionsArray = this.getOptionsFormGroup(field);
+    return optionsArray.at(i).get(option) as FormControl;
+  }
+  getOptionsFormArray(field: FormField): FormArray {
+    return this.getFormGroup(field).get('options') as FormArray;
+  }
+
   saveField(field: FormField) {
     const updatedField = this.getFormGroup(field).value;
     console.log('Updated Field:', updatedField);
-    // Update the field in your data source as needed
+    this.http
+      .post<null, FormField>(httpRoutes.UPDATE_FIELD, updatedField)
+      .subscribe((res) => {
+        console.log('Updated Field:', res);
+        this.fetchFormFields();
+      });
   }
 }

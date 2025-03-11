@@ -502,4 +502,8 @@ export class FirestoreService {
         };
       });
   }
+
+  async updateField(data: any) {
+    return await db.collection('form-fields').doc(data.id).update(data);
+  }
 }

@@ -4,4 +4,5 @@ export interface FormField {
   name: string;
   placeholder: string;
   options?: { value: string; label: string; englishLabel: string }[];
+  englishName: string;
 }

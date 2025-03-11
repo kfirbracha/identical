@@ -159,4 +159,8 @@ export class OrdersService {
 
     return await this.firestoreService.addMessage(message);
   }
+
+  async updateField(data: any) {
+    return await this.firestoreService.updateField(data);
+  }
 }
