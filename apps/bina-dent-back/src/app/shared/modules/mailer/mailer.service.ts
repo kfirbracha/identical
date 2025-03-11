@@ -113,10 +113,17 @@ export class MailerService {
           return accu;
         }
 
-        const option = formField.options?.find(
-          (option: any) =>
-            option.value === order.orderDetails![curr as keyof OrderDetails]
-        );
+        const option = formField.options?.find((option: any) => {
+          console.log({ optionValue: option.value });
+          console.log({
+            orderValue: order.orderDetails![curr as keyof OrderDetails],
+          });
+          return (
+            option.label === order.orderDetails![curr as keyof OrderDetails]
+          );
+        });
+        console.log({ option });
+
         accu = { ...accu, [formField.englishName]: option?.englishLabel };
         return accu;
       } else {

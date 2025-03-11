@@ -15,5 +15,6 @@ import { OrdersService } from './orders.service';
 export class OrdersModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     consumer.apply(CookieMiddleware).forRoutes(OrdersController);
+    // consumer.apply(RawBodyMiddleware).forRoutes(OrdersController);
   }
 }

@@ -88,7 +88,7 @@ async function bootstrap(expressInstance: any) {
 
   app.use(helmet());
   app.use(bodyParser.json({ limit: '5mb' }));
-  app.use(bodyParser.urlencoded({ limit: '5mb', extended: true }));
+  app.use(bodyParser.urlencoded({ limit: '10mb', extended: true }));
   // const port = process.env.PORT || 3000;
   // await app.listen(port);
   // Logger.log(

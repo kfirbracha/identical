@@ -8,10 +8,10 @@ import {
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
 import { Request } from 'express';
 import { AddMessage } from './dto/add-message.dto';
 import { CreateOrderDto } from './dto/create-order.dto';
+import { FileInterceptor } from './file.interceptor';
 import { OrdersService } from './orders.service';
 import multer = require('multer');
 @Controller('orders')
@@ -79,15 +79,28 @@ export class OrdersController {
   }
 
   @Post('upload-file')
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(new FileInterceptor('file', 1))
   async uploadFile(@UploadedFile() file: Express.Multer.File) {
-    const imageUrl = await this.ordersService.uploadFile(file);
+    if (!file) {
+      console.error('No file received');
+      throw new Error('No file received');
+    }
 
-    return imageUrl;
+    try {
+      console.log('File received:', file);
+
+      const imageUrl = await this.ordersService.uploadFile(file);
+      console.log('Image URL:', imageUrl);
+
+      return imageUrl;
+    } catch (error) {
+      console.error('Error uploading file:', error);
+      throw error; // Re-throw the error to ensure it's handled appropriately
+    }
   }
 
   @Post('upload-new-payment')
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(new FileInterceptor('file'))
   async uploadNewPayment(@UploadedFile() file: Express.Multer.File) {
     const imageUrl = await this.ordersService.uploadNewPayment(file);
 
