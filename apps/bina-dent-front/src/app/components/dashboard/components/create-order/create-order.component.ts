@@ -17,6 +17,8 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { OrderPaymentStatus, OrderStatus, User } from '@bina-dent-workspace';
 import { finalize, firstValueFrom } from 'rxjs';
+import * as THREE from 'three';
+import { STLLoader } from 'three/examples/jsm/loaders/STLLoader';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
@@ -62,6 +64,7 @@ export class CreateOrderComponent implements OnInit {
   filePreview?: SafeResourceUrl;
   isPdfFile = false;
   isImageFile = false;
+  isTslFile = false;
 
   rejectionNote?: string;
   form?: FormGroup;
@@ -140,15 +143,92 @@ export class CreateOrderComponent implements OnInit {
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => {
-      this.filePreview = this.sanitizer.bypassSecurityTrustResourceUrl(
-        reader.result as string
-      );
       const fileType = file.type;
+      console.log({ fileType, name: file.name });
+
       this.isImageFile = fileType.startsWith('image');
       this.isPdfFile = fileType === 'application/pdf';
+      this.isTslFile = file.name.endsWith('.stl');
       this.file = file;
-      this.cdr.markForCheck();
+
+      if (this.isTslFile) {
+        console.log('renderSTL');
+
+        this.renderSTL(reader.result as string);
+      } else {
+        this.filePreview = this.sanitizer.bypassSecurityTrustResourceUrl(
+          reader.result as string
+        );
+      }
+
+      this.cdr.detectChanges();
     };
+  }
+  private renderSTL(dataUrl: string) {
+    setTimeout(() => {
+      const container = document.getElementById('stl-preview');
+      if (!container) return;
+
+      // Clear previous content
+      while (container.firstChild) {
+        container.removeChild(container.firstChild);
+      }
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(
+        75,
+        container.clientWidth / container.clientHeight,
+        0.1,
+        1000
+      );
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      container.appendChild(renderer.domElement);
+
+      const ambientLight = new THREE.AmbientLight(0x404040, 2);
+      scene.add(ambientLight);
+
+      const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+      directionalLight.position.set(1, 1, 1).normalize();
+      scene.add(directionalLight);
+
+      const loader = new STLLoader();
+      const blob = this.dataURLtoBlob(dataUrl);
+      const url = URL.createObjectURL(blob);
+
+      loader.load(url, (geometry) => {
+        geometry.center();
+        const material = new THREE.MeshStandardMaterial({ color: 0x555555 });
+        const mesh = new THREE.Mesh(geometry, material);
+        scene.add(mesh);
+
+        camera.position.set(0, 0, 20);
+        const animate = () => {
+          requestAnimationFrame(animate);
+          mesh.rotation.x += 0.01;
+          mesh.rotation.y += 0.01;
+          renderer.render(scene, camera);
+        };
+        animate();
+      });
+
+      // Handle window resize
+      window.addEventListener('resize', () => {
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+    }, 0);
+  }
+  private dataURLtoBlob(dataUrl: string): Blob {
+    const byteString = atob(dataUrl.split(',')[1]);
+    const mimeString = dataUrl.split(',')[0].split(':')[1].split(';')[0];
+    const ab = new ArrayBuffer(byteString.length);
+    const ia = new Uint8Array(ab);
+    for (let i = 0; i < byteString.length; i++) {
+      ia[i] = byteString.charCodeAt(i);
+    }
+    return new Blob([ab], { type: mimeString });
   }
 
   private sendFormDataToServer(documentUrl?: string) {

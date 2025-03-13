@@ -79,7 +79,13 @@ export class OrdersController {
   }
 
   @Post('upload-file')
-  @UseInterceptors(new FileInterceptor('file', 1))
+  @UseInterceptors(
+    new FileInterceptor('file', 1, {
+      limits: {
+        fileSize: 1024 * 1024 * 50, // 5MB
+      },
+    })
+  )
   async uploadFile(@UploadedFile() file: Express.Multer.File) {
     if (!file) {
       console.error('No file received');

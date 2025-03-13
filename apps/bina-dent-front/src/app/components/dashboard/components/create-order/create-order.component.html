@@ -73,11 +73,15 @@
         (click)="fileInput.click()"
       ></button>
       <div class="preview-container">
-        @if(isImageFile){
-        <img [src]="filePreview" alt="Priview" />
-        }@else if(isPdfFile){
-        <embed [src]="filePreview" type="application/pdf" class="pdf-View" />
-        }
+        <ng-container *ngIf="isImageFile">
+          <img [src]="filePreview" alt="Preview" />
+        </ng-container>
+        <ng-container *ngIf="isPdfFile">
+          <embed [src]="filePreview" type="application/pdf" class="pdf-view" />
+        </ng-container>
+        <ng-container *ngIf="isTslFile">
+          <div id="stl-preview" style="width: 100%; height: auto"></div>
+        </ng-container>
       </div>
       <!-- </mat-form-field> -->
     </div>

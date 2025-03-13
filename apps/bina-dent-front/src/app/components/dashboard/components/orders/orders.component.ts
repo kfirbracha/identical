@@ -232,12 +232,6 @@ export class OrdersComponent implements OnInit {
       });
   }
   getElementTotalPrice(field: any) {
-    if (field.order === '0124') {
-      console.log({ field });
-      console.log(this.formFieldsArray);
-    } else {
-      console.log('STOP');
-    }
     const orderDetails = this.orders().find((order) => order.id === field.id);
     const price = Object.entries(field).reduce((sum: number, [_, value]) => {
       if (_ === 'creationDate') {
@@ -250,12 +244,10 @@ export class OrdersComponent implements OnInit {
         (option) => option.label === value
       );
       const price = option?.value || 0;
-      console.log({ option, value: option?.value });
 
       if (price && typeof +price === 'number') {
         sum += Number(price) || 0;
       }
-      console.log({ sum, price, value, formField });
       return sum;
     }, 0);
     return price;
