@@ -233,6 +233,7 @@ export class OrdersComponent implements OnInit {
   }
   getElementTotalPrice(field: any) {
     const orderDetails = this.orders().find((order) => order.id === field.id);
+
     const price = Object.entries(field).reduce((sum: number, [_, value]) => {
       if (_ === 'creationDate') {
         return sum;
@@ -250,6 +251,6 @@ export class OrdersComponent implements OnInit {
       }
       return sum;
     }, 0);
-    return price;
+    return Math.max(orderDetails.orderTotalPrice, price);
   }
 }

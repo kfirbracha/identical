@@ -21,16 +21,9 @@ import * as THREE from 'three';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
+import { FormField } from '../../../../shared/interfaces/form-field.interface';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
-
-interface FormField {
-  type: string;
-  id: string;
-  name: string;
-  placeholder: string;
-  options?: { value: string; label: string }[];
-}
 
 @Component({
   selector: 'app-create-order',
@@ -82,6 +75,9 @@ export class CreateOrderComponent implements OnInit {
   private createForm() {
     const formGroup: { [key: string]: any } = {};
     this.formFields?.forEach((field) => {
+      if (field.name === 'כתרים') {
+        formGroup['כמות כתרים'] = [0];
+      }
       formGroup[field.name] = [this.route.snapshot.queryParams[field.name]] ?? [
         '',
       ];
@@ -236,9 +232,24 @@ export class CreateOrderComponent implements OnInit {
       if (!acc) {
         acc = 0;
       }
-      if (typeof +this.form?.value[key] === 'number') {
-        acc += +this.form?.value[key];
+
+      const formField = this.formFields?.find((field) =>
+        field.options?.find((option) => option.label === this.form?.value[key])
+      );
+      const option = formField?.options?.find(
+        (option) => option.label === this.form?.value[key]
+      )?.value;
+
+      if (formField && option) {
+        if (formField.name === 'כתרים') {
+          console.log(this.form?.value['כמות כתרים']);
+
+          acc += +option * (this.form?.value['כמות כתרים'] || 1);
+        } else {
+          acc += +option;
+        }
       }
+
       return acc;
     }, 0);
 
@@ -252,7 +263,7 @@ export class CreateOrderComponent implements OnInit {
         userId: this.user?.id,
         status: OrderStatus.PENDING,
         paymentStatus: OrderPaymentStatus.PENDING,
-        orderTotalPrice: amount,
+        orderTotalPrice: Math.round(amount * 1.18),
       })
       .pipe(
         finalize(() => {
