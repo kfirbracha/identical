@@ -214,7 +214,7 @@ export class CreateOrderComponent implements OnInit {
         camera.updateProjectionMatrix();
         renderer.setSize(container.clientWidth, container.clientHeight);
       });
-    }, 0);
+    }, 100);
   }
   private dataURLtoBlob(dataUrl: string): Blob {
     const byteString = atob(dataUrl.split(',')[1]);

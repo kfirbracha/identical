@@ -25,11 +25,11 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
 import { User } from '@bina-dent-workspace';
-import { FormField } from 'apps/bina-dent-front/src/app/shared/interfaces/form-field.interface';
 import * as moment from 'moment';
 import { Moment } from 'moment';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
+import { FormField } from '../../../../shared/interfaces/form-field.interface';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
 export const MY_FORMATS = {
   parse: {
