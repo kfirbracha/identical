@@ -38,8 +38,8 @@ export class OrdersService {
 
       const user = await this.userService.findOne(cookie);
       const mail = await this.mailerService.sendMail(
-        // 'officeidentical@gmail.com',
-        'kfirbracha@gmail.com',
+        'officeidentical@gmail.com',
+        // 'kfirbracha@gmail.com',
         'הזמנה חדשה מס׳ #' + order?.order,
         '',
         [

@@ -19,7 +19,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { OrderPaymentStatus, OrderStatus, User } from '@bina-dent-workspace';
 import { finalize, firstValueFrom } from 'rxjs';
 import * as THREE from 'three';
-import { STLLoader } from 'three/examples/jsm/loaders/STLLoader';
+import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
 import { FormField } from '../../../../shared/interfaces/form-field.interface';
@@ -131,12 +131,16 @@ export class CreateOrderComponent implements OnInit {
   onFileSelected(event: Event) {
     const inputElement = event.target as HTMLInputElement;
     const files = inputElement.files;
+    console.log({ files });
+
     if (files?.[0]) {
       this.handleFile(files[0]);
     }
   }
 
   handleFile(file: File) {
+    console.log('handleFile');
+
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => {
@@ -190,7 +194,6 @@ export class CreateOrderComponent implements OnInit {
       const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
       directionalLight.position.set(1, 1, 1).normalize();
       scene.add(directionalLight);
-
       const loader = new STLLoader();
       const blob = this.dataURLtoBlob(dataUrl);
       const url = URL.createObjectURL(blob);
