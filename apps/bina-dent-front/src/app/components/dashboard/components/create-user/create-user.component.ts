@@ -7,10 +7,13 @@ import {
   Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { Router } from '@angular/router';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
+import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-create-user',
@@ -30,7 +33,8 @@ import { HttpService } from '../../../../shared/http/http.service';
 export class CreateUserComponent {
   private fb = inject(FormBuilder);
   private http = inject(HttpService);
-
+  private dialog = inject(MatDialog);
+  private router = inject(Router);
   userForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
     name: ['', [Validators.required, Validators.minLength(2)]],
@@ -70,6 +74,21 @@ export class CreateUserComponent {
           balance: +this.userForm.value.balance!,
         })
         .subscribe((res) => {
+          this.dialog
+            .open(ConfirmDialogComponent, {
+              height: '200px',
+              width: '400px',
+              data: {
+                text: 'המשתמש נוצר בהצלחה',
+                buttonText: 'המשך',
+                buttonColor: 'primary',
+                isNavigation: true,
+              },
+            })
+            .afterClosed()
+            .subscribe(() => {
+              this.router.navigate(['/dashboard/users']);
+            });
           console.log({ res });
         });
   }

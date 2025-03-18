@@ -1,10 +1,9 @@
 <mat-toolbar>
   <img
-    height="220px"
-    width="150px"
+    class="logo"
     style="cursor: pointer"
     (click)="onLogoClick()"
-    src="../../../assets/images/WhatsApp_Image_2024-04-03_at_15.23.02-removebg-preview.png"
+    src="../../../assets/images/Screenshot 2025-03-18 at 19.44.33.png"
   />
 
   <div class="action-container">
@@ -12,7 +11,19 @@
       <mat-icon [fontIcon]="'menu'"></mat-icon>
     </button>
     <mat-menu #menu class="mat-menu">
-      <button mat-button class="order-button" (click)="handlerAllOrdersClick()">
+      <button
+        mat-menu-item
+        class="order-button"
+        (click)="redirectToDashboard()"
+      >
+        דף הבית
+        <mat-icon>home</mat-icon>
+      </button>
+      <button
+        mat-menu-item
+        class="order-button"
+        (click)="handlerAllOrdersClick()"
+      >
         כל ההזמנות
         <mat-icon>store</mat-icon>
       </button>
@@ -53,23 +64,43 @@
         התנתקות
         <mat-icon>logout</mat-icon>
       </button> -->
-      <button mat-button class="order-button" (click)="handlerAllOrdersClick()">
+      <button
+        mat-button
+        class="desktop-order-button"
+        (click)="redirectToDashboard()"
+      >
+        דף הבית
+        <mat-icon>home</mat-icon>
+      </button>
+      <button
+        mat-button
+        class="desktop-order-button"
+        (click)="handlerAllOrdersClick()"
+      >
         כל ההזמנות
         <mat-icon>store</mat-icon>
       </button>
-      <button mat-button class="order-button" (click)="handleOrdersClick()">
+      <button
+        mat-button
+        class="desktop-order-button"
+        (click)="handleOrdersClick()"
+      >
         הזמנות - תשלומים
         <mat-icon>shopping_cart</mat-icon>
       </button>
       @if (user.role === 'admin') {
-      <button mat-button class="client-button" (click)="handleClientsClick()">
+      <button
+        mat-button
+        class="desktop-order-button"
+        (click)="handleClientsClick()"
+      >
         לקוחות
         <mat-icon>people</mat-icon>
       </button>
       }
       <button
         mat-button
-        class="personal-area"
+        class="desktop-order-button"
         (click)="handlePersonalAreaClick()"
       >
         איזור אישי

@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatInputModule } from '@angular/material/input';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
@@ -36,6 +37,7 @@ import { OrdersDialogComponent } from './orders-dialog/orders-dialog.component';
     MatButtonModule,
     MatDialogModule,
     RouterModule,
+    MatInputModule,
   ],
   templateUrl: './orders.component.html',
   styleUrl: './orders.component.scss',
@@ -252,5 +254,10 @@ export class OrdersComponent implements OnInit {
       return sum;
     }, 0);
     return Math.max(orderDetails.orderTotalPrice, price);
+  }
+
+  applyFilter(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value;
+    this.dataSource.filter = filterValue.trim().toLowerCase();
   }
 }

@@ -108,15 +108,20 @@ export class ClientsComponent implements OnInit {
   }
 
   onSearch(value: string) {
-    this.search.set(value);
+    console.log('value', value);
 
-    if (value.length) {
+    this.search.set(value);
+    this.dataSource.data = this.initialDataSource;
+    if (value.length > 0) {
       const newData = this.dataSource.data.filter((element) => {
+        console.log(element);
+
         return (
           Object.keys(element).filter((key) => {
             return element[key as keyof typeof UserEnum]
               ?.toString()
-              ?.includes(value);
+              .toLowerCase()
+              ?.includes(value.toLowerCase());
           }).length > 0
         );
       });

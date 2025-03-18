@@ -1,3 +1,13 @@
+<div class="search-container">
+  <mat-form-field appearance="outline">
+    <mat-label>חיפוש לפי מספר עבודה</mat-label>
+    <input
+      matInput
+      (keyup)="applyFilter($event)"
+      placeholder="Enter ticket number"
+    />
+  </mat-form-field>
+</div>
 <div class="table-container">
   <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
     <!-- Define each column using ng-container and *ngFor loop -->

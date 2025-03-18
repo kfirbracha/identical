@@ -101,6 +101,9 @@ export class OrdersQuickViewComponent implements AfterViewInit {
   private formFieldsArray: FormField[] = [];
   ngAfterViewInit() {
     // Fetch initial data
+    const ctrlValue = this.date.value ?? moment();
+
+    this.date.setValue(ctrlValue);
     this.loadData();
   }
 
@@ -200,5 +203,10 @@ export class OrdersQuickViewComponent implements AfterViewInit {
       }
       return sum;
     }, 0);
+  }
+
+  applyFilter(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value;
+    this.dataSource.filter = filterValue.trim().toLowerCase();
   }
 }

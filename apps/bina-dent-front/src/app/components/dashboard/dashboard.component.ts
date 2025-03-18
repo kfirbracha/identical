@@ -57,4 +57,8 @@ export class DashboardComponent {
       window.location.reload();
     } else this.router.navigate(['/dashboard/orders']);
   }
+
+  redirectToDashboard() {
+    this.router.navigate(['/dashboard']);
+  }
 }
