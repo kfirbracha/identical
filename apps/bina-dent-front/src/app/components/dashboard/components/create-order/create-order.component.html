@@ -80,7 +80,7 @@
         <ng-container *ngIf="isPdfFile">
           <embed [src]="filePreview" type="application/pdf" class="pdf-view" />
         </ng-container>
-        <ng-container *ngIf="isTslFile">
+        <ng-container *ngIf="isTslFile()">
           <div id="stl-preview" style="width: 100%; height: auto"></div>
         </ng-container>
       </div>

@@ -5,6 +5,7 @@ import {
   Component,
   OnInit,
   inject,
+  signal,
 } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -57,7 +58,7 @@ export class CreateOrderComponent implements OnInit {
   filePreview?: SafeResourceUrl;
   isPdfFile = false;
   isImageFile = false;
-  isTslFile = false;
+  isTslFile = signal(false);
 
   rejectionNote?: string;
   form?: FormGroup;
@@ -144,10 +145,10 @@ export class CreateOrderComponent implements OnInit {
 
       this.isImageFile = fileType.startsWith('image');
       this.isPdfFile = fileType === 'application/pdf';
-      this.isTslFile = file.name.endsWith('.stl');
+      this.isTslFile.set(file.name.endsWith('.stl'));
       this.file = file;
 
-      if (this.isTslFile) {
+      if (this.isTslFile()) {
         console.log('renderSTL');
 
         this.renderSTL(reader.result as string);
@@ -163,6 +164,8 @@ export class CreateOrderComponent implements OnInit {
   private renderSTL(dataUrl: string) {
     setTimeout(() => {
       const container = document.getElementById('stl-preview');
+      console.log({ container });
+
       if (!container) return;
 
       // Clear previous content
