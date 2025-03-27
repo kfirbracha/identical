@@ -19,6 +19,13 @@
           סכום:
           {{ order()?.orderTotalPrice | currency : 'ILS' : 'symbol' : '1.2-2' }}
         </p>
+        <p>
+          כולל מע״מ
+          {{
+            (order()?.orderTotalPrice || 0) * 1.18
+              | currency : 'ILS' : 'symbol' : '1.2-2'
+          }}
+        </p>
       </mat-card-content>
     </mat-card>
   </div>

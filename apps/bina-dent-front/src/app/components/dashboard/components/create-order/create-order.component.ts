@@ -235,18 +235,29 @@ export class CreateOrderComponent implements OnInit {
 
   private sendFormDataToServer(documentUrl?: string) {
     const amount = Object.keys(this.form?.value).reduce((acc, key) => {
+      console.log({ acc, key, form: this.form?.value });
+
       if (!acc) {
         acc = 0;
       }
 
-      const formField = this.formFields?.find((field) =>
-        field.options?.find((option) => option.label === this.form?.value[key])
+      const formField = this.formFields?.find(
+        (field) =>
+          field.options?.findIndex(
+            (option) => option.label === this.form?.value[key]
+          ) !== -1
       );
+      if (!formField) {
+        return acc;
+      }
+      console.log({ formField, key: this.form?.value[key] });
+
       const option = formField?.options?.find(
         (option) => option.label === this.form?.value[key]
       )?.value;
 
       if (formField && option) {
+        console.log({ option, formField, acc });
         if (formField.name === 'כתרים') {
           console.log(this.form?.value['כמות כתרים']);
 
