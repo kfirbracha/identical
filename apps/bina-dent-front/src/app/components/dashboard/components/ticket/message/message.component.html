@@ -14,16 +14,19 @@
 
         <div>
           @if(message?.imageType?.includes('image/')){
-          <img [src]="sanitizeUrl()" alt="Priview" />
-          }@else {
+          <img [src]="sanitizeUrl()" alt="Preview" />
+          }@else if (message?.imageType === 'application/pdf') {
           <embed
             [src]="sanitizeUrl()"
             type="application/pdf"
             class="pdf-View"
           />
+          }@else if (isTslFile()) {
+          <div id="stl-preview-{{ index }}" class="stl-preview"></div>
           }
         </div>
       </div>
+      <p>image url : <a href="{{ message?.image }}">download</a></p>
       }
       <p>{{ message?.content }}</p>
     </div>

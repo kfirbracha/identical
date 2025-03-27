@@ -121,6 +121,7 @@ export class TicketComponent implements OnInit {
   async sendMessage() {
     console.log('sendMessage');
     console.log(this.messageContent.value);
+    console.log(this.file);
 
     if (this.file) {
       const formData = new FormData();
@@ -151,6 +152,7 @@ export class TicketComponent implements OnInit {
     reader.onload = () => {
       const fileType = file.type;
       this.isTslFile = file.name.endsWith('.stl');
+      this.file = file;
 
       if (this.isTslFile) {
         this.renderSTL(reader.result as string);
@@ -231,16 +233,13 @@ export class TicketComponent implements OnInit {
     return new Blob([ab], { type: mimeString });
   }
 
-  sendFormDataToServer(documentUrl?: string) {
-    console.log('sendFormDataToServer');
-    console.log(documentUrl);
-    console.log(this.order());
+  async sendFormDataToServer(documentUrl?: string) {
     this.httpService
       .post(httpRoutes.ADD_MESSAGE, {
         image: documentUrl,
         body: this.messageContent.value,
         author: this.user.id,
-        imageType: this.file?.type,
+        imageType: this.file?.type.length ? this.file.type : 'stl',
         creationDate: new Date().getTime(),
         orderId: this.route.snapshot.params['id'],
       })
