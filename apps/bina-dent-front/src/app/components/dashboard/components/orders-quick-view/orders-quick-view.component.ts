@@ -25,7 +25,7 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
 import { User } from '@bina-dent-workspace';
-import * as moment from 'moment';
+import  moment from 'moment';
 import { Moment } from 'moment';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
@@ -100,11 +100,20 @@ export class OrdersQuickViewComponent implements AfterViewInit {
   private router = inject(Router);
   private formFieldsArray: FormField[] = [];
   ngAfterViewInit() {
+    console.log('Moments?? ');
+
+    console.log('Moment:', moment);
+
     // Fetch initial data
-    const ctrlValue = this.date.value ?? moment();
+    const ctrlValue = moment();
+    console.log({ ctrlValue });
 
     this.date.setValue(ctrlValue);
-    this.loadData();
+    console.log({ date: this.date.value });
+
+    setTimeout(() => {
+      this.loadData();
+    }, 1000);
   }
 
   async loadData(

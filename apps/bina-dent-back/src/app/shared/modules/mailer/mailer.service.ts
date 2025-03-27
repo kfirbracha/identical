@@ -202,7 +202,7 @@ export class MailerService {
     <ol  style="padding: 40px 20px">
     ${Object.entries(orderDetails).map(([key, value]) => {
       if (key === 'File attachment') {
-        return `<li><a href="${value}">${value}</a></li>`;
+        return `<li>file attached - <a href="${value}">${value}</a></li>`;
       }
 
       return '<li>' + key + '-' + value + '</li>';

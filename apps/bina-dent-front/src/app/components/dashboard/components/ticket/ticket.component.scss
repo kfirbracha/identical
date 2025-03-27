@@ -12,8 +12,16 @@
         display: flex;
         gap: 16px;
 
+        @media screen and (max-width:600px) {
+            flex-direction: column;
+        }
+
         .right {
             width: 30%;
+
+            @media screen and (max-width:600px) {
+                width: 100%;
+            }
         }
 
         .left {
@@ -21,12 +29,22 @@
             display: flex;
             flex-direction: column;
             height: calc(100vh - 64px);
+
+            @media screen and (max-width:600px) {
+                width: 100%;
+                height: auto;
+            }
         }
 
     }
 
     .mat-expansion-panel {
         border: 0.1px solid rgba(0, 0, 0, 0.1);
+
+    }
+
+    a {
+        overflow-wrap: anywhere;
 
     }
 

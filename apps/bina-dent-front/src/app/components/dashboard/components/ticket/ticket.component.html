@@ -10,9 +10,11 @@
         $index) { @if(item.value && item.key && item.key !== 'תגובות' &&
         item.key !== 'שם הפציינט'){ @if(item.key === 'creationDate'){
         <p>תאריך יצירה: {{ item.value | date : 'dd/MM/YYYY HH:mm' }}</p>
+        }@else { @if(item.key === 'צירוף קבצים'){
+        <a [href]="item.value" target="_blank">{{ item.value }}</a>
         }@else {
         <p>{{ item.key }} : {{ item.value }}</p>
-        } } } }
+        } } } } }
         <p>
           סכום:
           {{ order()?.orderTotalPrice | currency : 'ILS' : 'symbol' : '1.2-2' }}
@@ -42,6 +44,10 @@
         <img [src]="filePreview" alt="Priview" />
         }@else if(isPdfFile){
         <embed [src]="filePreview" type="application/pdf" class="pdf-View" />
+        }@else if(isTslFile){
+        <iframe [src]="filePreview" width="100%" height="400px"></iframe>
+
+        <div id="stl-preview" *ngIf="isTslFile"></div>
         }
       </div>
       }
