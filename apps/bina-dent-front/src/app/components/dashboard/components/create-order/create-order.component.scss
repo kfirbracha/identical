@@ -94,6 +94,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    width: 100%;
   }
 
   .file-button {
@@ -120,8 +121,10 @@
   .preview-container {
     display: flex;
     height: 100%;
-    height: 200px;
-    width: 400px;
+    flex-wrap: wrap;
+
+    // height: 200px;
+    // width: 400px;
 
     &>* {
       height: 100%;
@@ -139,5 +142,27 @@
     width: 100%;
     display: flex;
     justify-content: space-around;
+  }
+
+  canvas {
+    height: 100px !important;
+    width: 100px !important;
+  }
+
+  .preview-container div[id^="stl-preview-"] {
+    display: flex;
+    height: 100%;
+    // height: 200px;
+    // width: 400px;
+
+    &>* {
+      height: 100%;
+      width: 100%;
+      position: relative;
+    }
+
+    @media screen and (max-width:600px) {
+      width: 300px;
+    }
   }
 }

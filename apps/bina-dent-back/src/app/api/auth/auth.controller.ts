@@ -29,6 +29,13 @@ export class AuthController {
     return loginResponse;
   }
 
+  @Post('logout')
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    res.clearCookie('__session');
+    return {
+      message: 'Logged out successfully',
+    };
+  }
   @Post('status')
   async status(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const cookie = req.cookies.__session;

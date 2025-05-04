@@ -87,7 +87,7 @@ export class CreateUserComponent {
             })
             .afterClosed()
             .subscribe(() => {
-              this.router.navigate(['/dashboard/users']);
+              this.router.navigate(['/dashboard/clients']);
             });
           console.log({ res });
         });

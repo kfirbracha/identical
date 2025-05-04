@@ -13,6 +13,8 @@ export interface BaseOrder {
 
 export interface Order extends BaseOrder {
   orderDetails?: OrderDetails;
+  creationDate?: number;
+  ticket?: string;
 }
 
 export interface OrderUi extends BaseOrder, OrderDetails {
@@ -37,6 +39,7 @@ export interface OrderDetails {
   כתרים: string;
   'האם לבצע מבנה אינדיבידואלי': string;
   'בקשות/הערות להזמנה'?: string;
+  'כמות כתרים'?: string;
   תותבות: string;
   'שם הפציינט': string;
   תגובות: {

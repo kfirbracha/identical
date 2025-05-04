@@ -55,7 +55,7 @@ export class ClientsComponent implements OnInit {
     name: '',
     role: '',
     balance: 0,
-    edit: '',
+    // edit: '',
   };
   userToHebrew = UserToHebrew;
   columnDisplay = Object.keys(this.user);

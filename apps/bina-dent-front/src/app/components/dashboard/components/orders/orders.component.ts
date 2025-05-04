@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -22,6 +22,7 @@ import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
 import { FormField } from '../../../../shared/interfaces/form-field.interface';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
+import { DeliveryDateService } from '../../../../shared/services/delivery-date/delivery-date.service';
 import { DashboardService } from '../../dashboard.service';
 import { SendEmailDialogComponent } from '../send-email-dialog/send-email-dialog.component';
 import { LocalstorageService } from './../../../../shared/services/localstorage/localstorage.service';
@@ -42,6 +43,7 @@ import { OrdersDialogComponent } from './orders-dialog/orders-dialog.component';
   templateUrl: './orders.component.html',
   styleUrl: './orders.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [DatePipe],
 })
 export class OrdersComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
@@ -52,6 +54,7 @@ export class OrdersComponent implements OnInit {
   private router = inject(Router);
   private user = this.authService.user() as User;
   private httpService = inject(HttpService);
+  private datePipe = inject(DatePipe);
   isAdmin = (this.authService.user() as User).role === 'admin'; // or false, based on your application logic
   editRowIndex = -1;
   statuses = Object.keys(OrderStatus).map((key) => ({
@@ -62,10 +65,12 @@ export class OrdersComponent implements OnInit {
   dataSource = new MatTableDataSource<any>();
   length = 0;
   displayedColumns: string[] = [
+    ...(this.isAdmin ? ['adminOrderId'] : []),
     'ticket',
     'paymentStatus',
     'status',
     'creationDate',
+    'expectedDeliveryDate',
     'אורטודנטיהקשתיות',
     // 'בהזמנה מוברגת - האם להפוך למודבק על שתלים כשיש חור בבוקל',
     // 'גוף הכרטיסים',
@@ -93,7 +98,11 @@ export class OrdersComponent implements OnInit {
   dashboardService = inject(DashboardService);
   orders: WritableSignal<any[]> = signal([]);
   formFieldsArray: FormField[] = [];
+  israeliHolidays: string[] = [];
+  private deliveryDateService = inject(DeliveryDateService);
   ngOnInit(): void {
+    console.log({ isAdmin: this.isAdmin });
+
     this.loadData();
   }
   async loadData() {
@@ -107,29 +116,45 @@ export class OrdersComponent implements OnInit {
         id: this.user.id,
       })
       .subscribe((res) => {
+        console.log({ res });
+
         this.dataSource.sort = this.sort;
         this.dataSource.data = (res as any).map((order: any) => {
-          return Object.keys(order).reduce((accu: any, key: string) => {
-            if (!accu) {
-              accu = {};
-            }
+          const processedOrder = Object.keys(order).reduce(
+            (accu: any, key: string) => {
+              if (!accu) {
+                accu = {};
+              }
 
-            const formField = (formFields as any)?.find(
-              (formField: any) => formField.name === key
+              const formField = (formFields as any)?.find(
+                (formField: any) => formField.name === key
+              );
+
+              if (formField && formField.type === 'select') {
+                accu = {
+                  ...accu,
+                  [key]: formField.options.find(
+                    (option: any) => option.label === order[key]
+                  )?.label,
+                };
+              } else {
+                accu = { ...accu, [key]: order?.[key] };
+              }
+              return accu;
+            },
+            {}
+          );
+
+          // Add expected delivery date
+          // if (processedOrder.creationDate) {
+          processedOrder.expectedDeliveryDate =
+            this.deliveryDateService.getExpectedDeliveryDate(
+              processedOrder.creationDate,
+              processedOrder.status
             );
+          // }
 
-            if (formField && formField.type === 'select') {
-              accu = {
-                ...accu,
-                [key]: formField.options.find(
-                  (option: any) => option.label === order[key]
-                )?.label,
-              };
-            } else {
-              accu = { ...accu, [key]: order?.[key] };
-            }
-            return accu;
-          }, {});
+          return processedOrder;
         });
         this.orders.set(res as any[]);
       });
@@ -257,7 +282,29 @@ export class OrdersComponent implements OnInit {
   }
 
   applyFilter(event: Event) {
-    const filterValue = (event.target as HTMLInputElement).value;
-    this.dataSource.filter = filterValue.trim().toLowerCase();
+    const filterValue = (event.target as HTMLInputElement).value
+      .trim()
+      .toLowerCase();
+    this.dataSource.filter = filterValue;
+    console.log(this.dataSource.filter);
+    this.dataSource.filterPredicate = (data: any, filter: string) => {
+      const ticketMatch =
+        Object.keys(data).findIndex((key) => {
+          return data[key]
+            ? data[key].toString().toLowerCase().includes(filter)
+            : false;
+        }) !== -1;
+      let dateMatch = this.datePipe
+        .transform(data.creationDate, 'dd/MM/yyyy')
+        ?.includes(filter);
+      if (dateMatch === undefined) {
+        dateMatch = false;
+      }
+      return ticketMatch || dateMatch;
+    };
+  }
+
+  getDeliveryDateClass(creationDate: string, status: string): string {
+    return this.deliveryDateService.getDeliveryDateClass(creationDate, status);
   }
 }

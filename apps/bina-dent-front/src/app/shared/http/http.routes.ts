@@ -17,4 +17,8 @@ export enum httpRoutes {
   UPLOAD_NEW_PAYMENT = 'orders/upload-new-payment',
   TOP_UP_USER_BALANCE = 'users/top-up-user-balance',
   UPDATE_FIELD = 'orders/update-field',
+  ISRAELI_HOLIDAYS = 'api/holidays/israeli',
+  ISRAELI_HOLIDAYS_WITH_WEEKENDS = 'api/holidays/israeli-with-weekends',
+  ADD_BALANCE = 'users/add-balance',
+  LOGOUT = 'auth/logout',
 }

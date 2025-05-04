@@ -10,7 +10,9 @@ import { OrdersStatusComponent } from './components/orders-status/orders-status.
 import { OrdersComponent } from './components/orders/orders.component';
 import { PersonalAreaComponent } from './components/personal-area/personal-area.component';
 import { TicketComponent } from './components/ticket/ticket.component';
+import { UserComponent } from './components/user/user.component';
 import { DashboardComponent } from './dashboard.component';
+import { StatusComponent } from './status/status.component';
 
 const routes: Routes = [
   {
@@ -50,6 +52,15 @@ const routes: Routes = [
         path: 'clients',
         canActivate: [adminGuard],
         component: ClientsComponent,
+      },
+      {
+        path: 'users/:id',
+        canActivate: [adminGuard],
+        component: UserComponent,
+      },
+      {
+        path: 'orders/status/:status',
+        component: StatusComponent,
       },
       { path: '**', redirectTo: '' },
     ],

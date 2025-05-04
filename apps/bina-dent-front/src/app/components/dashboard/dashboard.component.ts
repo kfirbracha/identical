@@ -61,4 +61,9 @@ export class DashboardComponent {
   redirectToDashboard() {
     this.router.navigate(['/dashboard']);
   }
+
+  handleLogoutClick() {
+    this.authService.logout();
+    this.router.navigate(['/']);
+  }
 }

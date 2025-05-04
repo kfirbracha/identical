@@ -1,15 +1,6 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Patch,
-  Post,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserBalanceDto } from './dto/update-user-balance.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
 import { UsersService } from './users.service';
 
 @Controller('users')
@@ -28,13 +19,17 @@ export class UsersController {
 
   @Get(':id')
   async findOne(@Param('id') id: string) {
+    console.log('ID');
+
     return await this.usersService.findOne(id);
   }
 
-  @Patch(':id')
-  async update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-    return await this.usersService.update(id, updateUserDto);
-  }
+  // @Post(':id')
+  // async update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+  //   console.log({ id });
+
+  //   return await this.usersService.update(id, updateUserDto);
+  // }
 
   @Delete(':id')
   async remove(@Param('id') id: string) {
@@ -54,5 +49,9 @@ export class UsersController {
   @Post('top-up-user-balance')
   async topUpUserBalance(@Body() data: { userId: string; amount: number }) {
     return await this.usersService.topUpUserBalance(data);
+  }
+  @Post('add-balance')
+  async addBalance(@Body() data: { userId: string; amount: number }) {
+    return await this.usersService.addBalance(data.userId, data.amount);
   }
 }

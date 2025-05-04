@@ -2,11 +2,11 @@
   <mat-card-title class="title"> היסטוריית מסמכי הטענה</mat-card-title>
   <mat-card-content>
     <div class="card-content-container">
-      @if (user.balanceArray?.length) { @for (item of user.balanceArray; track
+      @if (user.paymentDocuments) { @for (item of user.paymentDocuments; track
       $index) {
       <p>תאריך : {{ item.date | date : 'dd/MM/YYYY HH:mm' }}</p>
-      <a href="{{ item.documentUrl }}">קישור למסמך</a>
-      @if ($index !== user.balanceArray!.length -1) {
+      <a href="{{ item.payment.documentUrl }}">קישור למסמך</a>
+      @if ($index !== user.paymentDocuments!.length -1) {
       <hr />
       } } }@else {
       <h3 class="title">עדיין לא קיימת היסטוריית מסמכי טעינה</h3>

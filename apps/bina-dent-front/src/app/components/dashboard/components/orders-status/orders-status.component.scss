@@ -184,3 +184,12 @@
     justify-content: space-between;
   }
 }
+
+.search-container {
+  width: 100%;
+  margin-bottom: 20px;
+
+  mat-form-field {
+    width: 100%;
+  }
+}

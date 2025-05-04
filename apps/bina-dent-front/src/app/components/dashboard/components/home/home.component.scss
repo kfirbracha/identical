@@ -103,4 +103,15 @@
   .orders-quick-view-container {
     margin-top: 50px;
   }
+
+  #paypal-button-container {
+    display: flex;
+    width: 100%;
+  }
+
+  .pay-button {
+    margin-top: 10px;
+    margin-right: 10px;
+    margin-bottom: 10px;
+  }
 }

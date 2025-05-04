@@ -9,7 +9,7 @@ import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ExpressAdapter } from '@nestjs/platform-express';
 import * as express from 'express';
-import * as functions from 'firebase-functions';
+// import * as functions from 'firebase-functions';
 import helmet from 'helmet';
 import { WinstonModule } from 'nest-winston';
 import * as winston from 'winston';
@@ -106,27 +106,27 @@ async function bootstrap(expressInstance: any) {
 //   });
 // });
 
-export const api = functions.https.onRequest(async (req, res) => {
-  await bootstrap(server).then((server) => {
-    const logger = new Logger('bootstrap');
-    logger.log('Starting devepopment server on port ', process.env.PORT);
-  });
-  server(req, res);
-  // server(req, res);
-});
+// export const api = functions.https.onRequest(async (req, res) => {
+//   await bootstrap(server).then((server) => {
+//     const logger = new Logger('bootstrap');
+//     logger.log('Starting devepopment server on port ', process.env.PORT);
+//   });
+//   server(req, res);
+//   // server(req, res);
+// });
 
 //REMOVE WHILE DEPLOYING TO PRODUCTION
-// bootstrap(server).then(async (v) => {
-//   const logger = new Logger('bootstrap');
-//   logger.log('Starting devepopment server on port ', process.env.PORT);
-//   await v.listen(process.env.PORT || 3000);
-//   // if (module.hot) {
-//   //   module.hot.accept();
-//   //   module.hot.dispose(async () => {
-//   //     await v.close();
-//   //   });
-//   // }
-// });
+bootstrap(server).then(async (v) => {
+  const logger = new Logger('bootstrap');
+  logger.log('Starting devepopment server on port ', process.env.PORT);
+  await v.listen(process.env.PORT || 3000);
+  // if (module.hot) {
+  //   module.hot.accept();
+  //   module.hot.dispose(async () => {
+  //     await v.close();
+  //   });
+  // }
+});
 
 // if (process.env.NODE_ENV === 'production') {
 // }

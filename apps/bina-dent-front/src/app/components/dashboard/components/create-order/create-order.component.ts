@@ -54,8 +54,13 @@ export class CreateOrderComponent implements OnInit {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   public user = this.authService.user() as User;
-  private file?: File;
-  filePreview?: SafeResourceUrl;
+  private files: File[] = [];
+  filePreviews: {
+    url: SafeResourceUrl;
+    isSTL: boolean;
+    isPDF: boolean;
+    isImageFile: boolean;
+  }[] = [];
   isPdfFile = false;
   isImageFile = false;
   isTslFile = signal(false);
@@ -90,18 +95,26 @@ export class CreateOrderComponent implements OnInit {
   async handleFormSubmit() {
     this.disabled = true;
 
-    let document;
-    if (this.file) {
-      const formData = new FormData();
-      formData.append('file', this.file);
-      await firstValueFrom(
-        this.http.post(httpRoutes.UPLOAD_FILE, formData)
-      ).then((res) => {
-        this.sendFormDataToServer((res as any).documentUrl);
-      });
-    } else {
+    if (!this.files.length) {
       this.sendFormDataToServer();
+      return;
     }
+    const documents: string[] = [];
+
+    for (const file of this.files) {
+      const formData = new FormData();
+      formData.append('file', file);
+      try {
+        const res = await firstValueFrom(
+          this.http.post(httpRoutes.UPLOAD_FILE, formData)
+        );
+        documents.push((res as any).documentUrl);
+      } catch (error) {
+        console.error('Error Uploading File');
+      }
+    }
+
+    this.sendFormDataToServer(documents);
   }
 
   onDragOver(event: DragEvent) {
@@ -133,44 +146,70 @@ export class CreateOrderComponent implements OnInit {
     const files = inputElement.files;
     console.log({ files });
 
-    if (files?.[0]) {
-      this.handleFile(files[0]);
+    if (files) {
+      this.files = Array.from(files);
+      this.files.forEach((file, index) => this.handleFile(file, index));
     }
   }
 
-  handleFile(file: File) {
-    console.log('handleFile');
+  handleFile(file: File | FileList, index?: number) {
+    console.log('handleFile', file);
+    this.filePreviews = [];
+    const processFile = (file: File, index?: number) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
 
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = () => {
-      const fileType = file.type;
-      console.log({ fileType, name: file.name });
+      reader.onload = () => {
+        const fileType = file.type;
+        console.log({ fileType, name: file.name });
 
-      this.isImageFile = fileType.startsWith('image');
-      this.isPdfFile = fileType === 'application/pdf';
-      this.isTslFile.set(file.name.endsWith('.stl'));
-      this.file = file;
+        const isImageFile = fileType.startsWith('image');
+        const isPdfFile = fileType === 'application/pdf';
+        const isStlFile = file.name.endsWith('.stl');
 
-      if (this.isTslFile()) {
-        console.log('renderSTL');
+        const filePreview = {
+          url: this.sanitizer.bypassSecurityTrustResourceUrl(
+            reader.result as string
+          ),
+          isSTL: isStlFile,
+          isPDF: isPdfFile,
+          isImageFile: isImageFile,
+        };
 
-        this.renderSTL(reader.result as string);
-      } else {
-        this.filePreview = this.sanitizer.bypassSecurityTrustResourceUrl(
-          reader.result as string
-        );
-      }
+        this.filePreviews.push(filePreview);
+        this.cdr.markForCheck();
+        if (isStlFile) {
+          console.log('renderSTL');
+          this.renderSTL(reader.result as string, this.filePreviews.length - 1);
+        }
 
-      this.cdr.detectChanges();
+        this.cdr.detectChanges();
+      };
+
+      reader.onerror = (error) => {
+        console.error('Error reading file:', error);
+      };
     };
+
+    if (file instanceof FileList) {
+      Array.from(file).forEach((f, idx) => processFile(f, idx));
+    } else {
+      processFile(file, index ?? 0);
+    }
   }
-  private renderSTL(dataUrl: string) {
+
+  private renderSTL(dataUrl: string, index: number) {
     setTimeout(() => {
-      const container = document.getElementById('stl-preview');
+      const container = document.getElementById(`stl-preview-${index}`);
       console.log({ container });
 
       if (!container) return;
+
+      // Ensure container has dimensions
+      if (container.clientWidth === 0 || container.clientHeight === 0) {
+        console.error('Container has zero dimensions');
+        return;
+      }
 
       // Clear previous content
       while (container.firstChild) {
@@ -194,25 +233,33 @@ export class CreateOrderComponent implements OnInit {
       const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
       directionalLight.position.set(1, 1, 1).normalize();
       scene.add(directionalLight);
+
       const loader = new STLLoader();
       const blob = this.dataURLtoBlob(dataUrl);
       const url = URL.createObjectURL(blob);
 
-      loader.load(url, (geometry) => {
-        geometry.center();
-        const material = new THREE.MeshStandardMaterial({ color: 0x555555 });
-        const mesh = new THREE.Mesh(geometry, material);
-        scene.add(mesh);
+      loader.load(
+        url,
+        (geometry) => {
+          geometry.center();
+          const material = new THREE.MeshStandardMaterial({ color: 0x555555 });
+          const mesh = new THREE.Mesh(geometry, material);
+          scene.add(mesh);
 
-        camera.position.set(0, 0, 20);
-        const animate = () => {
-          requestAnimationFrame(animate);
-          mesh.rotation.x += 0.01;
-          mesh.rotation.y += 0.01;
-          renderer.render(scene, camera);
-        };
-        animate();
-      });
+          camera.position.set(0, 0, 20);
+          const animate = () => {
+            requestAnimationFrame(animate);
+            mesh.rotation.x += 0.01;
+            mesh.rotation.y += 0.01;
+            renderer.render(scene, camera);
+          };
+          animate();
+        },
+        undefined,
+        (error) => {
+          console.error('Error loading STL file:', error);
+        }
+      );
 
       // Handle window resize
       window.addEventListener('resize', () => {
@@ -222,6 +269,7 @@ export class CreateOrderComponent implements OnInit {
       });
     }, 100);
   }
+
   private dataURLtoBlob(dataUrl: string): Blob {
     const byteString = atob(dataUrl.split(',')[1]);
     const mimeString = dataUrl.split(',')[0].split(':')[1].split(';')[0];
@@ -233,7 +281,7 @@ export class CreateOrderComponent implements OnInit {
     return new Blob([ab], { type: mimeString });
   }
 
-  private sendFormDataToServer(documentUrl?: string) {
+  private sendFormDataToServer(documentUrls?: string[]) {
     const amount = Object.keys(this.form?.value).reduce((acc, key) => {
       console.log({ acc, key, form: this.form?.value });
 
@@ -275,12 +323,12 @@ export class CreateOrderComponent implements OnInit {
         orderDetails: {
           ...this.form?.value,
           creationDate: Date.now(),
-          'צירוף קבצים': documentUrl,
+          'צירוף קבצים': documentUrls,
         },
         userId: this.user?.id,
         status: OrderStatus.PENDING,
         paymentStatus: OrderPaymentStatus.PENDING,
-        orderTotalPrice: Math.round(amount * 1.18),
+        orderTotalPrice: amount,
       })
       .pipe(
         finalize(() => {

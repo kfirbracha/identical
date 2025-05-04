@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 
 import {
@@ -25,12 +25,12 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
 import { User } from '@bina-dent-workspace';
-import  moment from 'moment';
-import { Moment } from 'moment';
+import moment, { Moment } from 'moment';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
 import { FormField } from '../../../../shared/interfaces/form-field.interface';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
+import { DeliveryDateService } from '../../../../shared/services/delivery-date/delivery-date.service';
 export const MY_FORMATS = {
   parse: {
     dateInput: 'MM/YYYY',
@@ -56,14 +56,14 @@ export const MY_FORMATS = {
     ReactiveFormsModule,
     MatNativeDateModule,
   ],
-  providers: [provideMomentDateAdapter(MY_FORMATS)],
+  providers: [provideMomentDateAdapter(MY_FORMATS), DatePipe],
   templateUrl: './orders-quick-view.component.html',
   styleUrl: './orders-quick-view.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrdersQuickViewComponent implements AfterViewInit {
   date = new FormControl();
-
+  private datePipe = inject(DatePipe);
   dataSource = new MatTableDataSource<any>();
   length = 0;
   displayedColumns: string[] = [
@@ -88,7 +88,7 @@ export class OrdersQuickViewComponent implements AfterViewInit {
     'שרות',
     'תותבות',
     'status',
-
+    'expectedDeliveryDate',
     'orderTotalPrice',
   ]; // Include 'id' column
 
@@ -99,6 +99,7 @@ export class OrdersQuickViewComponent implements AfterViewInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   private formFieldsArray: FormField[] = [];
+  private deliveryDateService = inject(DeliveryDateService);
   ngAfterViewInit() {
     console.log('Moments?? ');
 
@@ -141,25 +142,39 @@ export class OrdersQuickViewComponent implements AfterViewInit {
       })
       .subscribe((res) => {
         this.dataSource.data = (res as any).docs.map((order: any) => {
-          return Object.keys(order).reduce((accu: any, key: string) => {
-            if (!accu) {
-              accu = {};
-            }
-            const formField = (formFields as any)?.find(
-              (formField: any) => formField.name === key
-            );
-            if (formField && formField.type === 'select') {
-              accu = {
-                ...accu,
-                [key]: formField.options.find(
-                  (option: any) => option.label === order[key]
-                )?.label,
-              };
-            } else {
-              accu = { ...accu, [key]: order?.[key] };
-            }
-            return accu;
-          }, {});
+          const processedOrder = Object.keys(order).reduce(
+            (accu: any, key: string) => {
+              if (!accu) {
+                accu = {};
+              }
+              const formField = (formFields as any)?.find(
+                (formField: any) => formField.name === key
+              );
+              if (formField && formField.type === 'select') {
+                accu = {
+                  ...accu,
+                  [key]: formField.options.find(
+                    (option: any) => option.label === order[key]
+                  )?.label,
+                };
+              } else {
+                accu = { ...accu, [key]: order?.[key] };
+              }
+              return accu;
+            },
+            {}
+          );
+
+          // Add expected delivery date
+          if (processedOrder.creationDate) {
+            processedOrder.expectedDeliveryDate =
+              this.deliveryDateService.getExpectedDeliveryDate(
+                processedOrder.creationDate,
+                processedOrder.status
+              );
+          }
+
+          return processedOrder;
         });
         this.length = (res as any).length;
         this.dataSource.sort = this.sort;
@@ -215,7 +230,20 @@ export class OrdersQuickViewComponent implements AfterViewInit {
   }
 
   applyFilter(event: Event) {
-    const filterValue = (event.target as HTMLInputElement).value;
-    this.dataSource.filter = filterValue.trim().toLowerCase();
+    const filterValue = (event.target as HTMLInputElement).value
+      .trim()
+      .toLowerCase();
+    this.dataSource.filter = filterValue;
+    this.dataSource.filterPredicate = (data: any, filter: string) => {
+      const ticketMatch = data.ticket.toLowerCase().includes(filter);
+      const dateMatch = this.datePipe
+        .transform(data.creationDate, 'dd/MM/yyyy')
+        ?.includes(filter);
+      return ticketMatch || dateMatch;
+    };
+  }
+
+  getDeliveryDateClass(creationDate: string, status: string): string {
+    return this.deliveryDateService.getDeliveryDateClass(creationDate, status);
   }
 }

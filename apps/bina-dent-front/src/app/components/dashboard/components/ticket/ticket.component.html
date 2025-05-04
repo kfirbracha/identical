@@ -6,14 +6,21 @@
         <p>שם הפציינט: {{ order()?.orderDetails?.['שם הפציינט'] }}</p>
         <p>סטטוס הזמנה: {{ order()?.status }}</p>
         <p>סטטוס תשלום: {{ order()?.paymentStatus }}</p>
+        <p [ngClass]="deliveryDateClass">
+          תאריך אספקה משוער: {{ expectedDeliveryDate }}
+        </p>
         @if (orderDetails) { @for (item of orderDetails | keyvalue; track
         $index) { @if(item.value && item.key && item.key !== 'תגובות' &&
         item.key !== 'שם הפציינט'){ @if(item.key === 'creationDate'){
         <p>תאריך יצירה: {{ item.value | date : 'dd/MM/YYYY HH:mm' }}</p>
         }@else { @if(item.key === 'צירוף קבצים'){
-        <a [href]="item.value" target="_blank">{{ item.value }}</a>
-        }@else {
-        <p>{{ item.key }} : {{ item.value }}</p>
+        <p>קבצים מצורפים:</p>
+        @for (image of getItemArray(item.value); track $index) {
+        <p>
+          {{ $index + 1 }}. <a [href]="image" target="_blank">{{ image }}</a>
+        </p>
+        } }@else {
+        <p>{{ getItemLabel(item) }}</p>
         } } } } }
         <p>
           סכום:

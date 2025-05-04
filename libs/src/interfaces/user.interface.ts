@@ -6,11 +6,15 @@ export interface User {
   balance?: number;
   balanceArray?: {
     date: string;
-    documentUrl: string;
+    amount: number;
   }[];
   userTopUpArray?: {
     date: number;
     amount: number;
+  }[];
+  paymentDocuments?: {
+    date: string;
+    payment: any;
   }[];
 }
 

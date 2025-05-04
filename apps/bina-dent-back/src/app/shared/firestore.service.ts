@@ -14,7 +14,7 @@ import multer = require('multer');
 //   appId: '1:448219428395:web:a312f53c6b4b74b0579c6e',
 //   measurementId: 'G-3BN9D9D3D7',
 // };
-enum paymentStatus {
+enum paymentStatusEnum {
   COMPLETED = 'completed',
   LATE = 'late',
   PAID_PARTIALLY = 'paidPartially',
@@ -36,12 +36,21 @@ export class FirestoreService {
     role: string;
     balance: number;
   }) {
+    const number = (
+      await (
+        await db.collection('users').orderBy('clientId', 'desc').get()
+      ).docs[0].data()
+    ).clientId;
     const id = (await (await db.collection('users').add({})).get()).id;
+
     return await db
       .collection('users')
       .doc(id)
       .set({
         id,
+        // createdAt: serverTimestamp(),
+        clientId: number + 1,
+        isActive: true,
         ...user,
       });
   }
@@ -87,16 +96,35 @@ export class FirestoreService {
     try {
       const docId = (await db.collection('orders').add({})).id;
       const docs = (await db.collection('orders').get()).docs.length;
+      console.log({ userId: order.userId });
+
+      const user = await db
+        .collection('users')
+        .where('id', '==', order.userId)
+        .get();
+
+      const paymentStatus =
+        user.docs[0].data().balance - order.orderTotalPrice > 0
+          ? paymentStatusEnum.COMPLETED
+          : paymentStatusEnum.PENDING;
 
       console.log({ order });
       const author = (
         await db.collection('users').doc(order.userId).get()
       ).data()?.name;
+      console.log({
+        orderId:
+          user.docs[0].data().clientId.toString() +
+          '-' +
+          docs.toString().padStart(4, '0'),
+      });
+
       const createdOrder = await db
         .collection('orders')
         .doc(docId)
         .set({
           ...order,
+          paymentStatus,
           orderDetails: {
             ...order.orderDetails,
             תגובות: order.orderDetails?.['בקשות/הערות להזמנה']
@@ -109,14 +137,30 @@ export class FirestoreService {
               : [],
           },
           id: docId,
-          order: docs.toString().padStart(4, '0'),
+          order:
+            user.docs[0].data().clientId.toString() +
+            '-' +
+            docs.toString().padStart(4, '0'),
           year: new Date().getFullYear(),
           month: new Date().getMonth() + 1,
+          creationDate: new Date().getTime(),
+          adminOrderId: docs.toString().padStart(4, '0'),
         });
       console.log({ createdOrder });
 
+      const updatedUser = await db
+        .collection('users')
+        .doc(order.userId)
+        .update({
+          ...user.docs[0].data(),
+          balance: user.docs[0].data().balance - order.orderTotalPrice,
+        });
+      console.log({ updatedUser });
       return {
-        orderId: docs.toString().padStart(4, '0'),
+        orderId:
+          user.docs[0].data().clientId.toString() +
+          '-' +
+          docs.toString().padStart(4, '0'),
         success: true,
         createdOrder,
         order: (await db.collection('orders').doc(docId).get()).data(),
@@ -187,24 +231,40 @@ export class FirestoreService {
   }
 
   async getOrdersByStatus(status?: string, id?: string) {
+    console.log({ status, id });
+
     if (id === 'NhdhtbQGxyIoU2hny4uB') {
       if (!status) {
-        return (await db.collection('orders').get()).docs.map((doc) => {
-          const d = doc.data();
-          return Object.keys(d).reduce((accu, val) => {
-            if (!accu) {
-              accu = {};
+        // First get all orders
+        const orders = await db.collection('orders').get();
+        return orders.docs
+          .map((doc) => {
+            const d = doc.data();
+            return Object.keys(d).reduce((accu, val) => {
+              if (!accu) {
+                accu = {};
+              }
+              if (val === 'id') {
+                accu = { ...accu, ticket: `#${d['order']}`, id: d[val] };
+              } else if (val === 'orderDetails') {
+                accu = { ...accu, ...d[val] };
+              } else {
+                accu = { ...accu, [val]: d[val] };
+              }
+              return accu;
+            }, {} as { creationDate?: number; order?: string; [key: string]: any });
+          })
+          .sort((a, b) => {
+            // If both have creationDate, sort by it
+            if (a.creationDate && b.creationDate) {
+              return a.creationDate - b.creationDate;
             }
-            if (val === 'id') {
-              accu = { ...accu, ticket: `#${d['order']}`, id: d[val] };
-            } else if (val === 'orderDetails') {
-              accu = { ...accu, ...d[val] };
-            } else {
-              accu = { ...accu, [val]: d[val] };
-            }
-            return accu;
-          }, {});
-        });
+            // If only one has creationDate, prioritize it
+            if (a.creationDate) return -1;
+            if (b.creationDate) return 1;
+            // If neither has creationDate, sort by order number
+            return parseInt(a.order || '0') - parseInt(b.order || '0');
+          });
       } else {
         return (
           await db.collection('orders').where('status', '==', status).get()
@@ -294,18 +354,22 @@ export class FirestoreService {
       ).docs[0]?.data();
 
       this.logger.log({ user });
-      return Object.keys(user).reduce((accu, val) => {
-        if (!accu) {
-          return (accu = {});
-        }
-        if (val === 'password') {
-          return accu;
-        }
-        return {
-          ...accu,
-          [val]: user[val],
-        };
-      }, {}) as User;
+      if (user['isActive']) {
+        return Object.keys(user).reduce((accu, val) => {
+          if (!accu) {
+            return (accu = {});
+          }
+          if (val === 'password') {
+            return accu;
+          }
+          return {
+            ...accu,
+            [val]: user[val],
+          };
+        }, {}) as User;
+      } else {
+        throw Error('Not Authorized');
+      }
     } catch (err) {
       console.log('ERROR LOGIN', err);
     }
@@ -344,7 +408,6 @@ export class FirestoreService {
       : (await db.collection('orders').orderBy('order', 'desc').get()).docs
           .length;
     const docs = await query.get();
-    console.log({ docs });
 
     const response = {
       length,
@@ -377,6 +440,8 @@ export class FirestoreService {
   async uploadFile(file: Express.Multer.File, storagePath = 'documents/') {
     const storage = admin.storage().bucket();
     const time = Date.now();
+    console.log({ file });
+
     const fileName = `${time}-${file.originalname}`;
     const storageFile = storage.file(storagePath + fileName);
 
@@ -470,7 +535,7 @@ export class FirestoreService {
   ): Promise<{
     success: boolean;
     negativeBalance: boolean | 'none';
-    paidStatus?: paymentStatus;
+    paidStatus?: paymentStatusEnum;
   }> {
     const user = (await db.collection('users').doc(userId).get()).data();
     const userCurrentBalance = user?.balance ? user?.balance : 0;
@@ -485,7 +550,7 @@ export class FirestoreService {
           return {
             success: true,
             negativeBalance: false,
-            paidStatus: paymentStatus.COMPLETED,
+            paidStatus: paymentStatusEnum.COMPLETED,
           };
         } else {
           return {
@@ -493,8 +558,8 @@ export class FirestoreService {
             negativeBalance: true,
             paidStatus:
               userCurrentBalance === 0
-                ? paymentStatus.LATE
-                : paymentStatus.PAID_PARTIALLY,
+                ? paymentStatusEnum.LATE
+                : paymentStatusEnum.PAID_PARTIALLY,
           };
         }
       })
@@ -508,5 +573,16 @@ export class FirestoreService {
 
   async updateField(data: any) {
     return await db.collection('form-fields').doc(data.id).update(data);
+  }
+
+  async addBalance(userId: string, amount: number) {
+    const user = await db.collection('users').where('id', '==', userId).get();
+    const userData = user.docs[0].data();
+    const balanceArray = userData.balanceArray ? userData.balanceArray : [];
+    balanceArray.push({ amount, date: Date.now() });
+    return await db
+      .collection('users')
+      .doc(userId)
+      .update({ balanceArray, balance: userData.balance + amount });
   }
 }

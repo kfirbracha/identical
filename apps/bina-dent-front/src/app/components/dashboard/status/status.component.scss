@@ -1,0 +1,46 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    padding-top: 20px;
+
+    @media screen and (max-width : 600px) {
+        gap: 100px;
+        padding: 0;
+    }
+
+    overflow-x: scroll;
+
+    .hyper-link {
+        text-decoration: underline;
+        color: #4D8DCB;
+        cursor: pointer;
+    }
+
+    .delivery-overdue {
+        color: #f44336;
+        font-weight: bold;
+    }
+
+    .delivery-soon {
+        color: #ff9800;
+        font-weight: bold;
+    }
+
+    .delivery-on-time {
+        color: #4caf50;
+    }
+}
+
+.search-container {
+    width: 100%;
+    margin-bottom: 20px;
+
+    mat-form-field {
+        width: 100%;
+    }
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}

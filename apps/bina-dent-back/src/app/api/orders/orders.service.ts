@@ -132,8 +132,16 @@ export class OrdersService {
     return await this.firestoreService.uploadFile(file);
   }
 
-  async uploadNewPayment(file: Express.Multer.File) {
-    return await this.firestoreService.uploadFile(file, 'payments/');
+  async uploadNewPayment(file: Express.Multer.File, userId: string) {
+    const payment = await this.firestoreService.uploadFile(file, 'payments/');
+    const user = await this.userService.findOne(userId);
+    await this.userService.update(user.id, {
+      ...user,
+      paymentDocuments: [
+        ...(user.paymentDocuments || []),
+        { payment, date: Date.now() },
+      ],
+    });
   }
 
   async sendEmail(data: {

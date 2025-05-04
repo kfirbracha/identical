@@ -1,4 +1,15 @@
 @if (dataSource.data) {
+<div class="search-container">
+  <mat-form-field appearance="outline">
+    <mat-label>חיפוש</mat-label>
+    <input
+      matInput
+      (keyup)="applyFilter($event)"
+      placeholder="הזן טקסט לחיפוש"
+    />
+  </mat-form-field>
+</div>
+
 <div class="progress-container">
   @for (item of orderStatus |keyvalue; track $index) {
   <div class="parogress-bar-container">
@@ -11,7 +22,10 @@
           {{ ordersPaymentStatus[item.key] }}/{{ dataSource.data.length }}
         </span>
       </div>
-      <div class="progress-segment segment-{{ $index + 1 }}">
+      <div
+        (click)="onStatusClick(item.key)"
+        class="progress-segment segment-{{ $index + 1 }}"
+      >
         <div
           class="inner-color"
           [style.width.%]="getPercentage(ordersPaymentStatus[item.key])"
@@ -56,7 +70,11 @@
         </div>
         }@else if (column === 'creationDate') {
         <div>
-          {{ element['orderDetails'][column] | date : 'dd/MM/yyyy HH:mm' }}
+          {{ element?.['orderDetails']?.[column] | date : 'dd/MM/yyyy HH:mm' }}
+        </div>
+        }@else if (column === 'שם הפציינט' ) {
+        <div>
+          {{element?.['orderDetails']?.[column]}}
         </div>
         }@else {
         <div>{{ element[column] }}</div>

@@ -28,7 +28,7 @@ export class ConfirmDialogComponent {
   } = inject(MAT_DIALOG_DATA);
   public confirm() {
     if (this.dialogData.isNavigation) {
-      this.router.navigate(['/dashboard']);
+      this.router.navigate(['dashboard/orders']);
     }
     this.dialogRef.close();
   }

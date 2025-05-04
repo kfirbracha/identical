@@ -54,17 +54,16 @@
       (dragleave)="onDragLeave($event)"
       (drop)="onDrop($event)"
     >
-      @if (!filePreview) {
+      @if (!filePreviews.length) {
       <p>העלאת קבצים</p>
       }@else {
       <p>תצוגה מקדימה</p>
       }
-      <!-- <mat-form-field appearance="outline"> -->
       <input
         #fileInput
         type="file"
         style="display: none"
-        multiple="false"
+        multiple="true"
         (change)="onFileSelected($event)"
         formControlName="צירוף קבצים"
       />
@@ -75,17 +74,30 @@
         (click)="fileInput.click()"
       ></button>
       <div class="preview-container">
-        <ng-container *ngIf="isImageFile">
-          <img [src]="filePreview" alt="Preview" />
-        </ng-container>
-        <ng-container *ngIf="isPdfFile">
-          <embed [src]="filePreview" type="application/pdf" class="pdf-view" />
-        </ng-container>
-        <ng-container *ngIf="isTslFile()">
-          <div id="stl-preview" style="width: 100%; height: auto"></div>
+        <ng-container *ngFor="let preview of filePreviews; let i = index">
+          <ng-container *ngIf="preview.isImageFile">
+            <img
+              [src]="preview.url"
+              alt="Preview {{ i }}"
+              style="width: 200px; height: 200px"
+            />
+          </ng-container>
+          <ng-container *ngIf="preview.isPDF">
+            <embed
+              [src]="preview.url"
+              type="application/pdf"
+              style="width: 200px; height: 200px"
+              class="pdf-view"
+            />
+          </ng-container>
+          <ng-container *ngIf="preview.isSTL">
+            <div
+              id="stl-preview-{{ i }}"
+              style="width: 200px; height: 200px"
+            ></div>
+          </ng-container>
         </ng-container>
       </div>
-      <!-- </mat-form-field> -->
     </div>
   </div>
 

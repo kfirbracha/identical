@@ -162,4 +162,20 @@ export class InventoryComponent implements OnInit {
         this.fetchFormFields();
       });
   }
+
+  addOption(field: FormField) {
+    const optionsArray = this.getOptionsFormArray(field);
+    optionsArray.push(
+      this.fb.group({
+        value: ['', Validators.required],
+        label: ['', Validators.required],
+        englishLabel: ['', Validators.required],
+      })
+    );
+  }
+
+  deleteOption(field: FormField, index: number) {
+    const optionsArray = this.getOptionsFormArray(field);
+    optionsArray.removeAt(index);
+  }
 }

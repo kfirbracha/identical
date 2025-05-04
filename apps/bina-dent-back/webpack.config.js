@@ -6,6 +6,7 @@ module.exports = {
   output: {
     path: join(__dirname, './dist'),
     libraryTarget: 'commonjs2',
+    chunkFormat: 'commonjs',
   },
   devServer: {
     hot: true,
@@ -32,4 +33,8 @@ module.exports = {
       watch: true,
     }),
   ],
+
+  experiments: {
+    outputModule: false,
+  },
 };

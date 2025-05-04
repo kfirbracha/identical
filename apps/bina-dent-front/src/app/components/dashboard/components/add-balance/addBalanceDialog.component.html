@@ -1,0 +1,7 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <mat-form-field>
+    <mat-label>Balance</mat-label>
+    <input matInput type="number" formControlName="balance" />
+  </mat-form-field>
+  <button mat-raised-button type="submit">Submit</button>
+</form>

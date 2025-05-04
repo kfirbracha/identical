@@ -2,13 +2,13 @@
   <mat-card-title class="title"> הסטוריית הטענות</mat-card-title>
   <mat-card-content>
     <div class="card-content-container">
-      @if (user.userTopUpArray?.length) { @for (item of user.userTopUpArray;
-      track $index) {
+      @if (user.balanceArray?.length) { @for (item of user.balanceArray; track
+      $index) {
       <p>תאריך : {{ item.date | date : 'dd/MM/YYYY HH:mm' }}</p>
       <p>
         סכום : <span class="amount">{{ item.amount | currency : 'ILS' }}</span>
       </p>
-      @if ($index !== user.userTopUpArray!.length-1) {
+      @if ($index !== user.balanceArray!.length-1) {
       <hr />
       } } }@else {
       <h3 class="title">עדיין לא קיימת היסטוריית הטענות</h3>

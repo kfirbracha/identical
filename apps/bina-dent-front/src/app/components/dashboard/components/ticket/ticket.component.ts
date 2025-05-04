@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, CurrencyPipe } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
@@ -23,6 +23,7 @@ import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
 import { FormField } from '../../../../shared/interfaces/form-field.interface';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
+import { DeliveryDateService } from '../../../../shared/services/delivery-date/delivery-date.service';
 import { MessageComponent } from './message/message.component';
 
 interface Ticket extends Order {
@@ -44,6 +45,7 @@ interface Ticket extends Order {
     MessageComponent,
   ],
   templateUrl: './ticket.component.html',
+  providers: [CurrencyPipe],
   styleUrl: './ticket.component.scss',
 })
 export class TicketComponent implements OnInit {
@@ -61,10 +63,15 @@ export class TicketComponent implements OnInit {
   filePreviews: SafeResourceUrl[] = [];
   isTslFile = false;
 
+  currencyPipe = inject(CurrencyPipe);
+
   orderDetails = {};
   messageContent = new FormControl();
   filePreview?: SafeResourceUrl;
   private formFields: FormField[] = [];
+  private deliveryDateService = inject(DeliveryDateService);
+  expectedDeliveryDate = '';
+  deliveryDateClass = '';
 
   ngOnInit(): void {
     this.httpService
@@ -80,9 +87,7 @@ export class TicketComponent implements OnInit {
       )
       .subscribe((res: Order) => {
         this.order.set({ ...res, ticket: '#' + res.order });
-        console.log({ res });
 
-        console.log({ order: this.order(), details: this.orderDetails });
         if (res.orderDetails) {
           this.orderDetails = res.orderDetails;
           const orderTotalPrice = this.order()?.orderTotalPrice;
@@ -95,13 +100,10 @@ export class TicketComponent implements OnInit {
                 const formField = this.formFields.find(
                   (field) => field.name === _
                 );
-                console.log({ formField });
                 const option = formField?.options?.find(
                   (option) => option.label === value
                 );
-                console.log({ option });
                 const price = option?.value;
-                console.log({ price });
 
                 if (price && typeof +price === 'number') {
                   console.log('price ADd', Number(price) || 0);
@@ -115,6 +117,21 @@ export class TicketComponent implements OnInit {
             this.order.set({ ...this.order()!, orderTotalPrice: total });
           }
         }
+
+        // Calculate expected delivery date if creationDate is available
+        if (res.creationDate || res.status) {
+          this.expectedDeliveryDate =
+            this.deliveryDateService.getExpectedDeliveryDate(
+              res.creationDate || 0,
+              res.status
+            );
+          this.deliveryDateClass =
+            this.deliveryDateService.getDeliveryDateClass(
+              res.creationDate || 0,
+              res.status
+            );
+        }
+
         this.cdr.markForCheck();
       });
   }
@@ -245,7 +262,48 @@ export class TicketComponent implements OnInit {
       })
       .subscribe((res: any) => {
         this.getOrderDetails();
-        console.log(res);
       });
+  }
+
+  public getItemLabel(item: any) {
+    const { key, value } = item;
+    const field = this.formFields.find((field) => field.name === key);
+    console.log({ field });
+
+    const option = field?.options?.find((option) => option.label === value);
+    console.log({ option });
+
+    let price: string | number = '';
+    if (
+      option?.value &&
+      !isNaN(Number(option.value)) &&
+      Number(option.value) !== 0
+    ) {
+      if (field?.name === 'כתרים') {
+        price =
+          this.currencyPipe.transform(
+            Number(option.value) *
+              Number(this.order()?.orderDetails?.['כמות כתרים'] || 0),
+            'ILS',
+            'symbol',
+            '1.2-2'
+          ) || '';
+      } else {
+        price =
+          this.currencyPipe.transform(
+            Number(option.value),
+            'ILS',
+            'symbol',
+            '1.2-2'
+          ) || '';
+      }
+    }
+    return `${value} : ${key} ${
+      typeof price === 'number' ? ' - ' + price : price
+    }  `;
+  }
+
+  public getItemArray(item: any) {
+    return Array.isArray(item) ? item : [item];
   }
 }

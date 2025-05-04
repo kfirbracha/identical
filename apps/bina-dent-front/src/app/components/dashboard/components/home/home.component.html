@@ -1,3 +1,57 @@
+<mat-card dir="rtl">
+  <mat-card-title class="title"> סטטוס חשבון</mat-card-title>
+  <mat-card-content>
+    <div class="card-content-container">
+      <p>
+        <span class="bold"> שם : </span>
+        {{ user.name }}
+      </p>
+      <p>
+        <span class="bold"> אימייל : </span>
+        {{ user.email }}
+      </p>
+      <p>
+        <span class="bold"> יתרה : </span>
+        {{ user.balance | number }}
+      </p>
+    </div>
+  </mat-card-content>
+
+  <mat-card-actions>
+    <div class="actions-container">
+      <button mat-button (click)="handlePayPalPayment()">
+        הטענת יתרה - paypal
+        <mat-icon fontIcon="payments"></mat-icon>
+      </button>
+    </div>
+  </mat-card-actions>
+  @if (paypalPaymentWindow()) {
+  <div class="amount-input-container">
+    <label for="amount">סכום לתשלום:</label>
+    <mat-form-field appearance="fill">
+      <mat-label>סכום לתשלום:</mat-label>
+      <input
+        matInput
+        type="number"
+        [(ngModel)]="paypalPayAmount"
+        min="0"
+        step="0.01"
+      />
+    </mat-form-field>
+  </div>
+  <button
+    class="pay-button"
+    mat-raised-button
+    [disabled]="isPayDisabled()"
+    (click)="onPayWithPaypal()"
+  >
+    לתשלום
+    <mat-icon fontIcon="payment"></mat-icon>
+  </button>
+  <div id="paypal-button-container"></div>
+
+  }
+</mat-card>
 <mat-card class="page-container">
   <mat-card-title class="title"> סטטוס הזמנות </mat-card-title>
   <div class="container">
@@ -28,6 +82,12 @@
         <div>{{ cards()[card].length }}</div>
       </div>
       }
+      <div class="all card" (click)="handleCardClick()">
+        <div>All</div>
+        <div>
+          {{ allCards().length }}
+        </div>
+      </div>
     </div>
   </mat-card-content>
   <mat-card-footer>

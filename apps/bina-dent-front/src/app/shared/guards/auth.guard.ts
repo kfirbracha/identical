@@ -15,6 +15,8 @@ export const authGuard: CanActivateFn = async (route, state) => {
     httpService.post<unknown, User | null>(httpRoutes.AUTH_STATUS)
   );
 
+  console.log({ getAuth });
+
   if (!getAuth) {
     router.navigate(['/auth']);
   } else {

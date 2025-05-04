@@ -36,7 +36,8 @@
 
       {{ element[column] | currency : 'ILS' : 'symbol' : '1.0' }}
       <!-- }  -->
-      }@else if(column === 'edit'){
+
+      <!-- @else if(column === 'edit'){
       <div class="actions-container">
         @if (isEditMode(rowIndex)) {
         <button
@@ -63,7 +64,8 @@
         >
           בטל
         </button>
-        }@else {
+        }
+        @else {
         <button
           class="edit-button"
           mat-raised-button
@@ -73,6 +75,9 @@
         </button>
         }
       </div>
+      } -->
+      }@else if (column === 'id') {
+      <a href="dashboard/users/{{ element[column] }}">{{ element[column] }}</a>
       } @else {
       {{ element[column] }}
       }

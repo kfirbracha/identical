@@ -61,8 +61,26 @@ export class FileInterceptor implements NestInterceptor {
             throw new BadRequestException('Too many files...');
           }
 
+          console.log({ id });
+
+          const newFile = {
+            id,
+            fieldname: name,
+            originalname: information.filename,
+            encoding: information.encoding,
+            mimetype: information.mimeType,
+            size: 0,
+            buffer: Buffer.alloc(0),
+          };
+          files.push(newFile);
+          console.log({ newFile });
+
           file.on('data', (data: any) => {
+            console.log('data on data', data);
+            console.log({ id });
+
             const file = files.find((v) => v.id === id);
+            console.log('file', file);
             if (file) {
               file.buffer = Buffer.concat([file.buffer, data]);
               file.size = (file.size as number) + data.length;
@@ -77,6 +95,7 @@ export class FileInterceptor implements NestInterceptor {
                 buffer: data,
               });
             }
+            console.log({ files });
           });
         }
       );
@@ -94,10 +113,13 @@ export class FileInterceptor implements NestInterceptor {
           return file;
         });
 
-        // Compatibility with Nest.Js Decorator
-        if (this.maxCount === 1) request.file = data[0];
-        else request.files = data;
+        console.log({ dataFromFinish: data });
+        console.log({ maxCount: this.maxCount });
 
+        // Compatibility with Nest.Js Decorator
+        if (data.length === 1) request.file = data[0];
+        else request.files = data;
+        console.log({ updatedData: data });
         resolve(next.handle());
       });
 

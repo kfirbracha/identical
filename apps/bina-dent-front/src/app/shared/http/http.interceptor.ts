@@ -8,7 +8,7 @@ export const httpInterceptor: HttpInterceptorFn = (req, next) => {
   loaderService.toggleLoading();
   // const baseUrl = 'http://localhost:3000/api/';
 
-  //PROD URL
+  // //PROD URL
   const baseUrl =
     'https://us-central1-dental-d4473.cloudfunctions.net/api/api/';
 

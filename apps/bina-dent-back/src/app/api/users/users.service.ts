@@ -55,4 +55,12 @@ export class UsersService {
       data.amount
     );
   }
+
+  async getUser(id: string) {
+    return await this.firestoreService.getUsers(id);
+  }
+
+  async addBalance(userId: string, amount: number) {
+    return await this.firestoreService.addBalance(userId, amount);
+  }
 }

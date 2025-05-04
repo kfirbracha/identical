@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -7,6 +7,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
@@ -24,10 +26,17 @@ enum paymentStatus {
 @Component({
   selector: 'app-orders-status',
   standalone: true,
-  imports: [CommonModule, MatTableModule, MatProgressBarModule],
+  imports: [
+    CommonModule,
+    MatTableModule,
+    MatProgressBarModule,
+    MatInputModule,
+    MatFormFieldModule,
+  ],
   templateUrl: './orders-status.component.html',
   styleUrl: './orders-status.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [DatePipe],
 })
 export class OrdersStatusComponent implements OnInit {
   private http = inject(HttpService);
@@ -35,7 +44,7 @@ export class OrdersStatusComponent implements OnInit {
   private user: User = this.authService.user() as User;
   private cdr = inject(ChangeDetectorRef);
   private router = inject(Router);
-
+  private datePipe = inject(DatePipe);
   ordersPaymentStatus: { [key: string]: any } = {
     completed: 0,
     late: 0,
@@ -61,6 +70,7 @@ export class OrdersStatusComponent implements OnInit {
     'paymentStatus',
     'creationDate',
     'orderTotalPrice',
+    'שם הפציינט',
   ];
 
   paymentsSums = {
@@ -144,5 +154,37 @@ export class OrdersStatusComponent implements OnInit {
 
   navigateToOrder(id: string) {
     this.router.navigate(['dashboard/ticket', id]);
+  }
+
+  applyFilter(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value
+      .trim()
+      .toLowerCase();
+
+    this.dataSource.filterPredicate = (data: any, filter: string) => {
+      const ticketMatch =
+        Object.keys(data).findIndex((key) => {
+          return data[key]
+            ? data[key].toString().toLowerCase().includes(filter)
+            : false;
+        }) !== -1;
+      let dateMatch = this.datePipe
+        .transform(data.creationDate, 'dd/MM/yyyy')
+        ?.includes(filter);
+      if (dateMatch === undefined) {
+        dateMatch = false;
+      }
+      return ticketMatch || dateMatch;
+    };
+
+    this.dataSource.filter = filterValue;
+  }
+
+  onStatusClick(status: string) {
+    console.log({ status });
+    console.log(
+      this.orders().filter((order) => order.paymentStatus === status)
+    );
+    this.router.navigate(['dashboard/orders/status/' + status]);
   }
 }

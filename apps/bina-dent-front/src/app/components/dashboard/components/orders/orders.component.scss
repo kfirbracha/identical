@@ -151,3 +151,26 @@
     }
   }
 }
+
+.status-change-pane {
+  width: auto;
+}
+
+// Add these classes for the delivery date styling
+.delivery-overdue {
+  color: #d32f2f;
+  font-weight: bold;
+}
+
+.delivery-soon {
+  color: #f57c00;
+  font-weight: bold;
+}
+
+.delivery-on-time {
+  color: #388e3c;
+}
+
+::ng-deep .cdk-overlay-pane {
+  width: auto !important;
+}

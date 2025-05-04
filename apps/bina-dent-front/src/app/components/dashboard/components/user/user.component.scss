@@ -1,0 +1,67 @@
+:host {
+
+    .search-container {
+        margin-top: 2rem;
+    }
+
+    form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        padding: 1.5rem;
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+
+        mat-form-field {
+            width: 100%;
+        }
+
+        button[type="submit"] {
+            grid-column: 1 / -1;
+            margin-top: 1rem;
+            padding: 0.75rem;
+            font-size: 1rem;
+        }
+    }
+
+    .table-container {
+        margin-top: 2rem;
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        overflow-x: scroll;
+
+        table {
+            width: 100%;
+        }
+
+        .table-div {
+            padding: 0.5rem;
+            text-align: right;
+        }
+
+        .link {
+            color: #1976d2;
+            text-decoration: none;
+            cursor: pointer;
+
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+
+        th.mat-header-cell {
+            background-color: #f5f5f5;
+            font-weight: 500;
+            color: rgba(0, 0, 0, 0.87);
+        }
+
+        tr.mat-row {
+            &:hover {
+                background-color: #f5f5f5;
+            }
+        }
+    }
+}

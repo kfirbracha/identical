@@ -23,6 +23,7 @@
     "@firebase/firestore": "^4.5.1",
     "@firebase/storage": "^0.12.3",
     "@google-cloud/functions-framework": "^3.3.0",
+    "@hebcal/core": "^5.9.2",
     "@nestjs-modules/mailer": "^2.0.2",
     "@nestjs/axios": "^3.0.2",
     "@nestjs/common": "^10.0.2",

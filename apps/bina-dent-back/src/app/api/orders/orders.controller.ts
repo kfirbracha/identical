@@ -107,8 +107,16 @@ export class OrdersController {
 
   @Post('upload-new-payment')
   @UseInterceptors(new FileInterceptor('file'))
-  async uploadNewPayment(@UploadedFile() file: Express.Multer.File) {
-    const imageUrl = await this.ordersService.uploadNewPayment(file);
+  async uploadNewPayment(
+    @UploadedFile() file: Express.Multer.File,
+    @Body() data: any
+  ) {
+    console.log('controller', { file, data });
+
+    const imageUrl = await this.ordersService.uploadNewPayment(
+      file,
+      data.userId
+    );
 
     return imageUrl;
   }

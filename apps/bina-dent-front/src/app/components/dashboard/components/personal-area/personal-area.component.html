@@ -36,6 +36,10 @@
         היסטוריית הטענות
         <mat-icon fontIcon="account_balance_wallet"></mat-icon>
       </button>
+      <button mat-button (click)="handlePayPalPayment()">
+        תשלום באמצעות PayPal
+        <mat-icon fontIcon="payment"></mat-icon>
+      </button>
     </div>
   </mat-card-actions>
 </mat-card>
@@ -46,4 +50,21 @@
 <app-balance-paper-history></app-balance-paper-history>
 } @if (chargingHistoryWindow()) {
 <app-balance-charging-history></app-balance-charging-history>
+} @if (paypalPaymentWindow()) {
+<div class="amount-input-container">
+  <label for="amount">סכום לתשלום:</label>
+  <input
+    id="amount"
+    type="number"
+    [(ngModel)]="paypalPayAmount"
+    min="0"
+    step="0.01"
+  />
+</div>
+<button mat-raised-button (click)="onPayWithPaypal()">
+  לתשלום
+  <mat-icon fontIcon="payment" ></mat-icon>
+</button>
+<div id="paypal-button-container"></div>
+
 }

@@ -28,7 +28,7 @@ export class LoadBalanceComponent {
   private cdr = inject(ChangeDetectorRef);
   private httpService = inject(HttpService);
   private authService = inject(AuthService);
-
+  private user = this.authService.user() as User;
   private file?: File;
   filePreview?: SafeResourceUrl;
   isPdfFile = false;
@@ -91,6 +91,7 @@ export class LoadBalanceComponent {
       if (this.file) {
         const formData = new FormData();
         formData.append('file', this.file);
+        formData.append('userId', this.user.id);
         const documentUrl = await firstValueFrom(
           this.httpService.post(httpRoutes.UPLOAD_NEW_PAYMENT, formData)
         ).then((res: any) => res.documentUrl);

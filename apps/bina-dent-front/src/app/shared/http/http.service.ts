@@ -16,6 +16,15 @@ export class HttpService {
       ) as Observable<T>;
   }
 
+  public get<T>(url: string, config?: any): Observable<T> {
+    console.log('GET ');
+
+    return this.httpClient
+      .get(url, config)
+      .pipe(
+        catchError((error: HttpErrorResponse) => this.handleError(error))
+      ) as Observable<T>;
+  }
   private handleError(error: HttpErrorResponse) {
     return throwError(() => error);
   }
