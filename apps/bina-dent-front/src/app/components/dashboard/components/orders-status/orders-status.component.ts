@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
@@ -32,6 +33,7 @@ enum paymentStatus {
     MatProgressBarModule,
     MatInputModule,
     MatFormFieldModule,
+    MatIconModule,
   ],
   templateUrl: './orders-status.component.html',
   styleUrl: './orders-status.component.scss',

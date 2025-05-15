@@ -1,17 +1,18 @@
-<mat-card>
-  <mat-card-content class="{{ sender() ? 'isMe' : '' }}">
-    <p>
+<mat-card class="glass-effect message-card">
+  <mat-card-content [ngClass]="{ isMe: sender() }">
+    <p class="sender-label">
       @if (sender()) {
-      <strong> אני:</strong>
+      <strong class="me-label">אני:</strong>
       }@else {
-      <strong>{{ isAdmin() ? 'לקוח:' : 'מנהל מערכת:' }}</strong>
+      <strong class="other-label">{{
+        isAdmin() ? 'לקוח:' : 'מנהל מערכת:'
+      }}</strong>
       }
     </p>
     <div class="message-body">
       @if (message?.image) {
       <div class="attached-files">
         <p>מסמכים מצורפים:</p>
-
         <div>
           @if(message?.imageType?.includes('image/')){
           <img [src]="sanitizeUrl()" alt="Preview" />
@@ -26,9 +27,11 @@
           }
         </div>
       </div>
-      <p>image url : <a href="{{ message?.image }}">download</a></p>
+      <p class="file-link">
+        image url : <a [href]="message?.image" target="_blank">download</a>
+      </p>
       }
-      <p>{{ message?.content }}</p>
+      <p class="message-content">{{ message?.content }}</p>
     </div>
   </mat-card-content>
 </mat-card>

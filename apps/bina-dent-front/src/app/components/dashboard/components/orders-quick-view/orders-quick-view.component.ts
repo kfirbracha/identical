@@ -15,6 +15,7 @@ import {
   MatDatepicker,
   MatDatepickerModule,
 } from '@angular/material/datepicker';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import {
   MatPaginator,
@@ -55,6 +56,7 @@ export const MY_FORMATS = {
     FormsModule,
     ReactiveFormsModule,
     MatNativeDateModule,
+    MatIconModule,
   ],
   providers: [provideMomentDateAdapter(MY_FORMATS), DatePipe],
   templateUrl: './orders-quick-view.component.html',

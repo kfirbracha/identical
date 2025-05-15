@@ -1,20 +1,36 @@
 <h1>הזמנה {{ order()?.ticket }}</h1>
 <div class="flex-container">
   <div class="right">
-    <mat-card>
-      <mat-card-content>
-        <p>שם הפציינט: {{ order()?.orderDetails?.['שם הפציינט'] }}</p>
-        <p>סטטוס הזמנה: {{ order()?.status }}</p>
-        <p>סטטוס תשלום: {{ order()?.paymentStatus }}</p>
-        <p [ngClass]="deliveryDateClass">
-          תאריך אספקה משוער: {{ expectedDeliveryDate }}
+    <div class="order-details-glass glass-effect">
+      <h2 class="order-title">הזמנה {{ order()?.ticket }}</h2>
+      <div class="order-info">
+        <p>
+          <span class="label">שם הפציינט:</span>
+          <span class="value">{{ order()?.orderDetails?.['שם הפציינט'] }}</span>
+        </p>
+        <p>
+          <span class="label">סטטוס הזמנה:</span>
+          <span class="value">{{ order()?.status }}</span>
+        </p>
+        <p>
+          <span class="label">סטטוס תשלום:</span>
+          <span class="value">{{ order()?.paymentStatus }}</span>
+        </p>
+        <p>
+          <span class="label">תאריך אספקה משוער:</span>
+          <span class="value">{{ expectedDeliveryDate }}</span>
         </p>
         @if (orderDetails) { @for (item of orderDetails | keyvalue; track
         $index) { @if(item.value && item.key && item.key !== 'תגובות' &&
         item.key !== 'שם הפציינט'){ @if(item.key === 'creationDate'){
-        <p>תאריך יצירה: {{ item.value | date : 'dd/MM/YYYY HH:mm' }}</p>
+        <p>
+          <span class="label">תאריך יצירה:</span>
+          <span class="value">{{
+            item.value | date : 'dd/MM/yyyy HH:mm'
+          }}</span>
+        </p>
         }@else { @if(item.key === 'צירוף קבצים'){
-        <p>קבצים מצורפים:</p>
+        <p><span class="label">קבצים מצורפים:</span></p>
         @for (image of getItemArray(item.value); track $index) {
         <p>
           {{ $index + 1 }}. <a [href]="image" target="_blank">{{ image }}</a>
@@ -23,66 +39,71 @@
         <p>{{ getItemLabel(item) }}</p>
         } } } } }
         <p>
-          סכום:
-          {{ order()?.orderTotalPrice | currency : 'ILS' : 'symbol' : '1.2-2' }}
+          <span class="label">סכום:</span>
+          <span class="value">{{
+            order()?.orderTotalPrice | currency : 'ILS' : 'symbol' : '1.2-2'
+          }}</span>
         </p>
         <p>
-          כולל מע״מ
-          {{
-            (order()?.orderTotalPrice || 0) * 1.18
-              | currency : 'ILS' : 'symbol' : '1.2-2'
-          }}
+          <span class="label">כולל מע״מ:</span>
+          <span class="value">
+            {{
+              (order()?.orderTotalPrice || 0) * 1.18
+                | currency : 'ILS' : 'symbol' : '1.2-2'
+            }}
+          </span>
         </p>
-      </mat-card-content>
-    </mat-card>
+      </div>
+    </div>
   </div>
 
   <div class="left">
-    <mat-list>
-      @for (item of order()?.orderDetails?.['תגובות']; track $index) {
-      <app-message
-        [index]="$index"
-        [message]="{
-          sender: item.author || '',
-          content: item.body || '',
-          image: item?.image || null,
-          imageType: item?.imageType || null
-        }"
-      ></app-message>
-      }
-    </mat-list>
-
-    <div class="message-input">
-      @if (filePreview) {
-      <div class="preview-container">
-        @if(isImageFile){
-        <img [src]="filePreview" alt="Priview" />
-        }@else if(isPdfFile){
-        <embed [src]="filePreview" type="application/pdf" class="pdf-View" />
-        }@else if(isTslFile){
-        <iframe [src]="filePreview" width="100%" height="400px"></iframe>
-
-        <div id="stl-preview" *ngIf="isTslFile"></div>
+    <div class="chat-glass glass-effect">
+      <mat-list>
+        @for (item of order()?.orderDetails?.['תגובות']; track $index) {
+        <app-message
+          [index]="$index"
+          [message]="{
+            sender: item.author || '',
+            content: item.body || '',
+            image: item?.image || null,
+            imageType: item?.imageType || null
+          }"
+        ></app-message>
         }
-      </div>
-      }
-      <div class="input-actions">
-        <input
-          type="file"
-          (change)="onFileSelected($event)"
-          hidden
-          #fileInput
-        />
-        <button mat-icon-button color="primary" (click)="fileInput.click()">
-          <mat-icon>attach_file</mat-icon>
-        </button>
-        <mat-form-field class="chat-box" appearance="fill">
-          <mat-label>הוסף הערה</mat-label>
-          <input matInput type="text" [formControl]="messageContent" />
-        </mat-form-field>
-        <button mat-icon-button color="primary" (click)="sendMessage()">
-          <mat-icon>send</mat-icon>
-        </button>
+      </mat-list>
+
+      <div class="message-input">
+        @if (filePreview) {
+        <div class="preview-container">
+          @if(isImageFile){
+          <img [src]="filePreview" alt="Priview" />
+          }@else if(isPdfFile){
+          <embed [src]="filePreview" type="application/pdf" class="pdf-View" />
+          }@else if(isTslFile){
+          <iframe [src]="filePreview" width="100%" height="400px"></iframe>
+          <div id="stl-preview" *ngIf="isTslFile"></div>
+          }
+        </div>
+        }
+        <div class="input-actions">
+          <input
+            type="file"
+            (change)="onFileSelected($event)"
+            hidden
+            #fileInput
+          />
+          <button mat-icon-button color="primary" (click)="fileInput.click()">
+            <mat-icon>attach_file</mat-icon>
+          </button>
+          <mat-form-field class="chat-box glass-input" appearance="fill">
+            <mat-label>הוסף הערה</mat-label>
+            <input matInput type="text" [formControl]="messageContent" />
+          </mat-form-field>
+          <button mat-icon-button color="primary" (click)="sendMessage()">
+            <mat-icon>send</mat-icon>
+          </button>
+        </div>
       </div>
     </div>
   </div>

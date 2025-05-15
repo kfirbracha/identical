@@ -1,116 +1,122 @@
 @if (formFields?.length && form && form.controls) {
 
-<form [formGroup]="form">
-  <div class="form-fields-container">
-    @for (field of formFields; track $index) {
+<div class="glass-card">
+  <form [formGroup]="form">
+    <div class="form-fields-container">
+      @for (field of formFields; track $index) {
 
-    <mat-form-field *ngIf="field.name !== 'צירוף קבצים'" appearance="outline">
-      <mat-label>{{ field.placeholder }}</mat-label>
-      @if(field.type === 'select'){
-      <mat-select [formControlName]="field.name">
-        @if(field.id === 'jgLK9ZDOFdSLHxbIQyey') { @if (user.role === 'admin') {
-        @for (option of field.options; track $index) {
-        <mat-option [value]="option.label">
-          {{ option.label }}
-        </mat-option>
-        } }@else {
-        <mat-option [value]="'גשר שקוף'"> גשר שקוף </mat-option>
-        } }@else { @for (option of field.options; track $index) {
-        <mat-option [value]="option.label">
-          {{ option.label }}
-        </mat-option>
-        } }
-      </mat-select>
-      }@else {
-      <input
-        matInput
-        [formControlName]="field.name"
-        [placeholder]="field.placeholder"
-        [type]="field.type"
-      />
-      }
-    </mat-form-field>
-    }
-  </div>
-  <div class="files-container">
-    @if (rejectionNote) {
-    <div class="rejection-container">
-      <mat-label>סיבת דחייה</mat-label>
-      <textarea
-        matInput
-        class="rejection-note"
-        name="rejectionNote"
-        id="rejectionNore"
-        cols="30"
-        disabled="true"
-        rows="10"
-        >{{ rejectionNote }}</textarea
+      <mat-form-field
+        *ngIf="field.name !== 'צירוף קבצים'"
+        appearance="outline"
+        class="glass-input"
       >
-    </div>
-    }
-    <div
-      class="file-drop-area"
-      (dragover)="onDragOver($event)"
-      (dragleave)="onDragLeave($event)"
-      (drop)="onDrop($event)"
-    >
-      @if (!filePreviews.length) {
-      <p>העלאת קבצים</p>
-      }@else {
-      <p>תצוגה מקדימה</p>
+        <mat-label>{{ field.placeholder }}</mat-label>
+        @if(field.type === 'select'){
+        <mat-select [formControlName]="field.name">
+          @if(field.id === 'jgLK9ZDOFdSLHxbIQyey') { @if (user.role === 'admin')
+          { @for (option of field.options; track $index) {
+          <mat-option [value]="option.label">
+            {{ option.label }}
+          </mat-option>
+          } }@else {
+          <mat-option [value]="'גשר שקוף'"> גשר שקוף </mat-option>
+          } }@else { @for (option of field.options; track $index) {
+          <mat-option [value]="option.label">
+            {{ option.label }}
+          </mat-option>
+          } }
+        </mat-select>
+        }@else {
+        <input
+          matInput
+          [formControlName]="field.name"
+          [placeholder]="field.placeholder"
+          [type]="field.type"
+        />
+        }
+      </mat-form-field>
       }
-      <input
-        #fileInput
-        type="file"
-        style="display: none"
-        multiple="true"
-        (change)="onFileSelected($event)"
-        formControlName="צירוף קבצים"
-      />
-      <button
-        class="file-button"
-        mat-button
-        color="primary"
-        (click)="fileInput.click()"
-      ></button>
-      <div class="preview-container">
-        <ng-container *ngFor="let preview of filePreviews; let i = index">
-          <ng-container *ngIf="preview.isImageFile">
-            <img
-              [src]="preview.url"
-              alt="Preview {{ i }}"
-              style="width: 200px; height: 200px"
-            />
+    </div>
+    <div class="files-container">
+      @if (rejectionNote) {
+      <div class="rejection-container">
+        <mat-label>סיבת דחייה</mat-label>
+        <textarea
+          matInput
+          class="rejection-note"
+          name="rejectionNote"
+          id="rejectionNore"
+          cols="30"
+          disabled="true"
+          rows="10"
+          >{{ rejectionNote }}</textarea
+        >
+      </div>
+      }
+      <div
+        class="file-drop-area"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)"
+      >
+        @if (!filePreviews.length) {
+        <p>העלאת קבצים</p>
+        }@else {
+        <p>תצוגה מקדימה</p>
+        }
+        <input
+          #fileInput
+          type="file"
+          style="display: none"
+          multiple="true"
+          (change)="onFileSelected($event)"
+          formControlName="צירוף קבצים"
+        />
+        <button
+          class="file-button"
+          mat-button
+          color="primary"
+          (click)="fileInput.click()"
+        ></button>
+        <div class="preview-container">
+          <ng-container *ngFor="let preview of filePreviews; let i = index">
+            <ng-container *ngIf="preview.isImageFile">
+              <img
+                [src]="preview.url"
+                alt="Preview {{ i }}"
+                style="width: 200px; height: 200px"
+              />
+            </ng-container>
+            <ng-container *ngIf="preview.isPDF">
+              <embed
+                [src]="preview.url"
+                type="application/pdf"
+                style="width: 200px; height: 200px"
+                class="pdf-view"
+              />
+            </ng-container>
+            <ng-container *ngIf="preview.isSTL">
+              <div
+                id="stl-preview-{{ i }}"
+                style="width: 200px; height: 200px"
+              ></div>
+            </ng-container>
           </ng-container>
-          <ng-container *ngIf="preview.isPDF">
-            <embed
-              [src]="preview.url"
-              type="application/pdf"
-              style="width: 200px; height: 200px"
-              class="pdf-view"
-            />
-          </ng-container>
-          <ng-container *ngIf="preview.isSTL">
-            <div
-              id="stl-preview-{{ i }}"
-              style="width: 200px; height: 200px"
-            ></div>
-          </ng-container>
-        </ng-container>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="buttom-container">
-    <button
-      class="submit-button"
-      (click)="handleFormSubmit()"
-      mat-raised-button
-      type="submit"
-    >
-      Submit
-    </button>
-  </div>
-</form>
+    <div class="buttom-container">
+      <button
+        class="submit-button neon-effect"
+        (click)="handleFormSubmit()"
+        mat-raised-button
+        type="submit"
+      >
+        Submit
+      </button>
+    </div>
+  </form>
+</div>
 
 }

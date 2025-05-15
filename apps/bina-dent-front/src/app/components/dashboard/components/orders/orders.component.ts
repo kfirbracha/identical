@@ -11,7 +11,9 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
@@ -39,6 +41,8 @@ import { OrdersDialogComponent } from './orders-dialog/orders-dialog.component';
     MatDialogModule,
     RouterModule,
     MatInputModule,
+    MatIconModule,
+    MatPaginatorModule,
   ],
   templateUrl: './orders.component.html',
   styleUrl: './orders.component.scss',

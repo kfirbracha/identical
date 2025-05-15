@@ -1,98 +1,158 @@
-<mat-card dir="rtl">
-  <mat-card-title class="title"> סטטוס חשבון</mat-card-title>
-  <mat-card-content>
-    <div class="card-content-container">
-      <p>
-        <span class="bold"> שם : </span>
-        {{ user.name }}
-      </p>
-      <p>
-        <span class="bold"> אימייל : </span>
-        {{ user.email }}
-      </p>
-      <p>
-        <span class="bold"> יתרה : </span>
-        {{ user.balance | number }}
-      </p>
-    </div>
-  </mat-card-content>
+<div class="dashboard-wrapper">
+  <div class="dashboard-container" dir="rtl">
+    <mat-card class="dashboard-card glass-effect right">
+      <mat-card-header>
+        <mat-card-title class="title">
+          <mat-icon class="card-icon">account_circle</mat-icon>
+          סטטוס חשבון
+        </mat-card-title>
+      </mat-card-header>
 
-  <mat-card-actions>
-    <div class="actions-container">
-      <button mat-button (click)="handlePayPalPayment()">
-        הטענת יתרה - paypal
-        <mat-icon fontIcon="payments"></mat-icon>
-      </button>
-    </div>
-  </mat-card-actions>
-  @if (paypalPaymentWindow()) {
-  <div class="amount-input-container">
-    <label for="amount">סכום לתשלום:</label>
-    <mat-form-field appearance="fill">
-      <mat-label>סכום לתשלום:</mat-label>
-      <input
-        matInput
-        type="number"
-        [(ngModel)]="paypalPayAmount"
-        min="0"
-        step="0.01"
-      />
-    </mat-form-field>
-  </div>
-  <button
-    class="pay-button"
-    mat-raised-button
-    [disabled]="isPayDisabled()"
-    (click)="onPayWithPaypal()"
-  >
-    לתשלום
-    <mat-icon fontIcon="payment"></mat-icon>
-  </button>
-  <div id="paypal-button-container"></div>
+      <mat-card-content>
+        <div class="card-content-container">
+          <div class="info-row">
+            <mat-icon>person</mat-icon>
+            <div class="info-content">
+              <span class="bold">שם:</span>
+              <span>{{ user.name }}</span>
+            </div>
+          </div>
 
-  }
-</mat-card>
-<mat-card class="page-container">
-  <mat-card-title class="title"> סטטוס הזמנות </mat-card-title>
-  <div class="container">
-    <div class="actions-container">
-      @if (user.role === 'admin') {
-      <button mat-raised-button (click)="handleNewClient()">
-        לקוח חדש
-        <mat-icon color="white">add</mat-icon>
-      </button>
-      }
-      <button mat-raised-button (click)="handleNewOrderClick()">
-        הזמנה חדשה
-        <mat-icon color="white">add</mat-icon>
-      </button>
-      @if(user.role === 'admin'){
-      <button mat-raised-button (click)="handlerPricingClick()">
-        טבלת מוצרים
-        <mat-icon>inventory</mat-icon>
-      </button>
-      }
-    </div>
-  </div>
-  <mat-card-content>
-    <div class="cards-container">
-      @for(card of getObjectKeys();let index = $index; track card){
-      <div class="{{ card }} card" (click)="handleCardClick(card)">
-        <div>{{ card }}</div>
-        <div>{{ cards()[card].length }}</div>
+          <div class="info-row">
+            <mat-icon>email</mat-icon>
+            <div class="info-content">
+              <span class="bold">אימייל:</span>
+              <span>{{ user.email }}</span>
+            </div>
+          </div>
+
+          <div class="info-row">
+            <mat-icon>account_balance_wallet</mat-icon>
+            <div class="info-content">
+              <span class="bold">יתרה:</span>
+              <span>{{ user.balance | number }}</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <div class="actions-container">
+          <button
+            mat-raised-button
+            (click)="handlePayPalPayment()"
+            class="payment-button neon-effect"
+          >
+            <mat-icon>payments</mat-icon>
+            הטענת יתרה - PayPal
+          </button>
+        </div>
+      </mat-card-actions>
+
+      @if (paypalPaymentWindow()) {
+      <div class="amount-input-container">
+        <mat-form-field appearance="fill" class="glass-input">
+          <mat-label>סכום לתשלום:</mat-label>
+          <input
+            matInput
+            type="number"
+            [(ngModel)]="paypalPayAmount"
+            min="0"
+            step="0.01"
+          />
+          <mat-icon matSuffix>attach_money</mat-icon>
+        </mat-form-field>
+
+        <button
+          class="pay-button neon-effect"
+          mat-raised-button
+          [disabled]="isPayDisabled()"
+          (click)="onPayWithPaypal()"
+        >
+          <mat-icon>payment</mat-icon>
+          לתשלום
+        </button>
       </div>
+      <div id="paypal-button-container"></div>
       }
-      <div class="all card" (click)="handleCardClick()">
-        <div>All</div>
-        <div>
-          {{ allCards().length }}
+    </mat-card>
+
+    <mat-card class="dashboard-card glass-effect left">
+      <mat-card-header>
+        <mat-card-title class="title">
+          <mat-icon class="card-icon">inventory</mat-icon>
+          סטטוס הזמנות
+        </mat-card-title>
+      </mat-card-header>
+
+      <div class="container">
+        <div class="actions-container">
+          @if (user.role === 'admin') {
+          <button
+            mat-raised-button
+            (click)="handleNewClient()"
+            class="neon-effect"
+          >
+            <mat-icon color="white">person_add</mat-icon>
+            לקוח חדש
+          </button>
+          }
+          <button
+            mat-raised-button
+            (click)="handleNewOrderClick()"
+            class="neon-effect"
+          >
+            <mat-icon color="white">add_shopping_cart</mat-icon>
+            הזמנה חדשה
+          </button>
+          @if(user.role === 'admin') {
+          <button
+            mat-raised-button
+            (click)="handlerPricingClick()"
+            class="neon-effect"
+          >
+            <mat-icon color="white">inventory</mat-icon>
+            טבלת מוצרים
+          </button>
+          }
         </div>
       </div>
-    </div>
-  </mat-card-content>
-  <mat-card-footer>
-    <div class="orders-quick-view-container">
-      <app-orders-quick-view></app-orders-quick-view>
-    </div>
-  </mat-card-footer>
-</mat-card>
+
+      <mat-card-content>
+        <div class="cards-container">
+          @for(card of getObjectKeys(); let index = $index; track card) {
+          <div
+            class="card {{ card }} glass-effect"
+            (click)="handleCardClick(card)"
+          >
+            <div class="status-title">{{ card }}</div>
+            <div class="status-count">{{ cards()[card].length }}</div>
+          </div>
+          }
+          <div class="card all glass-effect" (click)="handleCardClick()">
+            <div class="status-title">הכל</div>
+            <div class="status-count">{{ allCards().length }}</div>
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-card-footer>
+        <!-- <div class="orders-quick-view-container"> -->
+        <!-- </div> -->
+      </mat-card-footer>
+    </mat-card>
+    <mat-card class="dashboard-card glass-effect bottom">
+      <mat-card-header>
+        <mat-card-title class="title">
+          <mat-icon class="card-icon">inventory</mat-icon>
+          סטטוס הזמנות
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <app-orders-quick-view
+          class="full-width-quickview"
+        ></app-orders-quick-view>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

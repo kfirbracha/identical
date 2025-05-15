@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
@@ -26,6 +27,7 @@ import { AddBalanceDialogComponent } from '../add-balance/addBalanceDialog.compo
     MatSelectModule,
     MatDialogModule,
     MatTabsModule,
+    MatIconModule,
   ],
   templateUrl: './user.component.html',
   styleUrl: './user.component.scss',
@@ -45,7 +47,7 @@ export class UserComponent implements OnInit {
     name: [''],
     email: [''],
     // balance: [''],
-    isActive: [],
+    isActive: [true],
     role: [''],
   });
   orders: Order[] = [];
@@ -81,10 +83,20 @@ export class UserComponent implements OnInit {
 
   private initUserDetails() {
     this.httpService
-      .get(httpRoutes.CREATE_USER + '/' + this.route.snapshot.params['id'])
-      .subscribe((user) => {
-        this.user.set(user as User);
-        this.form.setValue(user as any);
+      .get<User>(
+        httpRoutes.CREATE_USER + '/' + this.route.snapshot.params['id']
+      )
+      .subscribe((user: User) => {
+        console.log({ user });
+        this.user.set(user);
+        this.form.setValue({
+          id: user.id,
+          clientId: user.clientId ?? null,
+          name: user.name,
+          isActive: user.isActive ?? null,
+          email: user.email,
+          role: user.role,
+        });
       });
     this.httpService
       .post(httpRoutes.ORDERS_BY_STATUS, {

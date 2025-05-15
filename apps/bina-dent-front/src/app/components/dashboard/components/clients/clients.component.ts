@@ -12,6 +12,7 @@ import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
@@ -32,6 +33,7 @@ import { ClientAddBalanceDialogComponent } from './client-add-balance-dialog/cli
     MatProgressBarModule,
     FormsModule,
     MatDialogModule,
+    MatIconModule,
   ],
   templateUrl: './clients.component.html',
   styleUrl: './clients.component.scss',

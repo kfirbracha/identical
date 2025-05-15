@@ -1,26 +1,101 @@
 :host {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background:
+            radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+        pointer-events: none;
+    }
+
+    h1 {
+        color: #fff;
+    }
+
     direction: rtl;
-    height: 88vh;
+    // height: 88vh;
     display: flex;
     flex-direction: column;
 
-    mat-card {
-        border: 0.1px solid rgba(0, 0, 0, 0.1);
+    .glass-effect {
+        background: rgba(30, 34, 90, 0.55);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(74, 144, 226, 0.08);
+        padding: 24px;
+        color: #fff;
+    }
+
+    .order-details {
+        color: #fff;
+        font-size: 1.1rem;
+        line-height: 1.7;
+        font-weight: 400;
+
+        .label {
+            color: #4a90e2;
+            font-weight: 600;
+        }
+
+        .value {
+            color: #fff;
+            font-weight: 500;
+        }
+
+        p {
+            margin-bottom: 12px;
+        }
+
+        .order-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            color: #fff;
+            text-shadow: 0 0 8px #4a90e2;
+        }
+    }
+
+    .title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 1.2rem;
+        font-weight: 500;
+        color: #fff;
+        text-shadow: 0 0 10px rgba(74, 144, 226, 0.2);
+    }
+
+    .card-icon {
+        color: #4a90e2;
+        filter: drop-shadow(0 0 5px #4a90e2);
     }
 
     .flex-container {
         display: flex;
-        gap: 16px;
+        gap: 24px;
 
         @media screen and (max-width:600px) {
             flex-direction: column;
+            gap: 12px;
         }
 
         .right {
-            width: 30%;
+            width: 32%;
+            min-width: 280px;
 
             @media screen and (max-width:600px) {
                 width: 100%;
+                min-width: unset;
             }
         }
 
@@ -28,95 +103,167 @@
             flex: 1;
             display: flex;
             flex-direction: column;
-            height: calc(100vh - 64px);
+            min-width: 0;
 
             @media screen and (max-width:600px) {
                 width: 100%;
-                height: auto;
+            }
+
+            .chat-glass {
+                background: rgba(30, 34, 90, 0.55);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.18);
+                border-radius: 16px;
+                box-shadow: 0 4px 16px rgba(74, 144, 226, 0.08);
+                padding: 24px;
+                color: #fff;
+                display: flex;
+                flex-direction: column;
+                min-height: 400px;
+                height: 100%;
+            }
+
+            mat-list {
+                background: transparent;
+                color: #fff;
+                flex: 1 1 auto;
+                margin-bottom: 16px;
+            }
+
+            .message-input {
+                display: flex;
+                flex-direction: column;
+                padding: 0;
+                border-radius: 16px;
+                background: rgba(30, 34, 90, 0.65);
+                box-shadow: 0 2px 8px rgba(74, 144, 226, 0.08);
+                margin-top: 12px;
+
+                .input-actions {
+                    display: flex;
+                    flex-direction: row-reverse;
+                    align-items: center;
+                    gap: 12px;
+                    width: 100%;
+                    padding: 16px;
+                }
+
+                .chat-box.glass-input {
+                    flex: 1 1 auto;
+                    margin: 0 8px;
+
+                    .mat-mdc-form-field-flex {
+                        background: rgba(30, 34, 90, 0.85);
+                        backdrop-filter: blur(8px);
+                        border-radius: 8px;
+                        border: 1.5px solid #4a90e2;
+                        box-shadow: 0 0 8px 0 rgba(74, 144, 226, 0.15);
+                        transition: border 0.2s;
+                    }
+
+                    .mat-mdc-form-field-label {
+                        color: #90caf9 !important;
+                        opacity: 1;
+                    }
+
+                    input {
+                        color: #4a90e2 !important;
+                        caret-color: #4a90e2;
+
+                        &::placeholder {
+                            color: #b3c6e6 !important;
+                            opacity: 1;
+                        }
+                    }
+                }
+
+                button[mat-icon-button] {
+                    color: #4a90e2;
+                    transition: color 0.2s;
+
+                    &:hover {
+                        color: #1565c0;
+                    }
+                }
             }
         }
-
     }
 
-    .mat-expansion-panel {
-        border: 0.1px solid rgba(0, 0, 0, 0.1);
+    .order-details p {
+        color: #fff;
+        margin-bottom: 8px;
+        font-size: 1rem;
 
-    }
-
-    a {
-        overflow-wrap: anywhere;
-
-    }
-
-    .mat-expansion-panel-header {
-        color: black;
-        padding: 0;
-    }
-
-    .add-comment {
-        width: 100%;
-        height: 100px;
-        border: 1px solid black;
-    }
-
-    .chat-box {
-        direction: ltr;
-        width: 100%;
-        background: transparent;
-    }
-
-    .message-input {
-        display: flex;
-        flex-direction: column;
-        padding: 8px;
-        border: 1px solid black;
-        border-radius: 8px;
-        align-items: center;
-
-        .input-actions {
-            display: flex;
-            flex-direction: row-reverse;
-            flex: 1;
-            width: 100%;
-        }
-    }
-
-    .mat-mdc-text-field-wrapper {
-        background: transparent;
-
-        &:focus {
-            background: transparent !important;
+        .bold {
+            color: #4a90e2;
+            font-weight: 600;
         }
 
-        &:hover {
-            background: transparent;
+        mat-icon {
+            color: #4a90e2;
+            margin-left: 4px;
+            vertical-align: middle;
         }
     }
-
-    ::ng-deep .mdc-text-field--filled:not(.mdc-text-field--disabled) {
-        background: transparent;
-    }
-
-    ::ng-deep.mat-mdc-form-field-subscript-wrapper {
-        display: none;
-    }
-
 
     .preview-container {
         display: flex;
-        height: 100%;
+        align-items: center;
+        justify-content: center;
         height: 200px;
-        width: 400px;
+        width: 100%;
+        margin-bottom: 12px;
 
         &>* {
-            height: 100%;
-            width: 100%;
-            position: relative;
+            max-height: 100%;
+            max-width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(74, 144, 226, 0.12);
         }
 
         @media screen and (max-width:600px) {
-            width: 300px;
+            width: 100%;
+            height: 140px;
         }
+    }
 
+    mat-card {
+        background: transparent;
+        box-shadow: none;
+        border: none;
+    }
+
+    mat-card-header {
+        background: transparent;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px 16px 0 0;
+        margin-bottom: 8px;
+    }
+
+    mat-card-content {
+        padding: 16px;
+
+        p {
+            color: rgba(30, 34, 90, 0.55);
+
+        }
+    }
+
+    a {
+        color: #4a90e2;
+        font-weight: 600;
+        text-shadow: 0 0 2px #fff, 0 0 8px #4a90e2;
+        background: rgba(255, 255, 255, 0.18);
+        border-radius: 8px;
+        padding: 2px 8px;
+        transition: color 0.2s, background 0.2s;
+        display: inline-block;
+        word-break: break-all;
+
+        &:hover {
+            color: #fff;
+            background: #4a90e2;
+            text-shadow: 0 0 8px #4a90e2;
+        }
     }
 }

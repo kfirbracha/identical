@@ -2,6 +2,8 @@
 
 :host {
   display: block;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  min-height: 100vh;
 
   .form-fields-container {
     display: flex;
@@ -165,4 +167,87 @@
       width: 300px;
     }
   }
+}
+
+.glass-input {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0;
+  margin-bottom: 1.5rem;
+  width: 100%;
+
+  .mat-form-field-flex {
+    background: transparent !important;
+    border-radius: 12px;
+  }
+
+  .mat-form-field-infix,
+  .mat-input-element,
+  .mat-select-value-text {
+    color: #fff !important;
+    font-weight: 600;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+    opacity: 1 !important;
+  }
+
+  .mat-form-field-label {
+    color: #eaf6ff !important;
+    opacity: 0.95 !important;
+    font-weight: 500;
+  }
+
+  .mat-form-field-outline {
+    color: #eaf6ff !important;
+    border-color: rgba(255, 255, 255, 0.45) !important;
+    transition: border-color 0.2s;
+  }
+
+  .mat-form-field-appearance-outline.mat-focused .mat-form-field-outline {
+    border-color: #fff !important;
+    box-shadow: 0 0 8px 2px #2a5298;
+  }
+}
+
+.neon-effect {
+  background: linear-gradient(90deg, #1e3c72 0%, #2a5298 100%);
+  color: #fff !important;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 0 8px 2px #2a5298, 0 0 24px 4px #1e3c72;
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding: 0.75rem 2rem;
+  transition: box-shadow 0.2s;
+}
+
+.neon-effect:hover,
+.neon-effect:focus {
+  box-shadow: 0 0 16px 4px #2a5298, 0 0 32px 8px #1e3c72;
+}
+
+.glass-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.18) 100%);
+  border-radius: 24px;
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  padding: 2.5rem 2rem;
+  margin: 2rem auto;
+  width: 90%;
+  max-width: 1100px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  @media screen and (max-width: 768px) {
+    padding: 16px;
+  }
+}
+
+.form-fields-container mat-form-field {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0;
+  margin-bottom: 1.5rem;
 }

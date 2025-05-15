@@ -1,46 +1,95 @@
 :host {
-    mat-card {
-        margin: 8px;
-        border-radius: 12px;
-        border: 1px solid gray;
+    .glass-effect.message-card {
+        background: rgba(30, 34, 90, 0.65);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(74, 144, 226, 0.18);
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(74, 144, 226, 0.10);
+        color: #fff;
+        margin: 12px 0;
+        padding: 0;
     }
 
     .mat-mdc-card-content {
-        border-radius: 12px;
+        border-radius: 16px;
+        padding: 18px 20px 12px 20px;
+        background: transparent;
+        color: #fff;
+        font-size: 1.08rem;
+        font-weight: 400;
+        box-shadow: none;
+        transition: background 0.2s;
+
+        &.isMe {
+            background: rgba(74, 144, 226, 0.18);
+            color: #fff;
+        }
+    }
+
+    .sender-label {
+        margin: 0 0 8px 0;
+        font-size: 1.05em;
+
+        .me-label {
+            color: #4a90e2;
+            font-weight: 700;
+            text-shadow: 0 0 6px #4a90e2;
+        }
+
+        .other-label {
+            color: #fff;
+            font-weight: 700;
+            text-shadow: 0 0 6px #4a90e2;
+        }
     }
 
     .message-body {
         display: flex;
-        flex-direction: row-reverse;
-        justify-content: space-between;
-        padding: 20px;
+        flex-direction: column;
+        gap: 8px;
 
-        .p {
-            width: 60%;
-            text-align: right;
+        .message-content {
+            color: #fff;
+            font-size: 1.08rem;
+            margin: 0;
+            word-break: break-word;
         }
-
-        div {
-            width: 30%;
-        }
-    }
-
-    .isMe {
-        background-color: lightgreen;
     }
 
     .attached-files {
         display: flex;
         flex-direction: column;
-        justify-content: center;
+        align-items: flex-end;
+        margin-bottom: 8px;
 
         p {
-            text-align: center;
+            text-align: right;
+            color: #4a90e2;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        img,
+        embed {
+            max-width: 120px;
+            max-height: 120px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(74, 144, 226, 0.12);
+            margin-bottom: 4px;
         }
     }
 
-    img {
-        height: 100px;
-        width: 100px;
+    .file-link {
+        font-size: 0.95em;
+        color: #4a90e2;
+
+        a {
+            color: #4a90e2;
+            text-decoration: underline;
+
+            &:hover {
+                color: #1565c0;
+            }
+        }
     }
 }

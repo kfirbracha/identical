@@ -16,6 +16,9 @@ export interface User {
     date: string;
     payment: any;
   }[];
+  isActive?: boolean;
+  clientId?: string;
+  clientName?: string;
 }
 
 export enum UserEnum {

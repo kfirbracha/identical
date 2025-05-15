@@ -2,6 +2,7 @@
 
 :host {
 
+
   .logo {
     cursor: pointer;
     height: 53px;
@@ -19,16 +20,22 @@
   }
 
   mat-toolbar {
-    background-color: $primary;
-    color: white;
+    background: rgba(30, 34, 90, 0.55); // glassy dark blue
+    backdrop-filter: blur(8px) saturate(160%);
+    color: #fff;
     display: flex;
     justify-content: space-between;
     padding-left: 16px;
     padding-right: 0px;
+    border-bottom: 2px solid #4a90e2; // neon blue accent
+    box-shadow: 0 4px 24px 0 rgba(74, 144, 226, 0.10);
 
-    @media screen and (max-width: 600px) {
-      padding-left: 16px;
-      padding-right: 0px;
+    .mat-icon,
+    .mat-button,
+    .mat-menu-item,
+    .mat-menu-trigger {
+      color: #fff !important;
+      text-shadow: 0 0 6px #4a90e2, 0 0 2px #fff;
     }
 
     .action-container {
@@ -56,7 +63,7 @@
         gap: 10px;
 
         &>* {
-          background-color: $primary;
+          // background-color: $primary;
           color: white;
           height: 100%;
           display: flex;
@@ -76,7 +83,7 @@
   }
 
   .router-container {
-    margin: 20px;
+    margin: 0;
   }
 
   img {
