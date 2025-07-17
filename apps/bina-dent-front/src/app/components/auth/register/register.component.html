@@ -1,0 +1,122 @@
+<mat-card>
+  <mat-horizontal-stepper linear #stepper>
+    <mat-step [stepControl]="registerForm">
+      <form [formGroup]="registerForm">
+        <h2>Register</h2>
+        <!-- Registration form fields -->
+        <mat-form-field appearance="fill" class="full-width">
+          <mat-label>Email</mat-label>
+          <input matInput formControlName="email" type="email" required />
+          <mat-error *ngIf="registerForm.get('email')?.hasError('required')">
+            Email is required
+          </mat-error>
+          <mat-error *ngIf="registerForm.get('email')?.hasError('email')">
+            Invalid email address
+          </mat-error>
+          <mat-error *ngIf="registerForm.get('email')?.hasError('maxlength')">
+            Email is too long
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="fill" class="full-width">
+          <mat-label>Name</mat-label>
+          <input matInput formControlName="name" required />
+          <mat-error *ngIf="registerForm.get('name')?.hasError('required')">
+            Name is required
+          </mat-error>
+          <mat-error *ngIf="registerForm.get('name')?.hasError('minlength')">
+            Name must be at least 2 characters
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="fill" class="full-width">
+          <mat-label>Password</mat-label>
+          <input matInput formControlName="password" type="password" required />
+          <mat-error *ngIf="registerForm.get('password')?.hasError('required')">
+            Password is required
+          </mat-error>
+          <mat-error
+            *ngIf="registerForm.get('password')?.hasError('minlength')"
+          >
+            Password must be at least 6 characters
+          </mat-error>
+          <mat-error
+            *ngIf="registerForm.get('password')?.hasError('maxlength')"
+          >
+            Password is too long
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="fill" class="full-width">
+          <mat-label>Confirm Password</mat-label>
+          <input
+            matInput
+            formControlName="confirmPassword"
+            type="password"
+            required
+          />
+          <mat-error
+            *ngIf="registerForm.get('confirmPassword')?.hasError('required')"
+          >
+            Confirm password is required
+          </mat-error>
+          <mat-error
+            *ngIf="registerForm.get('confirmPassword')?.hasError('minlength')"
+          >
+            Confirm password must be at least 6 characters
+          </mat-error>
+          <mat-error
+            *ngIf="registerForm.get('confirmPassword')?.hasError('maxlength')"
+          >
+            Confirm password is too long
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="fill" class="full-width">
+          <mat-label>Phone Number</mat-label>
+          <input matInput formControlName="phoneNumber" required />
+          <mat-error
+            *ngIf="registerForm.get('phoneNumber')?.hasError('required')"
+          >
+            Phone number is required
+          </mat-error>
+          <mat-error
+            *ngIf="registerForm.get('phoneNumber')?.hasError('pattern')"
+          >
+            Invalid phone number format
+          </mat-error>
+        </mat-form-field>
+        <div *ngIf="isRegisterError()" class="error-message">
+          {{ registerErrorMessage() }}
+        </div>
+        <div>
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            (click)="onContinueToPayment(stepper)"
+            [disabled]="registerForm.invalid"
+          >
+            Continue to Payment
+          </button>
+        </div>
+      </form>
+    </mat-step>
+    <mat-step label="Payment">
+      <h2>Payment</h2>
+      <p>Subscribe to our service for 2000 ILS per month.</p>
+      <p>עמלות נוספות</p>
+      <p>
+        עמלות סליקה של PayPal משתנות בהתאם לסוג העסקה ולמדינת המגורים של המשלם
+        והמקבל. בדרך כלל, העמלה מורכבת מאחוז מסוים מסכום העסקה בתוספת סכום קבוע.
+        עבור עסקאות מקומיות (בתוך ישראל), העמלה יכולה לנוע בין 2.4% ל-3.4% + 1.2
+        ש"ח. עבור עסקאות בינלאומיות, העמלה יכולה לנוע בין 2.9% ל-3.9% + 1.2
+        ש"ח.  פירוט נוסף:
+      </p>
+      <p>
+        * לביצוע העברה בנקאית (ללא עמלת סליקה ) יש לפנות למייל
+        <a href="mailto:identicallabo&#64;gmail.com">
+          identicallabo&#64;gmail.com
+        </a>
+      </p>
+
+      <div id="paypal-button-container"></div>
+    </mat-step>
+  </mat-horizontal-stepper>
+</mat-card>

@@ -1,4 +1,5 @@
 import { Route } from '@angular/router';
+import { SubscribeComponent } from './components/subscribe/subscribe.component';
 import { authGuard } from './shared/guards/auth.guard';
 export const appRoutes: Route[] = [
   { path: '', redirectTo: 'auth', pathMatch: 'full' },
@@ -14,5 +15,9 @@ export const appRoutes: Route[] = [
       import('./components/dashboard/dashboard.module').then(
         (m) => m.DashboardModule
       ),
+  },
+  {
+    path: 'subscribe',
+    component: SubscribeComponent,
   },
 ];

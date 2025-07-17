@@ -36,14 +36,18 @@
           <mat-option [value]="false">No</mat-option>
         </mat-select>
       </mat-form-field>
+      <mat-form-field appearance="fill">
+        <mat-label>Phone Number</mat-label>
+        <input matInput formControlName="phoneNumber" />
+      </mat-form-field>
       <div class="balance-info">
         <p>
           Balance : {{ user()?.balance | currency : 'ILS' : 'symbol' : '1.0' }}
         </p>
+        <button mat-raised-button type="submit" class="neon-effect">
+          Submit
+        </button>
       </div>
-      <button mat-raised-button type="submit" class="neon-effect">
-        Submit
-      </button>
     </form>
     <div class="add-balance-btn">
       <button mat-raised-button (click)="addBalance()" class="neon-effect">

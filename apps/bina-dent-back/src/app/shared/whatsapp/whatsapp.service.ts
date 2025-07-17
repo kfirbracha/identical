@@ -1,8 +1,8 @@
+import { Order } from '@bina-dent-workspace';
 import { HttpService } from '@nestjs/axios';
 import { Injectable } from '@nestjs/common';
 import * as moment from 'moment';
 import { firstValueFrom } from 'rxjs';
-import { Order } from '../../../../../../libs/src/interfaces/order.interface';
 import { HolidaysService } from '../../api/holidays/holidays.service';
 
 enum TemplateName {
@@ -16,35 +16,47 @@ enum TemplateName {
 @Injectable()
 export class WhatsappService {
   private readonly apiUrl: string =
-    'https://graph.facebook/v20.0/{PHONE_NUMBER_ID}/messages';
-  private readonly apiKey: string = 'my-api-key-here';
+    'https://graph.facebook.com/v23.0/681859201681818/messages';
+  private readonly apiKey: string =
+    // 'EAAJi6p0rHoQBO50J2jBUY9G95QZAPlfHwO07PLZAO2yy9yTUsuwoGMRLTvkpfrEXc3VHevmfTDvVIQ8OSFpveWjC3zFVGv3PR3Ot4sXEtCDtCXRG7G47MTg1gfgEYSVbPvwWPqt6pXYafTF8ZAYhMVmBlLaVRwNhZCb9vEBLpaPJX2uIxbZC60IVjQxREQnZBTVbS9LJAcEabZCDrrTWpRqs4rZAycBAY6rCUTPLyfTFrBAZD';
+    'EAAJi6p0rHoQBPDSEHFR17q3KNCoaLJTyDlpHary5YM6wkwG3N5U4BGgI8ZA02xMpq8brX1H3Bi5UKIqNvzShkOujMlyXhlvNhWfHQRwySROrVALlkWDFYiWVQ8f7lgh0naWSWGhtCEYt3XwvmimU6CbtvbGX5mbSr7i04p5PNQ1l6f423NWeRdGLxqxlsz7vkcM7wvT2YbRnZB9yFK5peB2fTf98ReKZCbsj2wOCjTPVYUUtRmUq58J1jIszwZDZD';
 
   constructor(
     private httpService: HttpService,
     private holidaysService: HolidaysService
   ) {}
 
-  async sendMessage(to: string, message: string, order: Order): Promise<any> {
-    const templateName = await this.getTemplate(order);
-    const template = await this.getMessage(templateName, order);
+  async sendMessage(
+    to: string,
+    order?: Order
+    // order: Order
+  ): Promise<any> {
+    // const templateName = await this.getTemplate(order);
+    // const template = await this.getMessage(templateName, order);
     const headers = {
-      Authorization: this.apiKey,
+      Authorization: `Bearer ${this.apiKey}`,
       'Content-Type': 'application/json',
     };
     const data = {
       messaging_product: 'whatsapp',
-      recipient_type: 'individual',
+      // recipient_type: 'individual',
       to,
       type: 'text',
       text: {
-        body: template,
+        body: 'test',
+        // body: template || 'test',
       },
     };
-    return (
-      await firstValueFrom(
-        this.httpService.post(this.apiUrl, data, { headers })
-      )
-    ).data;
+    try {
+      return (
+        await firstValueFrom(
+          this.httpService.post(this.apiUrl, data, { headers })
+        )
+      ).data;
+    } catch (error) {
+      console.log(error.response.data);
+      return error;
+    }
   }
 
   async getJewishBusinessDaysSinceCreation(order: Order): Promise<number> {

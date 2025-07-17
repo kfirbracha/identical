@@ -1,4 +1,4 @@
-<mat-card>
+<mat-card class="glass-card">
   <mat-card-title class="title"> איזור אישי</mat-card-title>
   <mat-card-content>
     <div class="card-content-container">
@@ -40,6 +40,10 @@
         תשלום באמצעות PayPal
         <mat-icon fontIcon="payment"></mat-icon>
       </button>
+      <button mat-button (click)="handleCancelSubscription()">
+        ביטול מנוי
+        <mat-icon fontIcon="cancel"></mat-icon>
+      </button>
     </div>
   </mat-card-actions>
 </mat-card>
@@ -51,20 +55,31 @@
 } @if (chargingHistoryWindow()) {
 <app-balance-charging-history></app-balance-charging-history>
 } @if (paypalPaymentWindow()) {
-<div class="amount-input-container">
-  <label for="amount">סכום לתשלום:</label>
+<div class="amount-input-container glass-card">
+  <label for="amount">:סכום לתשלום</label>
   <input
     id="amount"
     type="number"
     [(ngModel)]="paypalPayAmount"
     min="0"
     step="0.01"
+    class="glass-input"
   />
+  <a dir="rtl" (click)="openPaypalInfo()" class="paypal-info-link"
+    >מידע נוסף על עמלות *
+  </a>
+  @if(paypalInfo()){
+  <p>
+    עמלות סליקה של PayPal משתנות בהתאם לסוג העסקה ולמדינת המגורים של המשלם
+    והמקבל. בדרך כלל, העמלה מורכבת מאחוז מסוים מסכום העסקה בתוספת סכום קבוע.
+    עבור עסקאות מקומיות (בתוך ישראל), העמלה יכולה לנוע בין 2.4% ל-3.4% + 1.2
+    ש"ח. עבור עסקאות בינלאומיות, העמלה יכולה לנוע בין 2.9% ל-3.9% + 1.2 ש"ח. 
+  </p>
+  }
+  <button mat-raised-button class="neon-effect" (click)="onPayWithPaypal()">
+    לתשלום
+    <mat-icon fontIcon="payment"></mat-icon>
+  </button>
+  <div id="paypal-button-container"></div>
 </div>
-<button mat-raised-button (click)="onPayWithPaypal()">
-  לתשלום
-  <mat-icon fontIcon="payment" ></mat-icon>
-</button>
-<div id="paypal-button-container"></div>
-
 }

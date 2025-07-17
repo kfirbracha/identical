@@ -30,8 +30,28 @@
             <mat-icon>account_balance_wallet</mat-icon>
             <div class="info-content">
               <span class="bold">יתרה:</span>
-              <span>{{ user.balance | number }}</span>
+              <div class="balance-spinner-container futuristic">
+                <mat-progress-spinner
+                  [value]="BalancePercentege"
+                  [diameter]="100"
+                  [strokeWidth]="8"
+                  mode="determinate"
+                  color="#00fff7"
+                  class="futuristic-spinner"
+                ></mat-progress-spinner>
+                <div class="balance-spinner-text">
+                  <span class="balance-amount">{{
+                    userBalance | currency : 'ILS'
+                  }}</span>
+                </div>
+              </div>
             </div>
+          </div>
+          <div class="expenses-diagram-container">
+            <app-expenses-diagram
+              [expenses]="expenses()"
+              [months]="months()"
+            ></app-expenses-diagram>
           </div>
         </div>
       </mat-card-content>
@@ -72,6 +92,18 @@
           <mat-icon>payment</mat-icon>
           לתשלום
         </button>
+        <a dir="rtl" (click)="openPaypalInfo()" class="paypal-info-link"
+          >מידע נוסף על עמלות *
+        </a>
+        @if(paypalInfo()){
+        <p>
+          עמלות סליקה של PayPal משתנות בהתאם לסוג העסקה ולמדינת המגורים של המשלם
+          והמקבל. בדרך כלל, העמלה מורכבת מאחוז מסוים מסכום העסקה בתוספת סכום
+          קבוע. עבור עסקאות מקומיות (בתוך ישראל), העמלה יכולה לנוע בין 2.4%
+          ל-3.4% + 1.2 ש"ח. עבור עסקאות בינלאומיות, העמלה יכולה לנוע בין 2.9%
+          ל-3.9% + 1.2 ש"ח.
+        </p>
+        }
       </div>
       <div id="paypal-button-container"></div>
       }

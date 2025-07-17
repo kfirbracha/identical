@@ -135,4 +135,19 @@ export class OrdersController {
   async updateField(@Body() data: any) {
     return await this.ordersService.updateField(data);
   }
+
+  @Post('send-whatsapp-message')
+  async sendWhatsappMessage(@Body() data: any) {
+    return await this.ordersService.sendWhatsappMessage(data);
+  }
+
+  @Post('update-order-status-whatsapp')
+  async updateOrderStatusWhatsapp() {
+    return await this.ordersService.updateOrderStatusWhatsapp();
+  }
+
+  @Post('get-expenses')
+  async getExpenses(@Body() data: { user: string }) {
+    return await this.ordersService.getExpenses(data.user);
+  }
 }

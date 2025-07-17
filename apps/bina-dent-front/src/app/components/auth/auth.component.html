@@ -1,43 +1,46 @@
-<div class="login-container">
-  <div class="login-content">
-    <form [formGroup]="form" class="form">
-      <mat-card class="form-card">
-        <mat-card-header>
-          <mat-card-title class="title">Login test</mat-card-title>
-        </mat-card-header>
-        <mat-card-content class="mat-card-content">
-          <mat-form-field appearance="outline">
-            <input matInput formControlName="username" placeholder="Username" />
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <input
-              matInput
-              formControlName="password"
-              type="password"
-              placeholder="Password"
-            />
-          </mat-form-field>
-          @if (isFormError()) {
-          <mat-error>אחד או יותר מהנתונים שהוקשו שגוי</mat-error>
-          }
-        </mat-card-content>
-        <mat-card-actions>
-          <button
-            mat-raised-button
-            class="login-button"
-            (click)="handleLogin()"
-          >
+<div class="auth-root">
+  <div class="auth-left">
+    <div class="auth-card-wrapper">
+      <div class="auth-tabs">
+        <a class="auth-tab" [class.active]="isLoginRoute()" routerLink="/auth"
+          >Login</a
+        >
+      </div>
+      <div class="auth-card">
+        <form [formGroup]="loginForm">
+          <h2 class="auth-title">Login</h2>
+          <input
+            class="auth-input"
+            formControlName="username"
+            placeholder="Email"
+            type="email"
+          />
+          <input
+            class="auth-input"
+            formControlName="password"
+            placeholder="Password"
+            type="password"
+          />
+          <div *ngIf="isFormError()" class="auth-error">
+            אחד או יותר מהנתונים שהוקשו שגוי
+          </div>
+          <button class="auth-btn" type="button" (click)="handleLogin()">
             Login
           </button>
-        </mat-card-actions>
-      </mat-card>
-    </form>
+        </form>
+        <p>
+          עדיין לא נרשמת?
+          <a class="auth-link" (click)="router.navigate(['/auth/register'])">
+            הירשם כאן
+          </a>
+        </p>
+      </div>
+    </div>
   </div>
-</div>
-<div class="image-container">
-  <!-- Placeholder for random business image -->
-  <!-- Replace with actual image -->
-  <img
-    src="./assets/images/vecteezy_ai-generated-a-woman-with-a-perfect-smile-sits-comfortably_41030292.jpg"
-  />
+  <div class="auth-right">
+    <img
+      src="./assets/images/vecteezy_ai-generated-a-woman-with-a-perfect-smile-sits-comfortably_41030292.jpg"
+      alt="Dental"
+    />
+  </div>
 </div>

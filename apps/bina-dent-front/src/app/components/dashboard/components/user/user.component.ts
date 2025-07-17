@@ -41,6 +41,7 @@ export class UserComponent implements OnInit {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private datePipe = inject(DatePipe);
+  private originalUserDetails = signal<User | undefined>(undefined);
   public form = this.fb.group({
     id: [{ value: '', disabled: true }],
     clientId: [{ value: '', disabled: true }],
@@ -49,6 +50,7 @@ export class UserComponent implements OnInit {
     // balance: [''],
     isActive: [true],
     role: [''],
+    phoneNumber: [''],
   });
   orders: Order[] = [];
   dataSource = new MatTableDataSource<any>();
@@ -89,6 +91,7 @@ export class UserComponent implements OnInit {
       .subscribe((user: User) => {
         console.log({ user });
         this.user.set(user);
+        this.originalUserDetails.set(user);
         this.form.setValue({
           id: user.id,
           clientId: user.clientId ?? null,
@@ -96,6 +99,7 @@ export class UserComponent implements OnInit {
           isActive: user.isActive ?? null,
           email: user.email,
           role: user.role,
+          phoneNumber: user.phoneNumber || '',
         });
       });
     this.httpService
@@ -120,8 +124,19 @@ export class UserComponent implements OnInit {
 
   onSubmit() {
     console.log(this.form.value);
+    let adminIsActive;
+    if (this.form.value.isActive && !this.originalUserDetails()?.isActive) {
+      adminIsActive = true;
+    }
+    const formattedPhoneNumber = this.form.value.phoneNumber?.startsWith('0')
+      ? '+972' + this.form.value.phoneNumber.slice(1)
+      : this.form.value.phoneNumber;
     this.httpService
-      .post(`${httpRoutes.CREATE_USER}/${this.user()?.id}`, this.form.value)
+      .post(`${httpRoutes.CREATE_USER}/${this.user()?.id}`, {
+        ...this.form.value,
+        adminIsActive,
+        phoneNumber: formattedPhoneNumber,
+      })
       .subscribe((res) => {
         console.log({ res });
       });

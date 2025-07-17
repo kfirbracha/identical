@@ -5,6 +5,20 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 20px;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 30%, #0f3460 100%);
+
+
+  mat-card {
+    background: linear-gradient(120deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.10) 100%);
+    border-radius: 24px;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.25);
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    padding: 2.5rem 2rem;
+    margin: 2rem auto;
+    width: 100%;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
 
   .bold {
     font-weight: bold;
@@ -14,14 +28,23 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
+    color: #fff;
+    font-size: 1.1rem;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
   }
 
   .title {
     text-align: center;
+    color: #eaf6ff;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    text-shadow: 0 2px 8px rgba(30, 60, 114, 0.18);
   }
 
   p {
     direction: rtl;
+    margin-bottom: 0.5rem;
   }
 
   .actions-container {
@@ -31,12 +54,130 @@
     gap: 16px;
 
     &>* {
-      background-color: $primary;
-      color: white;
+      @extend .neon-effect;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      justify-content: center;
     }
 
     @media screen and (max-width: 768px) {
       flex-direction: column;
     }
   }
+
+  .paypal-info-link {
+    color: #4a90e2;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 0.8rem;
+    margin-top: 10px;
+    display: inline-block;
+    text-align: right;
+    direction: rtl;
+  }
+}
+
+// Neon effect button style (copied from home.component.scss)
+.neon-effect {
+  background: linear-gradient(45deg, #4a90e2, #5cb3ff);
+  color: white !important;
+  border: none;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  font-weight: 700;
+  // font-size: 1.1rem;
+  padding: 0.75rem 1.5rem;
+  box-shadow: 0 0 8px 2px #2a5298, 0 0 24px 4px #1e3c72;
+  transition: all 0.3s ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transform: rotate(45deg);
+    transition: all 0.3s ease;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 15px rgba(74, 144, 226, 0.5);
+
+    &::before {
+      left: 100%;
+    }
+  }
+}
+
+.amount-input-container.glass-card {
+  background: rgba(255, 255, 255, 0.13);
+  border-radius: 18px;
+  box-shadow: 0 4px 32px 0 rgba(31, 38, 135, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 2rem 1.5rem 1.5rem 1.5rem;
+  margin: 2rem auto;
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1.2rem;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  @media screen and (max-width: 768px) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-flow: column;
+    padding: 0;
+    margin: 0;
+
+    &>* {
+      margin: 0 24px;
+      max-width: 90%;
+    }
+  }
+}
+
+.amount-input-container label {
+  color: #eaf6ff;
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+}
+
+.glass-input {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid #eaf6ff;
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 0.5rem 0.2rem;
+  width: 100%;
+  outline: none;
+  margin-bottom: 1rem;
+  transition: border-color 0.2s;
+}
+
+.glass-input:focus {
+  border-bottom: 2.5px solid #4a90e2;
+}
+
+.amount-input-container .neon-effect {
+  width: 100%;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+#paypal-button-container {
+  width: 100%;
+  margin-top: 1.5rem;
 }

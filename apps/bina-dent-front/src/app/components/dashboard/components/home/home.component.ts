@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import {
+  ChangeDetectorRef,
   Component,
   OnInit,
   WritableSignal,
@@ -11,14 +12,17 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute, Router } from '@angular/router';
 import { User } from '@bina-dent-workspace';
+import { interval } from 'rxjs';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
 import { DashboardService } from '../../dashboard.service';
 import { OrdersQuickViewComponent } from '../orders-quick-view/orders-quick-view.component';
 import { LocalstorageService } from './../../../../shared/services/localstorage/localstorage.service';
+import { ExpensesDiagramComponent } from './expenses-diagram.component';
 interface Cards {
   [key: string]: any;
 }
@@ -36,6 +40,8 @@ declare const paypal: any;
     MatIconModule,
     FormsModule,
     MatInputModule,
+    MatProgressSpinnerModule,
+    ExpensesDiagramComponent,
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
@@ -47,22 +53,51 @@ export class HomeComponent implements OnInit {
   private router = inject(Router);
   private activatedRoute = inject(ActivatedRoute);
   private localStorageService = inject(LocalstorageService);
+  private cdr = inject(ChangeDetectorRef);
   public user = this.authService.user() as User;
   public allCards = signal<any[]>([]);
   paypalPaymentWindow = signal(false);
   isPayDisabled = signal(false);
   paypalPayAmount = 0;
+  paypalInfo = signal(false);
+  maxBalance = 1000; // Set your "full" balance threshold
+  userBalance = 0;
+  BalancePercentege = 0;
+  currentSeconds = 0;
+  maxSeconds = 5;
+
+  expenses = signal<number[]>([0, 0, 0, 0]);
+  months = signal<string[]>(['', '', '', '']);
+
+  get balancePercentage(): number {
+    return this.BalancePercentege;
+    // return Math.min((this.userBalance / this.maxBalance) * 100, 100);
+  }
+
+  getBalancePercent() {
+    const balance = this.user.balance || 0;
+    // this.BalancePercentege = Math.min((balance / this.maxBalance) * 100, 100);
+    this.userBalance = Math.floor(balance - this.BalancePercentege * 100);
+  }
 
   onPayWithPaypal() {
     this.isPayDisabled.set(true);
     paypal
       .Buttons({
         createOrder: (data: any, actions: any) => {
+          const basePrice = this.paypalPayAmount; // Your original price
+          const fixedFee = 0.49;
+          const percentageFee = 0.0349;
+          const adjustedAmount = (
+            (basePrice + fixedFee) /
+            (1 - percentageFee)
+          ).toFixed(2);
+
           return actions.order.create({
             purchase_units: [
               {
                 amount: {
-                  value: this.paypalPayAmount.toString(), // Set your amount
+                  value: adjustedAmount, // Set your amount
                 },
               },
             ],
@@ -87,13 +122,54 @@ export class HomeComponent implements OnInit {
   }
   ngOnInit(): void {
     this.getOrdersByDate();
+    this.getExpenses();
+    this.animateBalanceLoader();
   }
+
+  animateBalanceLoader() {
+    const balance = this.authService.currentSessionUserBalance() || 0;
+    console.log({ balance, userBalance: this.user.balance });
+
+    const targetPercentage = Math.min(
+      (balance / this.user.balance!) * 100,
+      100
+    );
+    const duration = 5000; // 5 seconds
+    const steps = 100;
+    const intervalTime = duration / steps;
+    let currentStep = 0;
+
+    const percentageIncrement = targetPercentage / steps;
+    const balanceIncrement = balance / steps;
+
+    this.BalancePercentege = 0;
+    this.userBalance = 0;
+
+    const sub = interval(intervalTime).subscribe(() => {
+      currentStep++;
+      this.BalancePercentege = Math.min(
+        percentageIncrement * currentStep,
+        targetPercentage
+      );
+      this.userBalance = Math.floor(balanceIncrement * currentStep);
+
+      this.cdr.detectChanges();
+
+      if (currentStep >= steps) {
+        this.BalancePercentege = targetPercentage;
+        this.userBalance = balance;
+        sub.unsubscribe();
+      }
+    });
+  }
+
   cards: WritableSignal<Cards> = signal({
     opened: [],
     completed: [],
     pending: [],
     inProgress: [],
     delayed: [],
+    rejected: [],
   });
 
   getObjectKeys() {
@@ -171,10 +247,28 @@ export class HomeComponent implements OnInit {
   updateBalance(amount: number) {
     this.http
       .post(httpRoutes.ADD_BALANCE, {
+        userId: this.user.id,
         amount,
       })
       .subscribe((res) => {
         console.log(res);
+        window.location.reload();
+      });
+  }
+
+  get percentege() {
+    return this.BalancePercentege;
+  }
+  openPaypalInfo() {
+    this.paypalInfo.set(!this.paypalInfo());
+  }
+  getExpenses() {
+    this.http
+      .post(httpRoutes.GET_EXPENSES, { user: this.user.id })
+      .subscribe((res: any) => {
+        console.log('EXPENSES', res);
+        this.expenses.set(res.map((item: any) => item.total));
+        this.months.set(res.map((item: any) => item.month));
       });
   }
 }

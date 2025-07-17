@@ -1,6 +1,7 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 
 import { ConfigModule } from '@nestjs/config';
+import { AiAgentModule } from './api/ai-agent/ai-agent.module';
 import { AuthModule } from './api/auth/auth.module';
 import { HolidaysModule } from './api/holidays/holidays.module';
 import { OrdersModule } from './api/orders/orders.module';
@@ -33,6 +34,7 @@ console.log(envFilePath);
     MailerModule,
     WhatsappModule,
     HolidaysModule,
+    AiAgentModule,
   ],
   controllers: [AppController],
   providers: [AppService, FirestoreService, PdfService, WhatsappModule],

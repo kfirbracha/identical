@@ -7,6 +7,12 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { MatNativeDateModule } from '@angular/material/core';
+import {
+  MatDatepicker,
+  MatDatepickerModule,
+} from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -14,6 +20,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
 import { Order, OrderPaymentStatusToHebrew, User } from '@bina-dent-workspace';
+import moment, { Moment } from 'moment';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
@@ -34,6 +41,9 @@ enum paymentStatus {
     MatInputModule,
     MatFormFieldModule,
     MatIconModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
+    ReactiveFormsModule,
   ],
   templateUrl: './orders-status.component.html',
   styleUrl: './orders-status.component.scss',
@@ -65,6 +75,7 @@ export class OrdersStatusComponent implements OnInit {
 
   orders = signal<Order[]>([]);
   dataSource = new MatTableDataSource();
+  date = new FormControl();
 
   columnDisplay = [
     'ticket',
@@ -82,13 +93,57 @@ export class OrdersStatusComponent implements OnInit {
     [paymentStatus.PAID_PARTIALLY]: 0,
   };
   ngOnInit(): void {
+    const ctrlValue = moment();
+    this.date.setValue(ctrlValue);
+    // Listen for changes to the date control and reload/filter data
+    this.date.valueChanges.subscribe((newDate) => {
+      this.onDateChange(newDate);
+    });
+    this.loadData();
+  }
+
+  /**
+   * Called when the user changes the date (month/year) in the datepicker.
+   * Reloads or filters the data accordingly.
+   */
+  onDateChange(newDate: Moment) {
+    // Option 1: Reload from backend (current behavior)
+    // this.loadData();
+    // Option 2: If you want to filter already-fetched orders, use filterByDate(newDate) instead
+    this.filterByDate(newDate);
+  }
+
+  /**
+   * Filters the orders by the selected month and year (frontend filtering).
+   * Call this if you want to filter already-fetched orders instead of reloading from backend.
+   */
+  filterByDate(selectedDate: Moment) {
+    if (!selectedDate) {
+      this.dataSource.data = this.orders();
+      return;
+    }
+    const selectedMonth = selectedDate.month();
+    const selectedYear = selectedDate.year();
+    this.dataSource.data = this.orders().filter((order: any) => {
+      const orderDate = moment(order.creationDate);
+      return (
+        orderDate.month() === selectedMonth && orderDate.year() === selectedYear
+      );
+    });
+  }
+
+  async loadData() {
+    const month = this.date.value ? this.date.value.month() + 1 : undefined;
+    const year = this.date.value ? this.date.value.year() : undefined;
     this.http
-      .post<{ id?: string | null }, { [key: string]: Order[] }>(
-        httpRoutes.FETCH_ORDERS,
-        {
-          id: this.user.role === 'admin' ? null : this.user.id,
-        }
-      )
+      .post<
+        { id?: string | null; month?: number; year?: number },
+        { [key: string]: Order[] }
+      >(httpRoutes.FETCH_ORDERS, {
+        id: this.user.role === 'admin' ? null : this.user.id,
+        month,
+        year,
+      })
       .subscribe((res: { [key: string]: Order[] }) => {
         this.orders.set(
           Object.keys(res).reduce((accu, key) => {
@@ -145,6 +200,24 @@ export class OrdersStatusComponent implements OnInit {
 
         this.cdr.markForCheck();
       });
+  }
+
+  setMonthAndYear(
+    normalizedMonthAndYear: Moment | Date,
+    datepicker: MatDatepicker<Moment>
+  ) {
+    // Ensure normalizedMonthAndYear is a Moment object
+    const momentMonthAndYear = moment.isMoment(normalizedMonthAndYear)
+      ? normalizedMonthAndYear
+      : moment(normalizedMonthAndYear);
+
+    const ctrlValue = this.date.value ?? moment();
+    ctrlValue.month(momentMonthAndYear.month());
+    ctrlValue.year(momentMonthAndYear.year());
+    this.date.setValue(ctrlValue);
+    datepicker.close();
+    // Optionally, reload or filter data here
+    this.onDateChange(ctrlValue);
   }
 
   getPercentage(value: number): number {

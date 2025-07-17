@@ -1,6 +1,7 @@
 const { NxWebpackPlugin } = require('@nx/webpack');
 const { join } = require('path');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
+const path = require('path');
 
 module.exports = {
   output: {
@@ -36,5 +37,15 @@ module.exports = {
 
   experiments: {
     outputModule: false,
+  },
+
+  resolve: {
+    alias: {
+      '@bina-dent-workspace': path.resolve(
+        __dirname,
+        '../../libs/src/index.ts'
+      ),
+      '@bina-dent-workspace/*': path.resolve(__dirname, '../../libs/src/*'),
+    },
   },
 };

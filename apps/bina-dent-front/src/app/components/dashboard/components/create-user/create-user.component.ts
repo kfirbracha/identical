@@ -40,6 +40,15 @@ export class CreateUserComponent {
     name: ['', [Validators.required, Validators.minLength(2)]],
     password: ['', [Validators.required, Validators.minLength(6)]],
     balance: [0, [Validators.required, Validators.minLength(1)]],
+    phoneNumber: [
+      '',
+      [
+        Validators.required,
+        Validators.pattern(
+          /^(?:(?:(\+972|972)|0)(?:-| )?)?(?:([0-9]{2,3})(?:-| )?)?([0-9]{7})$/
+        ),
+      ],
+    ],
     role: ['user'],
   });
   formKeys = [
@@ -63,15 +72,27 @@ export class CreateUserComponent {
       label: 'יתרה',
       type: 'number',
     },
+    {
+      name: 'phoneNumber',
+      label: 'מספר טלפון',
+      type: 'text',
+    },
   ];
 
   handleFormSubmit() {
-    if (this.userForm.valid)
+    if (this.userForm.valid) {
+      const phoneNumber = this.userForm.value.phoneNumber;
+      const formattedPhoneNumber = phoneNumber?.startsWith('0')
+        ? '+972' + phoneNumber.slice(1)
+        : phoneNumber;
+
       this.http
         .post(httpRoutes.CREATE_USER, {
           ...this.userForm.value,
+          isActive: true,
           // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
           balance: +this.userForm.value.balance!,
+          phoneNumber: formattedPhoneNumber,
         })
         .subscribe((res) => {
           this.dialog
@@ -91,5 +112,6 @@ export class CreateUserComponent {
             });
           console.log({ res });
         });
+    }
   }
 }

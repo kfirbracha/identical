@@ -2,6 +2,7 @@ import { Order, User } from '@bina-dent-workspace';
 import { Injectable, Logger } from '@nestjs/common';
 import * as admin from 'firebase-admin';
 import { getDownloadURL } from 'firebase-admin/storage';
+import moment from 'moment';
 import * as serviceAccount from '../../assets/dental-d4473-firebase-adminsdk-5dbvd-23ae47a689.json';
 import { CreateOrderDto } from '../api/orders/dto/create-order.dto';
 import multer = require('multer');
@@ -35,6 +36,8 @@ export class FirestoreService {
     password: string;
     role: string;
     balance: number;
+    phoneNumber: string;
+    isActive?: boolean;
   }) {
     const number = (
       await (
@@ -50,7 +53,7 @@ export class FirestoreService {
         id,
         // createdAt: serverTimestamp(),
         clientId: number + 1,
-        isActive: true,
+        isActive: typeof user.isActive === 'boolean' ? user.isActive : true,
         ...user,
       });
   }
@@ -72,7 +75,7 @@ export class FirestoreService {
     return (await db.collection('users').get()).docs.map((doc) => doc.data());
   }
 
-  async updateUser(id: string, data: any): Promise<void> {
+  async updateUser(id: string, data: any): Promise<any> {
     console.log({ id, data });
 
     const user = (await db.collection('users').doc(id).get())?.data();
@@ -86,6 +89,7 @@ export class FirestoreService {
         },
         { merge: true }
       );
+    return (await db.collection('users').doc(id).get())?.data();
   }
 
   async deleteUser(id: string): Promise<void> {
@@ -368,7 +372,20 @@ export class FirestoreService {
           };
         }, {}) as User;
       } else {
-        throw Error('Not Authorized');
+        //TODO: handler isNot active user - return to frontend the error and redirect him to subscription page
+        return Object.keys(user).reduce((accu, val) => {
+          if (!accu) {
+            return (accu = {});
+          }
+          if (val === 'password') {
+            return accu;
+          }
+          return {
+            ...accu,
+            [val]: user[val],
+          };
+        }, {}) as User;
+        // throw Error('Not Authorized');
       }
     } catch (err) {
       console.log('ERROR LOGIN', err);
@@ -583,6 +600,53 @@ export class FirestoreService {
     return await db
       .collection('users')
       .doc(userId)
-      .update({ balanceArray, balance: userData.balance + amount });
+      .update({ balanceArray, balance: (userData.balance || 0) + amount });
+  }
+
+  async getFilteredOrders() {
+    const orders = await db
+      .collection('orders')
+      .where('status', '!=', 'completed')
+      .get();
+    return orders.docs.map((doc) => doc.data());
+  }
+
+  async getUserByEmail(email: string) {
+    console.log('email', email);
+    const user = await db.collection('users').where('email', '==', email).get();
+    return user.docs[0]?.data();
+  }
+
+  async getExpenses(user: string) {
+    const expenses =
+      user === 'NhdhtbQGxyIoU2hny4uB'
+        ? await db.collection('orders').get()
+        : await db.collection('orders').where('userId', '==', user).get();
+    const allOrders = expenses.docs.map((doc) => doc.data());
+
+    // Get last 4 months (including current)
+    const now = moment();
+    const lastFour = [];
+    for (let i = 3; i >= 0; i--) {
+      const m = moment(now).subtract(i, 'months');
+      lastFour.push({
+        month: m.month() + 1,
+        year: m.year(),
+        label: m.format('MMMM'),
+      });
+    }
+
+    // For each month, sum orderTotalPrice
+    const result = lastFour.map((m) => {
+      const ordersForMonth = allOrders.filter((order) => {
+        return Number(order.month) === m.month && Number(order.year) === m.year;
+      });
+      const total = ordersForMonth.reduce(
+        (sum, order) => sum + (Number(order.orderTotalPrice) || 0),
+        0
+      );
+      return { month: m.label, total };
+    });
+    return result;
   }
 }

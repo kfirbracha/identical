@@ -12,6 +12,13 @@
   align-items: center;
   padding: 0;
 
+  .top-container {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    width: 100%;
+  }
+
   .orders-status-wrapper {
     width: 100%;
     min-height: 100vh;

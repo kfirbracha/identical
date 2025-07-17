@@ -9,7 +9,13 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatNativeDateModule } from '@angular/material/core';
+import {
+  MatDatepicker,
+  MatDatepickerModule,
+} from '@angular/material/datepicker';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -19,6 +25,7 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Router, RouterModule } from '@angular/router';
 import { OrderStatus, User } from '@bina-dent-workspace';
+import moment, { Moment } from 'moment';
 import { firstValueFrom } from 'rxjs';
 import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
@@ -43,6 +50,9 @@ import { OrdersDialogComponent } from './orders-dialog/orders-dialog.component';
     MatInputModule,
     MatIconModule,
     MatPaginatorModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
+    ReactiveFormsModule,
   ],
   templateUrl: './orders.component.html',
   styleUrl: './orders.component.scss',
@@ -66,6 +76,7 @@ export class OrdersComponent implements OnInit {
     viewValue: OrderStatus[key as keyof typeof OrderStatus],
   }));
 
+  data = signal<any>({});
   dataSource = new MatTableDataSource<any>();
   length = 0;
   displayedColumns: string[] = [
@@ -104,12 +115,21 @@ export class OrdersComponent implements OnInit {
   formFieldsArray: FormField[] = [];
   israeliHolidays: string[] = [];
   private deliveryDateService = inject(DeliveryDateService);
+  date = new FormControl();
   ngOnInit(): void {
+    const ctrlValue = moment();
+    this.date.setValue(ctrlValue);
     console.log({ isAdmin: this.isAdmin });
+
+    this.date.valueChanges.subscribe((newDate) => {
+      this.filterByDate(newDate);
+    });
 
     this.loadData();
   }
   async loadData() {
+    const month = this.date.value ? this.date.value.month() + 1 : undefined;
+    const year = this.date.value ? this.date.value.year() : undefined;
     const formFields = await firstValueFrom(
       this.httpService.post(httpRoutes.FORM_FIELDS)
     ).then((res) => res);
@@ -118,12 +138,14 @@ export class OrdersComponent implements OnInit {
       .post(httpRoutes.ORDERS_BY_STATUS, {
         status: this.dashboardService.status(),
         id: this.user.id,
+        // month,
+        // year,
       })
       .subscribe((res) => {
         console.log({ res });
 
         this.dataSource.sort = this.sort;
-        this.dataSource.data = (res as any).map((order: any) => {
+        const proccesedData = (res as any).map((order: any) => {
           const processedOrder = Object.keys(order).reduce(
             (accu: any, key: string) => {
               if (!accu) {
@@ -160,8 +182,37 @@ export class OrdersComponent implements OnInit {
 
           return processedOrder;
         });
+        this.dataSource.data = proccesedData;
+
+        this.data.set({ res: proccesedData });
         this.orders.set(res as any[]);
+        // this.filterByDate(this.date.value);
       });
+  }
+  setMonthAndYear(
+    normalizedMonthAndYear: Moment | Date,
+    datepicker: MatDatepicker<Moment>
+  ) {
+    // Ensure normalizedMonthAndYear is a Moment object
+    const momentMonthAndYear = moment.isMoment(normalizedMonthAndYear)
+      ? normalizedMonthAndYear
+      : moment(normalizedMonthAndYear);
+
+    const ctrlValue = this.date.value ?? moment();
+    ctrlValue.month(momentMonthAndYear.month());
+    ctrlValue.year(momentMonthAndYear.year());
+    this.date.setValue(ctrlValue);
+    datepicker.close();
+    // this.loadData();
+    console.log('data', this.data());
+
+    const newData = this.data();
+    this.dataSource.data = newData.res.filter(
+      (order: any) =>
+        order.month === momentMonthAndYear.month() &&
+        order.year === momentMonthAndYear.year()
+    );
+    console.log('Load with date', this.date.value);
   }
   onSelectChange(event: any) {
     // Add your logic here
@@ -310,5 +361,17 @@ export class OrdersComponent implements OnInit {
 
   getDeliveryDateClass(creationDate: string, status: string): string {
     return this.deliveryDateService.getDeliveryDateClass(creationDate, status);
+  }
+
+  filterByDate(selectedDate: Moment) {
+    if (!selectedDate) {
+      this.dataSource.data = this.orders();
+      return;
+    }
+    const formattedSelectedDate = selectedDate.format('YYYY-MM-DD');
+    this.dataSource.data = this.orders().filter((order) => {
+      const orderDate = moment(order.creationDate).format('YYYY-MM-DD');
+      return orderDate === formattedSelectedDate;
+    });
   }
 }

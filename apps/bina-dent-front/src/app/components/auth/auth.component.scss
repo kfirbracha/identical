@@ -8,6 +8,13 @@
     align-items: center;
     background-color: $primary;
 
+    .auth-link {
+        color: blue;
+        text-decoration: none;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
     .login-container {
         display: flex;
         flex-direction: row;
@@ -74,4 +81,128 @@
         background-color: $primary;
         color: white;
     }
+
+    .auth-toggle {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 24px;
+        gap: 8px;
+    }
+}
+
+.auth-root {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+}
+
+.auth-left {
+    background: #5b9bd5;
+    width: 50vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.auth-card-wrapper {
+    width: 100%;
+    max-width: 370px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.auth-tabs {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 24px;
+    justify-content: flex-start;
+    width: 100%;
+}
+
+.auth-tab {
+    font-size: 1.1rem;
+    color: #444;
+    cursor: pointer;
+    padding-bottom: 4px;
+    border-bottom: 2px solid transparent;
+    transition: border 0.2s, color 0.2s;
+}
+
+.auth-tab.active {
+    color: #2a4d7a;
+    border-bottom: 2px solid #2a4d7a;
+    font-weight: 600;
+}
+
+.auth-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.10);
+    padding: 32px 28px 24px 28px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.auth-title {
+    margin-bottom: 24px;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #222;
+    text-align: left;
+}
+
+.auth-input {
+    width: 100%;
+    padding: 12px 10px;
+    margin-bottom: 18px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 1rem;
+    outline: none;
+    transition: border 0.2s;
+}
+
+.auth-input:focus {
+    border: 1.5px solid #5b9bd5;
+}
+
+.auth-btn {
+    width: 100%;
+    padding: 12px 0;
+    background: #5b9bd5;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 500;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.2s;
+}
+
+.auth-btn:hover {
+    background: #407ec9;
+}
+
+.auth-error {
+    color: #d32f2f;
+    font-size: 0.95rem;
+    margin-bottom: 8px;
+    margin-top: -10px;
+}
+
+.auth-right {
+    width: 50vw;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.auth-right img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }

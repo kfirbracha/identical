@@ -285,24 +285,34 @@ export class CreateOrderComponent implements OnInit {
     const amount = Object.keys(this.form?.value).reduce((acc, key) => {
       console.log({ acc, key, form: this.form?.value });
 
+      console.log({ formFields: this.formFields });
+
       if (!acc) {
         acc = 0;
       }
 
       const formField = this.formFields?.find(
         (field) =>
-          field.options?.findIndex(
-            (option) => option.label === this.form?.value[key]
-          ) !== -1
+          field.options?.findIndex((option) => {
+            console.log({ option, key: this.form?.value[key] });
+
+            return option.label === this.form?.value[key];
+          }) !== -1
       );
+      console.log({ formField });
+
       if (!formField) {
         return acc;
       }
-      console.log({ formField, key: this.form?.value[key] });
+      console.log({ formField, formKey: this.form?.value[key], key });
 
-      const option = formField?.options?.find(
-        (option) => option.label === this.form?.value[key]
-      )?.value;
+      const option = formField?.options?.find((option) => {
+        console.log({ label: option.label, key: this.form?.value[key] });
+
+        return option.label === this.form?.value[key];
+      })?.value;
+
+      console.log({ option });
 
       if (formField && option) {
         console.log({ option, formField, acc });
@@ -318,6 +328,7 @@ export class CreateOrderComponent implements OnInit {
       return acc;
     }, 0);
 
+    let isSuccess = false;
     this.http
       .post(httpRoutes.ORDERS, {
         orderDetails: {
@@ -337,19 +348,31 @@ export class CreateOrderComponent implements OnInit {
         })
       )
       .subscribe((res: any) => {
-        this.dialog.open(ConfirmDialogComponent, {
-          height: '200px',
-          width: '400px',
-          data: {
-            orderId: res.orderId,
-            text: res.success
-              ? `הזמנתך מספר #${res.orderId} נקלטה בהצלחה`
-              : 'משהו השתבש',
-            buttonText: res.success ? 'המשך' : 'חזור',
-            buttonColor: res.success ? 'primary' : 'secondary',
-            isNavigation: res.success,
-          },
-        });
+        if (res.success) {
+          isSuccess = true;
+        }
+        this.dialog
+          .open(ConfirmDialogComponent, {
+            height: '200px',
+            width: '400px',
+            data: {
+              orderId: res.orderId,
+              text: res.success
+                ? `הזמנתך מספר #${res.orderId} נקלטה בהצלחה`
+                : 'משהו השתבש',
+              buttonText: res.success ? 'המשך' : 'חזור',
+              buttonColor: res.success ? 'primary' : 'secondary',
+              isNavigation: res.success,
+            },
+          })
+          .afterClosed()
+          .subscribe(() => {
+            if (isSuccess) {
+              this.authService.currentSessionUserBalance.set(
+                this.authService.currentSessionUserBalance() - amount
+              );
+            }
+          });
         this.disabled = false;
       });
   }

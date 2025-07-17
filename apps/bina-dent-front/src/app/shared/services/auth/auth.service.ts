@@ -8,7 +8,9 @@ import { HttpService } from '../../http/http.service';
 export class AuthService {
   isAuth = signal(false);
   user: WritableSignal<User | ''> = signal('');
+  currentSessionUserBalance = signal(0);
   private httpService = inject(HttpService);
+
   logout() {
     this.httpService.post(httpRoutes.LOGOUT).subscribe(() => {
       this.isAuth.set(false);

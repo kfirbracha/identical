@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserBalanceDto } from './dto/update-user-balance.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
 import { UsersService } from './users.service';
 
 @Controller('users')
@@ -15,25 +16,6 @@ export class UsersController {
   @Post('get-users')
   async findAll(@Body() getUsers: { id?: string }) {
     return await this.usersService.findAll(getUsers.id);
-  }
-
-  @Get(':id')
-  async findOne(@Param('id') id: string) {
-    console.log('ID');
-
-    return await this.usersService.findOne(id);
-  }
-
-  // @Post(':id')
-  // async update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-  //   console.log({ id });
-
-  //   return await this.usersService.update(id, updateUserDto);
-  // }
-
-  @Delete(':id')
-  async remove(@Param('id') id: string) {
-    return await this.usersService.remove(id);
   }
 
   @Post('update-user-data')
@@ -53,5 +35,35 @@ export class UsersController {
   @Post('add-balance')
   async addBalance(@Body() data: { userId: string; amount: number }) {
     return await this.usersService.addBalance(data.userId, data.amount);
+  }
+
+  @Post('get-user-by-email')
+  async getUserByEmail(@Body() data: { email: string }) {
+    console.log('data', data);
+    return await this.usersService.getUserByEmail(data.email);
+  }
+
+  @Post('cancel-subscription')
+  async cancelSubscription(@Body() data: any) {
+    return await this.usersService.cancelSubscription(data);
+  }
+
+  @Get(':id')
+  async findOne(@Param('id') id: string) {
+    console.log('ID');
+
+    return await this.usersService.findOne(id);
+  }
+
+  @Post(':id')
+  async update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+    console.log({ id });
+
+    return await this.usersService.update(id, updateUserDto);
+  }
+
+  @Delete(':id')
+  async remove(@Param('id') id: string) {
+    return await this.usersService.remove(id);
   }
 }

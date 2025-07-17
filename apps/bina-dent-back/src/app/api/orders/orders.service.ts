@@ -1,7 +1,10 @@
-import { Order, User } from '@bina-dent-workspace';
+import { Order, OrderDetails, OrderStatus, User } from '@bina-dent-workspace';
 import { Injectable } from '@nestjs/common';
+import * as moment from 'moment';
 import { MailerService } from '../../shared/modules/mailer/mailer.service';
 import { PdfService } from '../../shared/services/pdf/pdf.service';
+import { WhatsappService } from '../../shared/whatsapp/whatsapp.service';
+import { HolidaysService } from '../holidays/holidays.service';
 import { UsersService } from '../users/users.service';
 import { FirestoreService } from './../../shared/firestore.service';
 import { AddMessage } from './dto/add-message.dto';
@@ -13,14 +16,18 @@ enum paymentStatus {
   PAID_PARTIALLY = 'paidPartially',
   PENDING = 'pending',
 }
+
 @Injectable()
 export class OrdersService {
   constructor(
     private firestoreService: FirestoreService,
     private mailerService: MailerService,
     private pdfService: PdfService,
-    private userService: UsersService
+    private userService: UsersService,
+    private whatsappService: WhatsappService,
+    private holidaysService: HolidaysService
   ) {}
+
   async create(createOrderDto: Order, cookie: string) {
     console.log('init create log');
     const orderResponse = await this.firestoreService.createOrder(
@@ -106,7 +113,7 @@ export class OrdersService {
         emailAddress: user.email,
         emailSubject: `הזמנה מס׳ ${data.order}`,
         emailContent: `
-        הזמנה מס׳ ${data.order} ��עדכנה לסטטוס ${data.status} 
+        הזמנה מס׳ ${data.order} עדכנה לסטטוס ${data.status} 
         ותסופק עד 7 ימי עבודה 
         `,
       });
@@ -173,5 +180,119 @@ export class OrdersService {
 
   async updateField(data: any) {
     return await this.firestoreService.updateField(data);
+  }
+
+  async sendWhatsappMessage(data: any) {
+    return await this.whatsappService.sendMessage(data.to, data.order);
+  }
+
+  async updateOrderStatusWhatsapp() {
+    const orders = (await this.firestoreService.getFilteredOrders()) as Order[];
+    for (const order of orders) {
+      // If the order is rejected, do nothing
+      if (order.status === OrderStatus.REJECTED) {
+        continue;
+      }
+
+      // Calculate the business days
+      const businessDays = !order.creationDate
+        ? 500
+        : await this.calculateBusinessDays(order.creationDate);
+
+      console.log(businessDays);
+
+      // If business days is up to 2, do nothing
+      if (businessDays <= 2) {
+        continue;
+      }
+
+      // If business days is between 2-4 and status is not processing, update to processing
+      if (
+        businessDays > 2 &&
+        businessDays <= 4 &&
+        order.status !== OrderStatus.PROCESSING
+      ) {
+        const updateData: CreateOrderDto = {
+          ...order,
+          status: OrderStatus.PROCESSING,
+          orderDetails: order.orderDetails as OrderDetails,
+        };
+        console.log({ updateData });
+        await this.updateOrder(updateData);
+      }
+      // If business days is between 4-8 and status is not in progress, update to in progress
+      if (
+        businessDays > 4 &&
+        businessDays <= 8 &&
+        order.status !== OrderStatus.IN_PROGRESS
+      ) {
+        const updateData: CreateOrderDto = {
+          ...order,
+          status: OrderStatus.IN_PROGRESS,
+          orderDetails: order.orderDetails as OrderDetails,
+        };
+        console.log({ updateData });
+        await this.updateOrder(updateData);
+      }
+
+      // If business days is more than 7, send WhatsApp message
+      if (businessDays >= 10 && order.status !== OrderStatus.COMPLETE) {
+        const updateData: CreateOrderDto = {
+          ...order,
+          status: OrderStatus.COMPLETE,
+          orderDetails: order.orderDetails as OrderDetails,
+        };
+        await this.updateOrder(updateData);
+      }
+
+      // Send WhatsApp message
+      const user = await this.userService.findOne(order.userId);
+      await this.sendWhatsappMessage({
+        order: { ...order, status: order.status },
+        to: user.phoneNumber,
+      });
+    }
+    console.log({ orders });
+  }
+
+  private async calculateBusinessDays(creationDate: number): Promise<number> {
+    const startDate = moment.default(creationDate).startOf('day');
+    const endDate = moment.default().startOf('day');
+    let businessDays = 0;
+
+    // Get all holidays for the relevant years
+    const startYear = startDate.year();
+    const endYear = endDate.year();
+    const holidayDates = new Set<string>();
+
+    // Get holidays for each year in the range
+    for (let year = startYear; year <= endYear; year++) {
+      const yearHolidays = await this.holidaysService.getIsraeliHolidays(year);
+      yearHolidays.forEach((holiday) => holidayDates.add(holiday.date));
+    }
+
+    const currentDate = startDate.clone();
+    while (currentDate.isSameOrBefore(endDate)) {
+      // Skip Fridays (5), Saturdays (6), and holidays
+      const dayOfWeek = currentDate.day();
+      const formattedDate = currentDate.format('YYYY-MM-DD');
+
+      if (
+        dayOfWeek !== 5 &&
+        dayOfWeek !== 6 &&
+        !holidayDates.has(formattedDate)
+      ) {
+        businessDays++;
+      }
+
+      currentDate.add(1, 'days');
+    }
+
+    return businessDays;
+  }
+
+  async getExpenses(user: string) {
+    const expenses = await this.firestoreService.getExpenses(user);
+    return expenses;
   }
 }

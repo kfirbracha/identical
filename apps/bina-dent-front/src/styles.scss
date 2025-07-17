@@ -12,3 +12,45 @@ body {
     margin: 0;
     font-family: Roboto, "Helvetica Neue", sans-serif;
 }
+
+::ng-deep .mdc-data-table__cell {
+    color: #fff;
+}
+
+::ng-deep .mat-mdc-header-cell {
+    color: #fff;
+}
+
+.mat-mdc-menu-content {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 30%, #0f3460 100%);
+
+}
+
+::ng-deep .mat-mdc-menu-content {
+
+    color: #fff !important;
+
+    &>* {
+        color: #fff !important;
+
+        &>* {
+            color: #fff !important;
+        }
+    }
+}
+
+::ng-deep .mat-mdc-menu-item {
+    color: #fff !important;
+
+    &>* {
+        color: #fff !important;
+    }
+}
+
+::ng-deep .mat-mdc-header-cell {
+    color: #fff !important;
+}
+
+::ng-deep .mat-mdc-cell {
+    color: #fff !important;
+}

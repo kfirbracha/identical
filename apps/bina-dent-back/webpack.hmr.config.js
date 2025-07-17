@@ -4,6 +4,8 @@ const { NxWebpackPlugin, composePlugins, withNx } = require('@nx/webpack');
 const { join } = require('path');
 const skipTypeChecking = false;
 const { RunScriptWebpackPlugin } = require('run-script-webpack-plugin');
+const TsconfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
+
 module.exports = composePlugins(withNx({ skipTypeChecking }), (config) => {
   console.log('Output path:', join(__dirname, '../dist/bina-dent-back'));
   console.log('Output filename:', 'main.js');
@@ -48,6 +50,14 @@ module.exports = composePlugins(withNx({ skipTypeChecking }), (config) => {
         signal: true,
       }),
     ],
+    resolve: {
+      extensions: ['.ts', '.js'],
+      plugins: [
+        new TsconfigPathsPlugin({
+          configFile: join(__dirname, '../../tsconfig.base.json'),
+        }),
+      ],
+    },
   };
 });
 

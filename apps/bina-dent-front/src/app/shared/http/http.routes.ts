@@ -21,4 +21,8 @@ export enum httpRoutes {
   ISRAELI_HOLIDAYS_WITH_WEEKENDS = 'api/holidays/israeli-with-weekends',
   ADD_BALANCE = 'users/add-balance',
   LOGOUT = 'auth/logout',
+  REGISTER = 'auth/register',
+  GET_USER_BY_EMAIL = 'users/get-user-by-email',
+  CANCEL_SUBSCRIPTION = 'users/cancel-subscription',
+  GET_EXPENSES = 'orders/get-expenses',
 }

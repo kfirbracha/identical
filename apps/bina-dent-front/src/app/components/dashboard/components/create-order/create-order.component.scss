@@ -2,7 +2,7 @@
 
 :host {
   display: block;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 30%, #0f3460 100%);
   min-height: 100vh;
 
   .form-fields-container {
@@ -211,24 +211,42 @@
 }
 
 .neon-effect {
-  background: linear-gradient(90deg, #1e3c72 0%, #2a5298 100%);
-  color: #fff !important;
+  background: linear-gradient(45deg, #4a90e2, #5cb3ff);
+  color: white !important;
   border: none;
+  position: relative;
+  overflow: hidden;
   border-radius: 12px;
-  box-shadow: 0 0 8px 2px #2a5298, 0 0 24px 4px #1e3c72;
   font-weight: 700;
-  font-size: 1.1rem;
-  padding: 0.75rem 2rem;
-  transition: box-shadow 0.2s;
-}
+  // font-size: 1.1rem;
+  padding: 0.75rem 1.5rem;
+  box-shadow: 0 0 8px 2px #2a5298, 0 0 24px 4px #1e3c72;
+  transition: all 0.3s ease;
 
-.neon-effect:hover,
-.neon-effect:focus {
-  box-shadow: 0 0 16px 4px #2a5298, 0 0 32px 8px #1e3c72;
+  &::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transform: rotate(45deg);
+    transition: all 0.3s ease;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 15px rgba(74, 144, 226, 0.5);
+
+    &::before {
+      left: 100%;
+    }
+  }
 }
 
 .glass-card {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.18) 100%);
+  background: rgba(255, 255, 255, 0.5);
   border-radius: 24px;
   box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
   border: 1.5px solid rgba(255, 255, 255, 0.45);
@@ -241,6 +259,7 @@
 
   @media screen and (max-width: 768px) {
     padding: 16px;
+    background: rgba(255, 255, 255, 0.5);
   }
 }
 

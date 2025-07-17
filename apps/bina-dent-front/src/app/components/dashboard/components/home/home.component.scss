@@ -4,6 +4,7 @@
   .dashboard-wrapper {
     min-height: 100vh;
     background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+
     padding: 20px;
     position: relative;
     overflow: hidden;
@@ -327,5 +328,102 @@
     input {
       color: #4a90e2;
     }
+  }
+
+  .balance-progress-bar-container {
+    width: 100%;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 5px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+
+  .balance-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #4a90e2, #5cb3ff);
+    transition: width 0.3s;
+    border-radius: 5px 0 0 5px;
+  }
+
+  .balance-spinner-container {
+    position: relative;
+    display: inline-block;
+
+  }
+
+  .balance-spinner-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #4a90e2;
+    pointer-events: none;
+  }
+
+  ::ng-deep mat-progress-spinner {
+    width: 240px !important;
+    height: 240px !important;
+  }
+
+  .balance-spinner-container.futuristic {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    // width: 180px;
+    // height: 180px;
+    margin: auto;
+
+    .futuristic-spinner {
+      filter: drop-shadow(0 0 10px #00fff7) drop-shadow(0 0 20px #00fff7);
+      // Add more neon/glow effects as desired
+    }
+
+    ::ng-deep .mat-mdc-progress-spinner .mdc-circular-progress__determinate-circle,
+    ::ng-deep .mat-mdc-progress-spinner .mdc-circular-progress__indeterminate-circle-graphic {
+      stroke: #00fff7 !important;
+    }
+
+    .balance-spinner-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #00fff7;
+      font-size: 1.5rem;
+      font-weight: bold;
+      text-shadow: 0 0 8px #00fff7, 0 0 16px #00fff7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+
+      .currency {
+        font-size: 1rem;
+        opacity: 0.7;
+      }
+    }
+  }
+
+  .paypal-info-link {
+    color: #4a90e2;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 0.8rem;
+    margin-top: 10px;
+    display: inline-block;
+    text-align: right;
+    direction: rtl;
+  }
+
+  .expenses-diagram-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 20px;
   }
 }

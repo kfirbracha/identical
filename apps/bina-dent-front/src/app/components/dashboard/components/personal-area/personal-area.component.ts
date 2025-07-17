@@ -48,15 +48,27 @@ export class PersonalAreaComponent {
   isPayDisabled = signal(false);
   paypalPayAmount = 0;
   paypalPaymentWindow = signal(false);
+  paypalInfo = signal(false);
+  openPaypalInfo() {
+    this.paypalInfo.set(!this.paypalInfo());
+  }
   onPayWithPaypal() {
     paypal
       .Buttons({
         createOrder: (data: any, actions: any) => {
+          const basePrice = this.paypalPayAmount; // Your original price
+          const fixedFee = 0.49;
+          const percentageFee = 0.0349;
+          const adjustedAmount = (
+            (basePrice + fixedFee) /
+            (1 - percentageFee)
+          ).toFixed(2);
+
           return actions.order.create({
             purchase_units: [
               {
                 amount: {
-                  value: this.paypalPayAmount.toString(), // Set your amount
+                  value: adjustedAmount, // Set your amount
                 },
               },
             ],
@@ -132,6 +144,19 @@ export class PersonalAreaComponent {
         if (res.success) {
           console.log({ res });
         }
+        window.location.reload();
+      });
+  }
+  handleCancelSubscription() {
+    console.log('USER IS ::::', this.user);
+
+    this.http
+      .post(httpRoutes.CANCEL_SUBSCRIPTION, {
+        ...this.user,
+      })
+      .subscribe((res: any) => {
+        console.log({ res });
+        this.authService.logout();
         window.location.reload();
       });
   }

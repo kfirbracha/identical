@@ -3,6 +3,7 @@ export interface User {
   id: string;
   name: string;
   role: string;
+  phoneNumber: string;
   balance?: number;
   balanceArray?: {
     date: string;
@@ -19,6 +20,8 @@ export interface User {
   isActive?: boolean;
   clientId?: string;
   clientName?: string;
+  subscriptionId?: string;
+  adminIsActive?: boolean;
 }
 
 export enum UserEnum {

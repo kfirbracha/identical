@@ -4,6 +4,7 @@ export enum OrderStatus {
   CANCELLED = 'cancelled',
   PROCESSING = 'processing',
   REJECTED = 'rejected',
+  IN_PROGRESS = 'inProgress',
 }
 
 export enum OrderPaymentStatus {

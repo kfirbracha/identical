@@ -4,5 +4,26 @@
 
   .title {
     text-align: center;
+    color: #fff;
   }
+}
+
+.glass-card {
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.10) 100%);
+  border-radius: 24px;
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.25);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  padding: 2.5rem 2rem;
+  margin: 2rem auto;
+  width: 100%;
+  max-width: 600px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.card-content-container {
+  color: #fff;
+  font-size: 1.1rem;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  padding: 1rem 0;
 }

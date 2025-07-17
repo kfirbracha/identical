@@ -16,6 +16,13 @@
     width: 100%;
   }
 
+  .top-container {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    width: 100%;
+  }
+
   .glass-effect {
     padding: 0px;
     border-radius: 16px;

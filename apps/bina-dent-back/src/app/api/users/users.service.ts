@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { FirestoreService } from '../../shared/firestore.service';
 import { MailerService } from '../../shared/modules/mailer/mailer.service';
+import { PaypalService } from '../../shared/services/paypal/paypal.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserBalanceDto } from './dto/update-user-balance.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -9,7 +10,8 @@ import { UpdateUserDto } from './dto/update-user.dto';
 export class UsersService {
   constructor(
     private firestoreService: FirestoreService,
-    private mailService: MailerService
+    private mailService: MailerService,
+    private paypalService: PaypalService
   ) {}
   async create(createUserDto: CreateUserDto) {
     return await this.firestoreService.createUser(createUserDto);
@@ -32,6 +34,15 @@ export class UsersService {
   }
 
   async updateUserData(data: any) {
+    if (data.subscriptionId) {
+      const subscription = await this.paypalService.getSubscription(data);
+      console.log('subscription', subscription);
+      if (subscription.status === 'ACTIVE') {
+        data.isActive = true;
+      } else {
+        data.isActive = false;
+      }
+    }
     return await this.firestoreService.updateUser(data.id, data);
   }
 
@@ -62,5 +73,17 @@ export class UsersService {
 
   async addBalance(userId: string, amount: number) {
     return await this.firestoreService.addBalance(userId, amount);
+  }
+
+  async getUserByEmail(email: string) {
+    return await this.firestoreService.getUserByEmail(email);
+  }
+
+  async cancelSubscription(data: any) {
+    const subscriptionCancel = await this.paypalService.cancelSubscription(
+      data
+    );
+    console.log(subscriptionCancel);
+    this.firestoreService.updateUser(data.id, { isActive: false });
   }
 }

@@ -69,8 +69,12 @@
     .user-form {
         width: 100%;
         max-width: 700px;
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        width: 100%;
+        // display: grid;
+        // grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
         gap: 1rem;
         margin-bottom: 2rem;
         background: none;
@@ -132,14 +136,25 @@
 
         mat-form-field {
             @extend .glass-input;
+            flex: auto !important;
+            width: 48%;
         }
 
         .balance-info {
-            grid-column: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            // grid-column: 1 / -1;
             margin-bottom: 1rem;
             color: #fff;
             font-weight: 600;
             font-size: 1.1rem;
+            width: 100%;
+
+            &>button {
+                width: 50%;
+            }
         }
 
         @media screen and (max-width: 768px) {
@@ -403,4 +418,14 @@ mat-form-field.glass-input,
     input {
         color: #4a90e2;
     }
+
+    ::ng-deep .mat-mdc-select-value {
+        color: #4a90e2 !important;
+    }
+
+    ::ng-deep .mat-mdc-select-arrow {
+        color: #4a90e2 !important;
+    }
+
+
 }

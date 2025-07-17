@@ -9,35 +9,19 @@ export interface Holiday {
 
 @Injectable()
 export class HolidaysService {
-  private flags: any;
-  private HebrewCalendar: any;
-  private Location: any;
-  private moduleLoaded = false;
-
-  private async loadModule() {
-    if (!this.moduleLoaded) {
-      const hebcal = await import('@hebcal/core');
-      this.flags = hebcal.flags;
-      this.HebrewCalendar = hebcal.HebrewCalendar;
-      this.Location = hebcal.Location;
-      this.moduleLoaded = true;
-    }
-  }
-
   /**
    * Get Israeli holidays for a specific year
    * @param year The year to get holidays for
    * @returns Array of holiday objects with name, date and description
    */
   async getIsraeliHolidays(year: number): Promise<Holiday[]> {
-    await this.loadModule();
     const holidays: Holiday[] = [];
 
-    // Get Jewish holidays using Hebcal
-    await this.addJewishHolidays(holidays, year);
+    // Add Jewish holidays
+    this.addJewishHolidays(holidays, year);
 
     // Add Israeli national holidays
-    await this.addIsraeliNationalHolidays(holidays, year);
+    this.addIsraeliNationalHolidays(holidays, year);
 
     // Sort holidays by date
     holidays.sort(
@@ -48,129 +32,122 @@ export class HolidaysService {
   }
 
   /**
-   * Add Israeli national holidays not directly tied to the Jewish calendar
+   * Add Jewish holidays
    */
-  private async addIsraeliNationalHolidays(
-    holidays: Holiday[],
-    year: number
-  ): Promise<void> {
-    // Try to get more accurate dates for national holidays that follow the Hebrew calendar
-    try {
-      // Independence Day (Yom Ha'atzmaut) - 5th of Iyar in the Hebrew calendar
-      // Unless that would be Shabbat, in which case it's moved to 4th or 6th of Iyar
-      const independenceDay = await this.getHebrewDateBasedHoliday(
-        year,
-        'independence'
-      );
-      if (independenceDay) {
-        holidays.push({
-          name: "Yom Ha'atzmaut (Independence Day)",
-          date: this.formatDate(independenceDay),
-          description: 'Israeli Independence Day',
-        });
-      }
+  private addJewishHolidays(holidays: Holiday[], year: number): void {
+    // Rosh Hashanah (Jewish New Year) - 1st of Tishrei
+    holidays.push({
+      name: 'Rosh Hashanah (Jewish New Year)',
+      date: this.getHebrewDate(year, 7, 1), // Tishrei
+      description: 'Jewish New Year',
+    });
 
-      // Memorial Day (Yom Hazikaron) - day before Independence Day
-      const memorialDay = await this.getHebrewDateBasedHoliday(
-        year,
-        'memorial'
-      );
-      if (memorialDay) {
-        holidays.push({
-          name: 'Yom Hazikaron (Memorial Day)',
-          date: this.formatDate(memorialDay),
-          description: 'Israeli Memorial Day',
-        });
-      }
+    // Yom Kippur - 10th of Tishrei
+    holidays.push({
+      name: 'Yom Kippur (Day of Atonement)',
+      date: this.getHebrewDate(year, 7, 10), // Tishrei
+      description: 'Day of Atonement',
+    });
 
-      // Holocaust Remembrance Day (Yom HaShoah) - 27th of Nisan
-      // Unless that would be Friday, in which case it's moved to Thursday
-      const holocaustDay = await this.getHebrewDateBasedHoliday(
-        year,
-        'holocaust'
-      );
-      if (holocaustDay) {
-        holidays.push({
-          name: 'Yom HaShoah (Holocaust Remembrance Day)',
-          date: this.formatDate(holocaustDay),
-          description: 'Holocaust Remembrance Day',
-        });
-      }
-    } catch (error) {
-      console.error('Error calculating national holidays', error);
-      // Fallback to approximate dates if calculation fails
-      holidays.push({
-        name: "Yom Ha'atzmaut (Independence Day)",
-        date: `${year}-05-14`,
-        description: 'Israeli Independence Day',
-      });
-      holidays.push({
-        name: 'Yom Hazikaron (Memorial Day)',
-        date: `${year}-05-13`,
-        description: 'Israeli Memorial Day',
-      });
-      holidays.push({
-        name: 'Yom HaShoah (Holocaust Remembrance Day)',
-        date: `${year}-04-18`,
-        description: 'Holocaust Remembrance Day',
-      });
-    }
+    // Sukkot - 15th of Tishrei
+    holidays.push({
+      name: 'Sukkot (Feast of Tabernacles)',
+      date: this.getHebrewDate(year, 7, 15), // Tishrei
+      description: 'Feast of Tabernacles',
+    });
+
+    // Simchat Torah - 22nd of Tishrei
+    holidays.push({
+      name: 'Simchat Torah',
+      date: this.getHebrewDate(year, 7, 22), // Tishrei
+      description: 'Celebration of the Torah',
+    });
+
+    // Hanukkah - 25th of Kislev
+    holidays.push({
+      name: 'Hanukkah (Festival of Lights)',
+      date: this.getHebrewDate(year, 9, 25), // Kislev
+      description: 'Festival of Lights',
+    });
+
+    // Purim - 14th of Adar
+    holidays.push({
+      name: 'Purim',
+      date: this.getHebrewDate(year, 12, 14), // Adar
+      description: 'Feast of Lots',
+    });
+
+    // Passover - 15th of Nisan
+    holidays.push({
+      name: 'Pesach (Passover)',
+      date: this.getHebrewDate(year, 1, 15), // Nisan
+      description: 'Passover',
+    });
+
+    // Shavuot - 6th of Sivan
+    holidays.push({
+      name: 'Shavuot (Feast of Weeks)',
+      date: this.getHebrewDate(year, 3, 6), // Sivan
+      description: 'Feast of Weeks',
+    });
   }
 
   /**
-   * Add Jewish holidays using the Hebcal library
-   * @param holidays Array to add holidays to
-   * @param year Civil year to get holidays for
+   * Add Israeli national holidays
    */
-  private async addJewishHolidays(
-    holidays: Holiday[],
-    year: number
-  ): Promise<void> {
-    await this.loadModule();
-    try {
-      // Create options for Hebcal
-      const options = {
-        year: year,
-        isHebrewYear: false, // Using Gregorian year
-        month: undefined, // Get holidays for all months - use undefined instead of null
-        sedrot: false, // Don't include Torah portions
-        candlelighting: false, // Don't include candle lighting times
-        location: this.Location.lookup('Jerusalem'), // Use Jerusalem for Israel
-        il: true, // Use Israeli holiday schedule (affects some holidays)
-        yomKippurKatan: false,
-        omer: false,
-        molad: false,
-        ashkenazi: false, // Use standard pronunciation
-      };
+  private addIsraeliNationalHolidays(holidays: Holiday[], year: number): void {
+    // Independence Day (Yom Ha'atzmaut) - 5th of Iyar
+    holidays.push({
+      name: "Yom Ha'atzmaut (Independence Day)",
+      date: this.getHebrewDate(year, 2, 5), // Iyar
+      description: 'Israeli Independence Day',
+    });
 
-      // Get events from Hebcal
-      const events = this.HebrewCalendar.calendar(options);
+    // Memorial Day (Yom Hazikaron) - 4th of Iyar
+    holidays.push({
+      name: 'Yom Hazikaron (Memorial Day)',
+      date: this.getHebrewDate(year, 2, 4), // Iyar
+      description: 'Israeli Memorial Day',
+    });
 
-      // Filter for holidays and convert to our format
-      for (const ev of events) {
-        // Check if it's a holiday
-        if (
-          ev.getFlags() & this.flags.CHAG ||
-          ev.getFlags() & this.flags.YOM_TOV_ENDS ||
-          ev.getFlags() & this.flags.MAJOR_FAST
-        ) {
-          const date = ev.getDate().greg();
+    // Holocaust Remembrance Day (Yom HaShoah) - 27th of Nisan
+    holidays.push({
+      name: 'Yom HaShoah (Holocaust Remembrance Day)',
+      date: this.getHebrewDate(year, 1, 27), // Nisan
+      description: 'Holocaust Remembrance Day',
+    });
+  }
 
-          // Skip Shabbat as a separate holiday since it's a weekly occurrence
-          if (ev.getDesc() === 'Shabbat') continue;
+  /**
+   * Convert Hebrew date to Gregorian date
+   * This is a simplified version that uses fixed offsets for demonstration
+   * In a production environment, you would want to use a proper Hebrew calendar conversion
+   */
+  private getHebrewDate(year: number, month: number, day: number): string {
+    // Simplified mapping of Hebrew months to Gregorian months
+    const monthMapping: { [key: number]: number } = {
+      1: 3, // Nisan -> March
+      2: 4, // Iyar -> April
+      3: 5, // Sivan -> May
+      4: 6, // Tammuz -> June
+      5: 7, // Av -> July
+      6: 8, // Elul -> August
+      7: 9, // Tishrei -> September
+      8: 10, // Cheshvan -> October
+      9: 11, // Kislev -> November
+      10: 12, // Tevet -> December
+      11: 1, // Shevat -> January
+      12: 2, // Adar -> February
+    };
 
-          holidays.push({
-            name: ev.render(),
-            date: this.formatDate(date),
-            description: ev.getDesc(),
-          });
-        }
-      }
-    } catch (error) {
-      console.error('Error calculating Jewish holidays', error);
-      // Fallback to basic holidays if calculation fails
-      this.addBasicJewishHolidays(holidays, year);
-    }
+    // Get the corresponding Gregorian month
+    const gregMonth = monthMapping[month] || 1;
+
+    // Create a date object
+    const date = new Date(year, gregMonth - 1, day);
+
+    // Format the date as YYYY-MM-DD
+    return this.formatDate(date);
   }
 
   /**
@@ -181,117 +158,5 @@ export class HolidaysService {
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
     const day = date.getDate().toString().padStart(2, '0');
     return `${year}-${month}-${day}`;
-  }
-
-  /**
-   * Get a specific Israeli holiday that's based on the Hebrew calendar
-   */
-  private async getHebrewDateBasedHoliday(
-    year: number,
-    holidayType: string
-  ): Promise<Date | null> {
-    await this.loadModule();
-    try {
-      const events = this.HebrewCalendar.calendar({
-        year: year,
-        isHebrewYear: false,
-        il: true, // Use Israeli holiday schedule
-      });
-
-      let targetEvent = null;
-
-      for (const ev of events) {
-        // Find the specific holiday
-        if (
-          holidayType === 'independence' &&
-          ev.getDesc() === "Yom HaAtzma'ut"
-        ) {
-          targetEvent = ev;
-          break;
-        } else if (
-          holidayType === 'memorial' &&
-          ev.getDesc() === 'Yom HaZikaron'
-        ) {
-          targetEvent = ev;
-          break;
-        } else if (
-          holidayType === 'holocaust' &&
-          ev.getDesc() === 'Yom HaShoah'
-        ) {
-          targetEvent = ev;
-          break;
-        }
-      }
-
-      if (targetEvent) {
-        return targetEvent.getDate().greg();
-      }
-
-      return null;
-    } catch (error) {
-      console.error(`Error calculating ${holidayType} day`, error);
-      return null;
-    }
-  }
-
-  /**
-   * Fallback method for basic Jewish holidays if Hebcal fails
-   */
-  private addBasicJewishHolidays(holidays: Holiday[], year: number): void {
-    // Rosh Hashanah (Jewish New Year) - typically September/October
-    holidays.push({
-      name: 'Rosh Hashanah (Jewish New Year)',
-      date: `${year}-09-15`, // Approximate
-      description: 'Jewish New Year',
-    });
-
-    // Yom Kippur - 10 days after Rosh Hashanah
-    holidays.push({
-      name: 'Yom Kippur (Day of Atonement)',
-      date: `${year}-09-25`, // Approximate
-      description: 'Day of Atonement',
-    });
-
-    // Sukkot
-    holidays.push({
-      name: 'Sukkot (Feast of Tabernacles)',
-      date: `${year}-09-30`, // Approximate
-      description: 'Feast of Tabernacles',
-    });
-
-    // Simchat Torah
-    holidays.push({
-      name: 'Simchat Torah',
-      date: `${year}-10-09`, // Approximate
-      description: 'Celebration of the Torah',
-    });
-
-    // Hanukkah
-    holidays.push({
-      name: 'Hanukkah (Festival of Lights)',
-      date: `${year}-12-15`, // Approximate
-      description: 'Festival of Lights',
-    });
-
-    // Purim
-    holidays.push({
-      name: 'Purim',
-      date: `${year}-03-14`, // Approximate
-      description: 'Feast of Lots',
-    });
-
-    // Passover
-    holidays.push({
-      name: 'Pesach (Passover)',
-      date: `${year}-04-15`, // Approximate
-      description: 'Passover',
-    });
-
-    // Shavuot
-    holidays.push({
-      name: 'Shavuot (Feast of Weeks)',
-      date: `${year}-05-25`, // Approximate
-      description: 'Feast of Weeks',
-    });
   }
 }

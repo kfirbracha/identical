@@ -1,17 +1,42 @@
 @if (dataSource.data) {
 <div class="orders-status-wrapper">
-  <div class="orders-status-container">
-    <div class="search-container glass-effect">
-      <mat-icon class="search-icon" tabindex="0">search</mat-icon>
+  <div class="top-container">
+    <div class="datepicker-container">
+      <div class="padding-container">
+        <mat-form-field appearance="outline" class="glass-input">
+          <input
+            matInput
+            [matDatepicker]="picker"
+            placeholder="בחר חודש להצגה"
+            [formControl]="date"
+            readonly
+          />
+          <mat-datepicker-toggle
+            matSuffix
+            [for]="picker"
+          ></mat-datepicker-toggle>
+          <mat-datepicker
+            #picker
+            startView="multi-year"
+            (monthSelected)="setMonthAndYear($event, picker)"
+            panelClass="month-picker"
+          ></mat-datepicker>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="search-container">
       <mat-form-field appearance="outline" class="glass-input">
-        <mat-label>חיפוש</mat-label>
+        <mat-label>חיפוש לפי מספר עבודה</mat-label>
         <input
           matInput
           (keyup)="applyFilter($event)"
-          placeholder="הזן טקסט לחיפוש"
+          placeholder="Enter ticket number"
         />
+        <mat-icon matSuffix>search</mat-icon>
       </mat-form-field>
     </div>
+  </div>
+  <div class="orders-status-container">
     <div class="section-header">
       <mat-icon class="section-icon">bar_chart</mat-icon>
       <h2>סטטוס תשלומים</h2>

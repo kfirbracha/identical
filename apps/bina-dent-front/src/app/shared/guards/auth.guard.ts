@@ -19,8 +19,12 @@ export const authGuard: CanActivateFn = async (route, state) => {
 
   if (!getAuth) {
     router.navigate(['/auth']);
-  } else {
+  } else if (getAuth.isActive || getAuth.adminIsActive) {
     authService.user.set(getAuth);
+    authService.currentSessionUserBalance.set(getAuth.balance!);
+  } else {
+    authService.logout();
+    router.navigate(['/auth']);
   }
   return !!getAuth;
 };

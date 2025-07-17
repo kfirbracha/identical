@@ -1,0 +1,21 @@
+<div class="subscribe-root">
+  <div class="subscribe-card">
+    <h2 class="subscribe-title">Subscribe to BinaDent</h2>
+    <p class="subscribe-desc">
+      Get full access to the system by subscribing. Secure payment via PayPal.
+    </p>
+    <div class="subscribe-price">
+      <span class="price-amount">{{ 2000.0 | currency : 'ILS' }}</span>
+      <span class="price-period">/ month</span>
+    </div>
+    <div class="paypal-btn-wrapper">
+      <div id="paypal-button-container"></div>
+    </div>
+    <div *ngIf="paymentSuccess()" class="subscribe-success">
+      <p>Payment successful! Thank you for subscribing.</p>
+    </div>
+    <div *ngIf="paymentError()" class="subscribe-error">
+      <p>There was an error processing your payment. Please try again.</p>
+    </div>
+  </div>
+</div>
