@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, NgZone, inject, signal } from '@angular/core';
 
 @Injectable({
   providedIn: 'root',
@@ -8,6 +8,8 @@ export class PwaService {
   public canInstall = signal(false);
   public isInstalled = signal(false);
 
+  private readonly ngZone = inject(NgZone);
+
   constructor() {
     this.initializePwa();
   }
@@ -15,28 +17,32 @@ export class PwaService {
   private initializePwa() {
     // Listen for the beforeinstallprompt event
     window.addEventListener('beforeinstallprompt', (e) => {
-      // Prevent the mini-infobar from appearing on mobile
-      e.preventDefault();
-      // Stash the event so it can be triggered later
-      this.deferredPrompt = e;
-      // Update UI to notify the user they can install the PWA
-      this.canInstall.set(true);
+      this.ngZone.run(() => {
+        // Prevent the mini-infobar from appearing on mobile
+        e.preventDefault();
+        // Stash the event so it can be triggered later
+        this.deferredPrompt = e;
+        // Update UI to notify the user they can install the PWA
+        this.canInstall.set(true);
+      });
     });
 
     // Listen for the appinstalled event
     window.addEventListener('appinstalled', () => {
-      // Hide the app-provided install promotion
-      this.canInstall.set(false);
-      this.isInstalled.set(true);
-      // Clear the deferredPrompt so it can be garbage collected
-      this.deferredPrompt = null;
-      // Optionally, send analytics event to track successful installs
-      console.log('PWA was installed');
+      this.ngZone.run(() => {
+        // Hide the app-provided install promotion
+        this.canInstall.set(false);
+        this.isInstalled.set(true);
+        // Clear the deferredPrompt so it can be garbage collected
+        this.deferredPrompt = null;
+        // Optionally, send analytics event to track successful installs
+        console.log('PWA was installed');
+      });
     });
 
     // Check if the app is already installed
     if (window.matchMedia('(display-mode: standalone)').matches) {
-      this.isInstalled.set(true);
+      this.ngZone.run(() => this.isInstalled.set(true));
     }
   }
 
