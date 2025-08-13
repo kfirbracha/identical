@@ -9,7 +9,8 @@ export class AiAgentService {
   constructor(private readonly firestoreService: FirestoreService) {
     this.openai = new OpenAI({
       //   apiKey: process.env.OPENAI_API_KEY,
-      apiKey: '',
+      apiKey:
+        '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',
     });
   }
 
@@ -25,8 +26,11 @@ export class AiAgentService {
       userId
     );
     // Prepare context for OpenAI
-    const context = `מידע על המשתמש: ${JSON.stringify(userData, null, 2)}
-מידע על ההזמנות: ${JSON.stringify(ordersByStatus, null, 2)}`;
+    const context = ` אתה איש שירות לקוחות של חברת identical , עלייך לספק ללקוח מידע על ההזמנות והתשלומים שלו בצורה מדוייקת וללא מחשבה מיותרת או הרחבה מיותרת.
+    מידע על המשתמש: ${JSON.stringify(userData, null, 2)}
+    מידע על ההזמנות: ${JSON.stringify(ordersByStatus, null, 2)}
+    
+    השאלה של הלקוח: ${question}`;
     // TODO: In the future, add global/company context here
 
     // Prepare the prompt for OpenAI

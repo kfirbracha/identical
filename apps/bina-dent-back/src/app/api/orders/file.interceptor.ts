@@ -100,7 +100,7 @@ export class FileInterceptor implements NestInterceptor {
         }
       );
 
-      busboy.on('field', (name, value) => {
+      busboy.on('field', (name: string, value: string) => {
         fields[name] = value;
       });
 
@@ -123,7 +123,7 @@ export class FileInterceptor implements NestInterceptor {
         resolve(next.handle());
       });
 
-      busboy.on('error', (err) => {
+      busboy.on('error', (err: any) => {
         reject(err);
       });
 

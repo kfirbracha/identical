@@ -4,23 +4,30 @@ import {
   ChangeDetectorRef,
   Component,
   inject,
+  OnInit,
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { User } from '@bina-dent-workspace';
-import { httpRoutes } from 'apps/bina-dent-front/src/app/shared/http/http.routes';
+import { httpRoutes } from '../../../../shared/http/http.routes';
 import { HttpService } from '../../../../shared/http/http.service';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
 import { PayPalScriptService } from '../../../../shared/services/paypal-script.service';
+import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { BalanceChargingHistoryComponent } from './balance-charging-history/balance-charging-history.component';
 import { BalancePaperHistoryComponent } from './balance-paper-history/balance-paper-history.component';
 import { LoadBalanceComponent } from './load-balance/load-balance.component';
 // import { httpRoutes } from 'apps/bina-dent-front/src/app/shared/http/http.routes';
-declare const paypal: any;
+declare const paypal: {
+  Buttons: (config: unknown) => {
+    render: (selector: string) => void;
+  };
+};
 @Component({
   selector: 'app-personal-area',
   standalone: true,
@@ -39,24 +46,49 @@ declare const paypal: any;
   styleUrl: './personal-area.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PersonalAreaComponent {
+export class PersonalAreaComponent implements OnInit {
   private http = inject(HttpService);
   private authService = inject(AuthService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   private paypalScriptService = inject(PayPalScriptService);
+  private activatedRoute = inject(ActivatedRoute);
+  private dialog = inject(MatDialog);
   isPayDisabled = signal(false);
   paypalPayAmount = 0;
   paypalPaymentWindow = signal(false);
   paypalInfo = signal(false);
+
+  onlyBalance = signal(false);
+  ngOnInit(): void {
+    this.activatedRoute.fragment.subscribe((fragment) => {
+      const isOnlyBalance = fragment === 'balance';
+      this.onlyBalance.set(isOnlyBalance);
+      if (isOnlyBalance) {
+        window.scrollTo({
+          top: document.body.scrollHeight,
+          behavior: 'smooth',
+        });
+      }
+    });
+  }
   openPaypalInfo() {
     this.paypalInfo.set(!this.paypalInfo());
   }
   onPayWithPaypal() {
     paypal
       .Buttons({
-        createOrder: (data: any, actions: any) => {
-          const basePrice = this.paypalPayAmount; // Your original price
+        createOrder: (
+          _data: unknown,
+          actions: {
+            order: {
+              create: (input: {
+                purchase_units: Array<{ amount: { value: string } }>;
+              }) => unknown;
+            };
+          }
+        ) => {
+          const basePrice = this.paypalPayAmount;
           const fixedFee = 0.49;
           const percentageFee = 0.0349;
           const adjustedAmount = (
@@ -68,24 +100,32 @@ export class PersonalAreaComponent {
             purchase_units: [
               {
                 amount: {
-                  value: adjustedAmount, // Set your amount
+                  value: adjustedAmount,
                 },
               },
             ],
           });
         },
-        onApprove: (data: any, actions: any) => {
-          return actions.order.capture().then((details: any) => {
+        onApprove: (
+          _data: unknown,
+          actions: {
+            order: {
+              capture: () => Promise<{
+                purchase_units: Array<{ amount: { value: string } }>;
+                payer?: { name?: { given_name?: string } };
+              }>;
+            };
+          }
+        ) => {
+          return actions.order.capture().then((details) => {
             this.isPayDisabled.set(false);
             this.paypalPaymentWindow.set(false);
-            // this.updateBalance(details.amount);
-            // alert('Transaction completed by ' + details.payer.name.given_name);
             console.log(details);
             console.log(details.purchase_units[0].amount.value);
             this.updateBalance(Number(details.purchase_units[0].amount.value));
           });
         },
-        onError: (err: any) => {
+        onError: (err: unknown) => {
           console.error('PayPal Checkout error:', err);
         },
       })
@@ -136,11 +176,14 @@ export class PersonalAreaComponent {
   }
   public updateBalance(amount: number) {
     this.http
-      .post(httpRoutes.ADD_BALANCE, {
-        userId: this.user.id,
-        amount: amount,
-      })
-      .subscribe((res: any) => {
+      .post<{ userId: string; amount: number }, { success: boolean }>(
+        httpRoutes.ADD_BALANCE,
+        {
+          userId: this.user.id,
+          amount: amount,
+        }
+      )
+      .subscribe((res) => {
         if (res.success) {
           console.log({ res });
         }
@@ -150,14 +193,26 @@ export class PersonalAreaComponent {
   handleCancelSubscription() {
     console.log('USER IS ::::', this.user);
 
-    this.http
-      .post(httpRoutes.CANCEL_SUBSCRIPTION, {
-        ...this.user,
-      })
-      .subscribe((res: any) => {
-        console.log({ res });
-        this.authService.logout();
-        window.location.reload();
-      });
+    this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        text: 'האם אתה בטוח שברצונך לבטל את המנוי?',
+        confirmButtonText: 'אישור',
+        cancelButtonText: 'ביטול',
+        buttonText: 'אישור',
+        buttonColor: 'red',
+
+        confirmButtonCallback: () => {
+          this.http
+            .post(httpRoutes.CANCEL_SUBSCRIPTION, {
+              ...this.user,
+            })
+            .subscribe((res: unknown) => {
+              console.log({ res });
+              this.authService.logout();
+              window.location.reload();
+            });
+        },
+      },
+    });
   }
 }

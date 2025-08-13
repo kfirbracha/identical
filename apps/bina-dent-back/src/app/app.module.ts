@@ -4,6 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AiAgentModule } from './api/ai-agent/ai-agent.module';
 import { AuthModule } from './api/auth/auth.module';
 import { HolidaysModule } from './api/holidays/holidays.module';
+import { ImageChatModule } from './api/image-chat/image-chat.module';
 import { OrdersModule } from './api/orders/orders.module';
 import { UsersModule } from './api/users/users.module';
 import { AppController } from './app.controller';
@@ -35,6 +36,7 @@ console.log(envFilePath);
     WhatsappModule,
     HolidaysModule,
     AiAgentModule,
+    ImageChatModule,
   ],
   controllers: [AppController],
   providers: [AppService, FirestoreService, PdfService, WhatsappModule],

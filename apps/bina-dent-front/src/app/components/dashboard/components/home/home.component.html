@@ -6,31 +6,41 @@
           <mat-icon class="card-icon">account_circle</mat-icon>
           סטטוס חשבון
         </mat-card-title>
+
+        <div class="iface-button-container">
+          <button (click)="startIface()" class="iface-circle-button">
+            <span class="iface-text">i-face</span>
+          </button>
+        </div>
       </mat-card-header>
 
       <mat-card-content>
         <div class="card-content-container">
           <div class="info-row">
-            <mat-icon>person</mat-icon>
+            <!-- <mat-icon>person</mat-icon> -->
             <div class="info-content">
-              <span class="bold">שם:</span>
+              <!-- <span class="bold">שם:</span> -->
               <span>{{ user.name }}</span>
+              <span>מספר לקוח: {{ user.clientId }}</span>
             </div>
           </div>
 
-          <div class="info-row">
+          <!-- <div class="info-row">
             <mat-icon>email</mat-icon>
             <div class="info-content">
               <span class="bold">אימייל:</span>
               <span>{{ user.email }}</span>
             </div>
-          </div>
+          </div> -->
 
-          <div class="info-row">
+          <div class="info-row no-divider">
             <mat-icon>account_balance_wallet</mat-icon>
             <div class="info-content">
               <span class="bold">יתרה:</span>
-              <div class="balance-spinner-container futuristic">
+              <div
+                (click)="handleBalanceClick()"
+                class="balance-spinner-container futuristic"
+              >
                 <mat-progress-spinner
                   [value]="BalancePercentege"
                   [diameter]="100"

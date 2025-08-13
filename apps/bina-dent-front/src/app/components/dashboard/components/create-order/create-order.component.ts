@@ -84,8 +84,8 @@ export class CreateOrderComponent implements OnInit {
       if (field.name === 'כתרים') {
         formGroup['כמות כתרים'] = [0];
       }
-      formGroup[field.name] = [this.route.snapshot.queryParams[field.name]] ?? [
-        '',
+      formGroup[field.name] = [
+        this.route.snapshot.queryParams[field.name] ?? '',
       ];
     });
 
@@ -134,9 +134,11 @@ export class CreateOrderComponent implements OnInit {
     event.preventDefault();
     event.stopPropagation();
     (event.target as HTMLElement).classList.remove('drag-over');
-
     const files = event.dataTransfer!.files;
-    if (files[0] && files[0].type.includes('image' || 'pdf')) {
+    if (
+      files[0] &&
+      (files[0].type.includes('image') || files[0].type.includes('pdf'))
+    ) {
       this.handleFile(files[0]);
     }
   }
@@ -291,28 +293,51 @@ export class CreateOrderComponent implements OnInit {
         acc = 0;
       }
 
+      console.log({ formFields: this.formFields });
+
       const formField = this.formFields?.find(
         (field) =>
           field.options?.findIndex((option) => {
-            console.log({ option, key: this.form?.value[key] });
+            if (key === 'אורטודנטיה/קשתיות') {
+              console.log({
+                option,
+                key: this.form?.value[key],
+                form: this.form?.value,
+              });
+            }
 
             return option.label === this.form?.value[key];
           }) !== -1
       );
-      console.log({ formField });
 
       if (!formField) {
         return acc;
       }
-      console.log({ formField, formKey: this.form?.value[key], key });
 
-      const option = formField?.options?.find((option) => {
-        console.log({ label: option.label, key: this.form?.value[key] });
-
+      let option = formField?.options?.find((option) => {
         return option.label === this.form?.value[key];
       })?.value;
 
-      console.log({ option });
+      if (key === 'אורטודנטיה/קשתיות') {
+        option = this.formFields
+          ?.find((field) => field.name === 'אורטודנטיה/קשתיות')
+          ?.options?.find((option) => {
+            return option.label === this.form?.value[key];
+          })?.value;
+        console.log({ option });
+        console.log(this.formFields);
+        console.log(this.form?.value);
+        console.log(this.form?.value[key]);
+        console.log(
+          this.formFields?.find((field) => field.name === 'אורטודנטיה/קשתיות')
+        );
+        console.log(
+          this.formFields?.find((field) => field.name === 'אורטודנטיה/קשתיות')
+            ?.options
+        );
+        console.log({ option });
+        console.log(formField);
+      }
 
       if (formField && option) {
         console.log({ option, formField, acc });

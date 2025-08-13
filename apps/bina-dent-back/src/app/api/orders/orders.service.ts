@@ -295,4 +295,9 @@ export class OrdersService {
     const expenses = await this.firestoreService.getExpenses(user);
     return expenses;
   }
+
+  async getAllExpensesHistory(user: string) {
+    const expenses = await this.firestoreService.getAllExpensesHistory(user);
+    return expenses;
+  }
 }

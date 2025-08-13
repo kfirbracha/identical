@@ -9,6 +9,7 @@ import { User } from '@bina-dent-workspace';
 import { AuthService } from '../../shared/services/auth/auth.service';
 import { LocalstorageService } from './../../shared/services/localstorage/localstorage.service';
 import { DashboardService } from './dashboard.service';
+
 @Component({
   selector: 'app-dashboard',
   standalone: true,
@@ -44,8 +45,16 @@ export class DashboardComponent {
     this.router.navigate(['/dashboard/clients']);
   }
 
+  handleImageChatAdminClick() {
+    this.router.navigate(['/dashboard/image-chat-admin']);
+  }
+
   handleOrdersClick() {
     this.router.navigate(['/dashboard/orders-status']);
+  }
+
+  handleExpensesHistoryClick() {
+    this.router.navigate(['/dashboard/expenses-history']);
   }
 
   handlerAllOrdersClick() {
@@ -60,6 +69,18 @@ export class DashboardComponent {
 
   redirectToDashboard() {
     this.router.navigate(['/dashboard']);
+  }
+
+  handleImageChatClick() {
+    this.router.navigate(['/image-chat']);
+  }
+
+  handleImageChatClientClick() {
+    this.router.navigate(['/dashboard/image-chat-client']);
+  }
+
+  handleAiAgentClick() {
+    this.router.navigate(['/dashboard/ai-agent']);
   }
 
   handleLogoutClick() {

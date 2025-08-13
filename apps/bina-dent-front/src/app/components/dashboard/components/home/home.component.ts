@@ -244,6 +244,11 @@ export class HomeComponent implements OnInit {
     // Logic to open PayPal payment window
   }
 
+  startIface() {
+    // Navigate to standalone image chat route which auto-starts camera in ngOnInit
+    this.router.navigate(['/image-chat']);
+  }
+
   updateBalance(amount: number) {
     this.http
       .post(httpRoutes.ADD_BALANCE, {
@@ -270,5 +275,12 @@ export class HomeComponent implements OnInit {
         this.expenses.set(res.map((item: any) => item.total));
         this.months.set(res.map((item: any) => item.month));
       });
+  }
+
+  handleBalanceClick() {
+    this.router.navigate(['personal-area'], {
+      relativeTo: this.activatedRoute,
+      fragment: 'balance',
+    });
   }
 }

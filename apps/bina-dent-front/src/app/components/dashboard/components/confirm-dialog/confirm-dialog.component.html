@@ -1,8 +1,18 @@
-<h3>{{ dialogData.text }}</h3>
-<button
-  mat-raised-button
-  (click)="confirm()"
-  color="{{ dialogData.buttonColor }}"
->
-  {{ dialogData.buttonText }}
-</button>
+<div class="dialog-container glass-card">
+  <div class="dialog-text">{{ dialogData.text }}</div>
+
+  <div class="dialog-actions">
+    <button mat-stroked-button class="btn-cancel" (click)="cancel()">
+      ביטול
+    </button>
+
+    <button
+      mat-raised-button
+      class="btn-confirm neon-button"
+      (click)="confirm()"
+      color="{{ dialogData.buttonColor }}"
+    >
+      {{ dialogData.buttonText }}
+    </button>
+  </div>
+</div>

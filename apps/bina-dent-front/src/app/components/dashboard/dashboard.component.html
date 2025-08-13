@@ -32,6 +32,22 @@
         הזמנות-סטטוס תשלום
         <mat-icon>shopping_cart</mat-icon>
       </button>
+      <button
+        mat-menu-item
+        class="order-button"
+        (click)="handleExpensesHistoryClick()"
+      >
+        היסטוריית הוצאות
+        <mat-icon>receipt_long</mat-icon>
+      </button>
+      <button
+        mat-menu-item
+        class="ai-agent-button"
+        (click)="handleAiAgentClick()"
+      >
+        AI Agent
+        <mat-icon>smart_toy</mat-icon>
+      </button>
       @if (user.role === 'admin') {
       <button
         mat-menu-item
@@ -40,6 +56,21 @@
       >
         לקוחות
         <mat-icon>people</mat-icon>
+      </button>
+      <button
+        mat-menu-item
+        class="image-chat-button"
+        (click)="handleImageChatAdminClick()"
+      >
+        iface <mat-icon>photo_library</mat-icon>
+      </button>
+      }@else {
+      <button
+        mat-menu-item
+        class="image-chat-button"
+        (click)="handleImageChatClientClick()"
+      >
+        iface <mat-icon>photo_library</mat-icon>
       </button>
       }
       <button
@@ -80,6 +111,22 @@
         הזמנות - תשלומים
         <mat-icon>shopping_cart</mat-icon>
       </button>
+      <button
+        mat-button
+        class="desktop-order-button"
+        (click)="handleExpensesHistoryClick()"
+      >
+        היסטוריית הוצאות
+        <mat-icon>receipt_long</mat-icon>
+      </button>
+      <button
+        mat-button
+        class="desktop-order-button"
+        (click)="handleAiAgentClick()"
+      >
+        AI Agent
+        <mat-icon>smart_toy</mat-icon>
+      </button>
       @if (user.role === 'admin') {
       <button
         mat-button
@@ -88,6 +135,21 @@
       >
         לקוחות
         <mat-icon>people</mat-icon>
+      </button>
+      <button
+        mat-button
+        class="desktop-order-button"
+        (click)="handleImageChatAdminClick()"
+      >
+        iface <mat-icon>photo_library</mat-icon>
+      </button>
+      }@else {
+      <button
+        mat-button
+        class="desktop-order-button"
+        (click)="handleImageChatClientClick()"
+      >
+        iface <mat-icon>photo_library</mat-icon>
       </button>
       }
       <button

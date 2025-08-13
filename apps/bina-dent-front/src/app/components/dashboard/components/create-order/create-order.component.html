@@ -18,9 +18,11 @@
           <mat-option [value]="option.label">
             {{ option.label }}
           </mat-option>
-          } }@else {
-          <mat-option [value]="'גשר שקוף'"> גשר שקוף </mat-option>
-          } }@else { @for (option of field.options; track $index) {
+          } }
+          <!-- @else { -->
+          <!-- }  -->
+          <!-- }@else { -->
+          @for (option of field.options; track $index) {
           <mat-option [value]="option.label">
             {{ option.label }}
           </mat-option>

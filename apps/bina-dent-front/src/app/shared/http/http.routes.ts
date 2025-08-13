@@ -25,4 +25,13 @@ export enum httpRoutes {
   GET_USER_BY_EMAIL = 'users/get-user-by-email',
   CANCEL_SUBSCRIPTION = 'users/cancel-subscription',
   GET_EXPENSES = 'orders/get-expenses',
+  GET_ALL_EXPENSES_HISTORY = 'orders/get-all-expenses-history',
+  // AI Agent Routes
+  AI_AGENT_ASK = 'ai-agent/ask',
+  // Image Chat Routes
+  CREATE_IMAGE_CHAT = 'image-chat/create',
+  ADD_IMAGE_MESSAGE = 'image-chat/add-message',
+  GET_IMAGE_CHATS = 'image-chat/chats',
+  GET_IMAGE_CHAT = 'image-chat',
+  UPLOAD_IMAGES = 'image-chat/upload-images',
 }

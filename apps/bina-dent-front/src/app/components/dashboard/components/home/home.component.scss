@@ -1,6 +1,11 @@
 @import '../../../../app.component.scss';
 
 :host {
+  .mat-mdc-card-header {
+    justify-content: space-between;
+    align-items: center;
+  }
+
   .dashboard-wrapper {
     min-height: 100vh;
     background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
@@ -107,6 +112,97 @@
     mat-icon {
       color: #4a90e2;
       filter: drop-shadow(0 0 5px rgba(74, 144, 226, 0.5));
+    }
+  }
+
+  .info-row.no-divider {
+    border-bottom: none;
+  }
+
+  .iface-button-container {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .neon-teal-button {
+    background: linear-gradient(45deg, #00bcd4, #00fff7);
+    color: #0b1b2b;
+    border: none;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 12px rgba(0, 255, 247, 0.5), 0 0 24px rgba(0, 255, 247, 0.3);
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent);
+      transform: rotate(45deg);
+      transition: all 0.3s ease;
+    }
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 20px rgba(0, 255, 247, 0.7), 0 0 36px rgba(0, 255, 247, 0.5);
+
+      &::before {
+        left: 100%;
+      }
+    }
+  }
+
+  .iface-circle-button {
+    --ring-color: #00fff7;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: transparent;
+    border: 3px solid var(--ring-color);
+    box-shadow: 0 0 10px rgba(0, 255, 247, 0.6), 0 0 18px rgba(0, 255, 247, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+
+    /* inner ring for depth */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 255, 247, 0.35);
+      box-shadow: inset 0 0 10px rgba(0, 255, 247, 0.25);
+      pointer-events: none;
+    }
+
+    &:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 14px rgba(0, 255, 247, 0.8), 0 0 26px rgba(0, 255, 247, 0.5);
+      border-color: #5cfff9;
+    }
+
+    &:active {
+      transform: scale(0.98);
+    }
+
+    .iface-text {
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--ring-color);
+      text-shadow: 0 0 6px rgba(0, 255, 247, 0.6);
+      font-size: 0.95rem;
+      text-transform: lowercase;
     }
   }
 
@@ -349,7 +445,7 @@
   .balance-spinner-container {
     position: relative;
     display: inline-block;
-
+    cursor: pointer;
   }
 
   .balance-spinner-text {

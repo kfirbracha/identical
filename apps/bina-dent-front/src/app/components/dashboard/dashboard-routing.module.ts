@@ -1,10 +1,14 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { adminGuard } from '../../shared/guards/admin/admin.guard';
+import { AiAgentChatComponent } from './components/ai-agent-chat/ai-agent-chat.component';
 import { ClientsComponent } from './components/clients/clients.component';
 import { CreateOrderComponent } from './components/create-order/create-order.component';
 import { CreateUserComponent } from './components/create-user/create-user.component';
+import { ExpensesHistoryComponent } from './components/expenses-history/expenses-history.component';
 import { HomeComponent } from './components/home/home.component';
+import { ImageChatAdminComponent } from './components/image-chat-admin/image-chat-admin.component';
+import { ImageChatClientComponent } from './components/image-chat-client/image-chat-client.component';
 import { InventoryComponent } from './components/inventory/inventory.component';
 import { OrdersStatusComponent } from './components/orders-status/orders-status.component';
 import { OrdersComponent } from './components/orders/orders.component';
@@ -45,6 +49,10 @@ const routes: Routes = [
         component: OrdersStatusComponent,
       },
       {
+        path: 'expenses-history',
+        component: ExpensesHistoryComponent,
+      },
+      {
         path: 'ticket/:id',
         component: TicketComponent,
       },
@@ -61,6 +69,19 @@ const routes: Routes = [
       {
         path: 'orders/status/:status',
         component: StatusComponent,
+      },
+      {
+        path: 'image-chat-admin',
+        canActivate: [adminGuard],
+        component: ImageChatAdminComponent,
+      },
+      {
+        path: 'image-chat-client',
+        component: ImageChatClientComponent,
+      },
+      {
+        path: 'ai-agent',
+        component: AiAgentChatComponent,
       },
       { path: '**', redirectTo: '' },
     ],

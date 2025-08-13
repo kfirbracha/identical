@@ -2,16 +2,26 @@
   <mat-card-title class="title"> הסטוריית הטענות</mat-card-title>
   <mat-card-content>
     <div class="card-content-container">
-      @if (user.balanceArray?.length) { @for (item of user.balanceArray; track
-      $index) {
-      <p>תאריך : {{ item.date | date : 'dd/MM/YYYY HH:mm' }}</p>
+      <mat-form-field appearance="outline" class="search-field" dir="rtl">
+        <mat-label>חיפוש בהיסטוריה</mat-label>
+        <input
+          matInput
+          placeholder="הקלד תאריך או סכום"
+          [ngModel]="search()"
+          (ngModelChange)="search.set($event)"
+        />
+      </mat-form-field>
+
+      @if (filteredBalanceArray().length) { @for (item of
+      filteredBalanceArray(); track $index; let last = $last) {
+      <p>תאריך : {{ item.date | date : 'dd/MM/yyyy HH:mm' }}</p>
       <p>
         סכום : <span class="amount">{{ item.amount | currency : 'ILS' }}</span>
       </p>
-      @if ($index !== user.balanceArray!.length-1) {
+      @if (!last) {
       <hr />
       } } }@else {
-      <h3 class="title">עדיין לא קיימת היסטוריית הטענות</h3>
+      <h3 class="title">לא נמצאו תוצאות</h3>
       }
     </div>
   </mat-card-content>

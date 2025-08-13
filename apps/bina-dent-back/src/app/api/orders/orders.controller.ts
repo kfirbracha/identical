@@ -150,4 +150,9 @@ export class OrdersController {
   async getExpenses(@Body() data: { user: string }) {
     return await this.ordersService.getExpenses(data.user);
   }
+
+  @Post('get-all-expenses-history')
+  async getAllExpensesHistory(@Body() data: { user: string }) {
+    return await this.ordersService.getAllExpensesHistory(data.user);
+  }
 }

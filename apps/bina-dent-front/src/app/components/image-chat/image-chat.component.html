@@ -1,0 +1,393 @@
+<div class="image-chat-container">
+  <mat-card class="glass-card">
+    <mat-card-header>
+      <mat-card-title>צילום פנים 360°</mat-card-title>
+      <mat-card-subtitle>
+        @if (captureMode() === 'camera') { צלם 20 תמונות בזוויות שונות של הפנים
+        למיפוי מלא } @else { העלה עד 20 תמונות (JPG, JPEG, PNG) - גודל מקסימלי
+        10MB לכל תמונה }
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- <form [formGroup]="form" class="form-container">
+        <mat-form-field appearance="outline">
+          <mat-label>כתובת מייל</mat-label>
+          <input matInput formControlName="userEmail" type="email" />
+          <mat-error *ngIf="form.get('userEmail')?.hasError('required')">
+            כתובת מייל נדרשת
+          </mat-error>
+          <mat-error *ngIf="form.get('userEmail')?.hasError('email')">
+            כתובת מייל לא תקינה
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>שם מלא</mat-label>
+          <input matInput formControlName="userName" type="text" />
+          <mat-error *ngIf="form.get('userName')?.hasError('required')">
+            שם מלא נדרש
+          </mat-error>
+        </mat-form-field>
+      </form> -->
+
+      <!-- Camera Interface -->
+      @if (captureMode() === 'camera') {
+      <div class="camera-section">
+        @if (isCameraActive()) {
+
+        <!-- Camera View -->
+        <div class="camera-container">
+          <div class="camera-wrapper">
+            <div class="camera-circle">
+              <svg class="camera-progress-ring" width="320" height="320">
+                <circle
+                  class="camera-progress-ring-bg"
+                  stroke="rgba(255,255,255,0.2)"
+                  stroke-width="8"
+                  fill="transparent"
+                  r="150"
+                  cx="160"
+                  cy="160"
+                />
+                <circle
+                  class="camera-progress-ring-fg"
+                  stroke="#2196f3"
+                  stroke-width="8"
+                  fill="transparent"
+                  r="150"
+                  cx="160"
+                  cy="160"
+                  [style.stroke-dasharray]="942.477"
+                  [style.stroke-dashoffset]="
+                    942.477 - (getProgress() / 100) * 942.477
+                  "
+                />
+              </svg>
+
+              <div class="camera-progress-text">
+                {{ currentCaptureIndex() + 1 }}/{{ captureGuides().length }}
+              </div>
+
+              <div class="camera-video-mask">
+                <video
+                  #cameraVideo
+                  [srcObject]="videoStream()"
+                  autoplay
+                  playsinline
+                  class="camera-video"
+                  [class.mirrored]="currentFacingMode() === 'user'"
+                ></video>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Progress and Instructions -->
+        <div class="capture-guidance">
+          <div class="progress-section">
+            <!-- 3D Face Model Guide -->
+          </div>
+
+          <!-- Capture Button -->
+          <div class="capture-controls">
+            <div class="face-model-container">
+              <div class="face-model-wrapper">
+                <div
+                  class="face-model"
+                  [style.transform]="'rotateY(' + getCurrentAngle() + 'deg)'"
+                >
+                  <!-- Face Front -->
+                  <div class="face-side face-front">
+                    <div class="face-features">
+                      <div class="eye left-eye"></div>
+                      <div class="eye right-eye"></div>
+                      <div class="nose"></div>
+                      <div class="mouth"></div>
+                    </div>
+                  </div>
+
+                  <!-- Face Profile Indicators -->
+                  <div class="face-side face-profile-right">
+                    <div class="profile-features">
+                      <div class="profile-eye"></div>
+                      <div class="profile-nose"></div>
+                      <div class="profile-mouth"></div>
+                    </div>
+                  </div>
+
+                  <div class="face-side face-profile-left">
+                    <div class="profile-features">
+                      <div class="profile-eye"></div>
+                      <div class="profile-nose"></div>
+                      <div class="profile-mouth"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Angle Indicator -->
+              <div class="angle-indicator">
+                <span class="angle-text">{{ getCurrentAngle() }}°</span>
+                <div
+                  class="angle-arrow"
+                  [style.transform]="
+                    'rotate(' + (getCurrentAngle() + 90) + 'deg)'
+                  "
+                >
+                  <mat-icon>arrow_forward</mat-icon>
+                </div>
+              </div>
+            </div>
+            <button
+              mat-fab
+              color="primary"
+              (click)="capturePhoto()"
+              [disabled]="isCapturing()"
+              class="capture-button"
+            >
+              @if (isCapturing()) {
+              <mat-icon class="spinning">sync</mat-icon>
+              } @else {
+              <mat-icon>camera</mat-icon>
+              }
+            </button>
+          </div>
+        </div>
+        <button
+          mat-stroked-button
+          color="primary"
+          (click)="flipCamera()"
+          class="flip-button"
+        >
+          <mat-icon>flip_camera_android</mat-icon>
+          החלף מצלמה
+        </button>
+        <button
+          mat-stroked-button
+          color="warn"
+          (click)="stopCamera()"
+          class="stop-button"
+        >
+          <mat-icon>stop</mat-icon>
+          עצור צילום
+        </button>
+        <div class="instruction-text">
+          <h3>{{ getCurrentInstruction() }}</h3>
+          <p>העתק את מיקום הראש כפי שמוצג במודל</p>
+        </div>
+        } @else {
+        <!-- Camera Start Screen -->
+        <div class="camera-start-screen">
+          <mat-icon class="camera-start-icon">camera_alt</mat-icon>
+          <h3>התחל צילום 360°</h3>
+          <p>נדרש אישור לגישה למצלמה כדי להתחיל את תהליך הצילום</p>
+          <ul class="instructions-list">
+            <li>וודא שיש תאורה טובה</li>
+            <li>מקם את הפנים במרכז המסך</li>
+            <li>בצע סיבוב איטי של הטלפון</li>
+            <li>צלם 20 תמונות בזוויות שונות</li>
+          </ul>
+          <button
+            mat-raised-button
+            color="primary"
+            (click)="startCamera()"
+            class="start-camera-button"
+          >
+            <mat-icon>play_arrow</mat-icon>
+            התחל צילום
+          </button>
+        </div>
+        }
+      </div>
+      }
+      <!-- Mode Selection -->
+      <div class="mode-selection">
+        <button
+          mat-stroked-button
+          [color]="captureMode() === 'upload' ? 'primary' : ''"
+          (click)="switchToUploadMode()"
+          class="mode-button"
+        >
+          <mat-icon>upload</mat-icon>
+          העלאת קבצים
+        </button>
+        <button
+          mat-stroked-button
+          [color]="captureMode() === 'camera' ? 'primary' : ''"
+          (click)="startCamera()"
+          class="mode-button live-button"
+        >
+          <mat-icon>camera_alt</mat-icon>
+          צילום חי
+        </button>
+      </div>
+
+      <!-- Drag & Drop Area for Upload Mode -->
+      @if (captureMode() === 'upload') {
+      <div
+        class="drop-zone"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)"
+        [class.drag-over]="false"
+      >
+        <div class="drop-zone-content">
+          <mat-icon class="upload-icon">cloud_upload</mat-icon>
+          <p class="drop-text">גרור תמונות לכאן או לחץ לבחירה</p>
+          <p class="drop-subtext">
+            תמונות נתמכות: JPG, JPEG, PNG (עד 10MB כל אחת)
+          </p>
+          <input
+            #fileInput
+            type="file"
+            multiple
+            accept="image/jpeg,image/jpg,image/png"
+            (change)="onFileSelected($event)"
+            style="display: none"
+          />
+          <button
+            mat-raised-button
+            color="primary"
+            (click)="fileInput.click()"
+            [disabled]="imagePreviews().length >= maxImages"
+          >
+            בחר תמונות
+          </button>
+        </div>
+      </div>
+      }
+
+      <!-- Image Previews -->
+      @if (imagePreviews().length > 0) {
+      <div class="image-previews">
+        <h3>
+          @if (captureMode() === 'camera') { תמונות שצולמו ({{
+            imagePreviews().length
+          }}/{{ maxImages }}) } @else { תמונות שנבחרו ({{
+            imagePreviews().length
+          }}/{{ maxImages }}) }
+        </h3>
+
+        @if (captureMode() === 'camera') {
+        <!-- Circular layout for camera captures -->
+        <div class="circular-preview">
+          <div class="circle-container">
+            @for (image of imagePreviews(); track $index) {
+            <div
+              class="circular-image"
+              [style.transform]="
+                'rotate(' +
+                (image.angle || 0) +
+                'deg) translateY(-120px) rotate(-' +
+                (image.angle || 0) +
+                'deg)'
+              "
+            >
+              <img
+                [src]="image.url"
+                [alt]="'זווית ' + (image.angle || 0) + '°'"
+              />
+              <div class="angle-label">{{ image.angle }}°</div>
+              @if (image.uploadProgress > 0 && image.uploadProgress < 100) {
+              <div class="upload-overlay">
+                <mat-progress-bar
+                  mode="determinate"
+                  [value]="image.uploadProgress"
+                ></mat-progress-bar>
+              </div>
+              } @if (image.uploaded) {
+              <div class="upload-success">
+                <mat-icon>check_circle</mat-icon>
+              </div>
+              }
+            </div>
+            }
+          </div>
+        </div>
+        } @else {
+        <!-- Grid layout for uploaded files -->
+        <div class="image-grid">
+          @for (image of imagePreviews(); track $index) {
+          <div class="image-preview-card">
+            <div class="image-container">
+              <img [src]="image.url" [alt]="'Preview ' + ($index + 1)" />
+              @if (image.uploadProgress > 0 && image.uploadProgress < 100) {
+              <div class="upload-overlay">
+                <mat-progress-bar
+                  mode="determinate"
+                  [value]="image.uploadProgress"
+                ></mat-progress-bar>
+                <span class="progress-text">{{ image.uploadProgress }}%</span>
+              </div>
+              } @if (image.uploaded) {
+              <div class="upload-success">
+                <mat-icon>check_circle</mat-icon>
+              </div>
+              }
+            </div>
+            <div class="image-actions">
+              <span class="image-name">{{ image.file.name }}</span>
+              <button
+                mat-icon-button
+                color="warn"
+                (click)="removeImage($index)"
+                [disabled]="image.uploaded"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+          }
+        </div>
+        }
+      </div>
+      }
+
+      <form [formGroup]="form" class="form-container">
+        <mat-form-field appearance="outline">
+          <mat-label>כתובת מייל</mat-label>
+          <input matInput formControlName="userEmail" type="email" />
+          <mat-error *ngIf="form.get('userEmail')?.hasError('required')">
+            כתובת מייל נדרשת
+          </mat-error>
+          <mat-error *ngIf="form.get('userEmail')?.hasError('email')">
+            כתובת מייל לא תקינה
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>שם מלא</mat-label>
+          <input matInput formControlName="userName" type="text" />
+          <mat-error *ngIf="form.get('userName')?.hasError('required')">
+            שם מלא נדרש
+          </mat-error>
+        </mat-form-field>
+      </form>
+      <!-- Submit Button -->
+      <div class="submit-section">
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="createImageChat()"
+          [disabled]="
+            form.invalid || imagePreviews().length === 0 || isUploading()
+          "
+          class="submit-button"
+        >
+          @if (isUploading()) {
+          <ng-container>
+            <mat-icon class="spinning">sync</mat-icon>
+            יוצר צ'אט...
+          </ng-container>
+          } @else {
+          <ng-container>
+            <mat-icon>send</mat-icon>
+            @if (captureMode() === 'camera') { שלח צילומים לצ'אט } @else { שלח
+            תמונות לצ'אט }
+          </ng-container>
+          }
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

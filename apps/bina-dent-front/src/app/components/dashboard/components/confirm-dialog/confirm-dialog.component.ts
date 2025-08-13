@@ -25,10 +25,23 @@ export class ConfirmDialogComponent {
     buttonText: string;
     buttonColor: string;
     isNavigation: string;
+    confirmButtonCallback?: () => void;
+    cancelButtonCallback: () => void;
   } = inject(MAT_DIALOG_DATA);
   public confirm() {
     if (this.dialogData.isNavigation) {
       this.router.navigate(['dashboard/orders']);
+    }
+    if (this.dialogData.confirmButtonCallback) {
+      this.dialogData.confirmButtonCallback();
+      return;
+    }
+    this.dialogRef.close();
+  }
+  public cancel() {
+    if (this.dialogData.cancelButtonCallback) {
+      this.dialogData.cancelButtonCallback();
+      return;
     }
     this.dialogRef.close();
   }

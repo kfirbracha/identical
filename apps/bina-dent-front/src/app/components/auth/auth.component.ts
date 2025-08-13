@@ -20,6 +20,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 import { User } from '@bina-dent-workspace';
+import { PwaDownloadComponent } from '../../shared/components/pwa-download/pwa-download.component';
 import { httpRoutes } from '../../shared/http/http.routes';
 import { HttpService } from '../../shared/http/http.service';
 import { AuthService } from '../../shared/services/auth/auth.service';
@@ -41,6 +42,7 @@ import { ConfirmDialogComponent } from '../dashboard/components/confirm-dialog/c
     MatInputModule,
     MatButtonModule,
     HttpClientModule,
+    PwaDownloadComponent,
   ],
 })
 export class AuthComponent {

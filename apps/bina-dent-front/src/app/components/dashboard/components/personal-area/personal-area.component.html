@@ -1,3 +1,6 @@
+@if (onlyBalance()) {
+<app-balance-charging-history></app-balance-charging-history>
+} @else {
 <mat-card class="glass-card">
   <mat-card-title class="title"> איזור אישי</mat-card-title>
   <mat-card-content>
@@ -82,4 +85,4 @@
   </button>
   <div id="paypal-button-container"></div>
 </div>
-}
+} }

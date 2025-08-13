@@ -1,0 +1,48 @@
+<div class="chat-container">
+  <mat-card class="chat-card">
+    <mat-card-header>
+      <mat-icon>smart_toy</mat-icon>
+      <div class="title">AI Agent</div>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="messages">
+        <div
+          class="message"
+          [ngClass]="msg.role"
+          *ngFor="let msg of messages()"
+        >
+          <div class="bubble">
+            <div class="text">{{ msg.text }}</div>
+            <div class="time">{{ msg.timestamp | date : 'short' }}</div>
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+
+    <mat-card-actions class="input-row">
+      <mat-form-field class="input-field" appearance="outline">
+        <input
+          matInput
+          placeholder="Ask something..."
+          [formControl]="inputControl"
+          (keydown.enter)="send()"
+        />
+      </mat-form-field>
+      <button
+        mat-flat-button
+        color="primary"
+        (click)="send()"
+        [disabled]="!inputControl.value || isLoading()"
+      >
+        <mat-icon>send</mat-icon>
+        Send
+      </button>
+      <mat-progress-spinner
+        *ngIf="isLoading()"
+        diameter="24"
+        mode="indeterminate"
+      ></mat-progress-spinner>
+    </mat-card-actions>
+  </mat-card>
+</div>

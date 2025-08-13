@@ -1,0 +1,206 @@
+<div class="image-chat-client-container">
+  <mat-card class="glass-card">
+    <mat-card-header>
+      <mat-card-title>הצ'אטי תמונות שלי</mat-card-title>
+      <mat-card-subtitle>
+        צפייה בהיסטוריית הצ'אטים והוספת תמונות חדשות
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (isLoading()) {
+      <div class="loading-container">
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        <p>טוען צ'אטי תמונות...</p>
+      </div>
+      } @else {
+      <div class="chat-layout">
+        <!-- Chat List -->
+        <div class="chat-list">
+          <div class="chat-list-header">
+            <h3>הצ'אטים שלי ({{ imageChats().length }})</h3>
+            <button
+              mat-raised-button
+              color="primary"
+              (click)="createNewChat()"
+              class="new-chat-button"
+            >
+              <mat-icon>add</mat-icon>
+              צ'אט חדש
+            </button>
+          </div>
+
+          @if (imageChats().length === 0) {
+          <div class="no-chats">
+            <mat-icon>chat_bubble_outline</mat-icon>
+            <h4>אין צ'אטי תמונות</h4>
+            <p>עדיין לא יצרת צ'אטי תמונות</p>
+            <button mat-raised-button color="primary" (click)="createNewChat()">
+              צור צ'אט ראשון
+            </button>
+          </div>
+          } @else {
+          <mat-list>
+            @for (chat of imageChats(); track chat.id) {
+            <mat-list-item
+              [class.selected]="selectedChat()?.id === chat.id"
+              (click)="selectChat(chat)"
+              class="chat-item"
+            >
+              <div class="chat-item-content">
+                <div class="chat-info">
+                  <h4>צ'אט #{{ chat.id.slice(-6) }}</h4>
+                  <p>{{ formatDate(chat.lastMessageDate) }}</p>
+                  <small>{{ chat.messages?.length || 0 }} הודעות</small>
+                </div>
+                <div class="chat-stats">
+                  @if (getUnreadCount(chat) > 0) {
+                  <span class="unread-badge">{{ getUnreadCount(chat) }}</span>
+                  }
+                </div>
+              </div>
+            </mat-list-item>
+            }
+          </mat-list>
+          }
+        </div>
+
+        <!-- Chat Conversation -->
+        <div class="chat-conversation">
+          @if (selectedChat()) {
+          <div class="chat-header">
+            <h3>צ'אט #{{ selectedChat()?.id?.slice(-6) }}</h3>
+            <p>נוצר ב: {{ formatDate(selectedChat()?.creationDate || 0) }}</p>
+            <small
+              >הודעות אחרונות:
+              {{ formatDate(selectedChat()?.lastMessageDate || 0) }}</small
+            >
+          </div>
+
+          <div class="messages-container">
+            @for (message of selectedChat()?.messages; track $index) {
+            <div class="message" [class.user-message]="isUserMessage(message)">
+              <div class="message-header">
+                <span class="sender-name">
+                  @if (isUserMessage(message)) { אני } @else { מנהל מערכת }
+                </span>
+                <span class="message-date">{{
+                  formatDate(message.creationDate)
+                }}</span>
+              </div>
+              <div class="message-images">
+                @for (image of message.images; track $index) {
+                <div class="image-container">
+                  <img [src]="image" [alt]="'Image ' + ($index + 1)" />
+                </div>
+                }
+              </div>
+            </div>
+            }
+          </div>
+
+          <!-- Reply Section -->
+          <div class="reply-section">
+            <h4>הוסף תמונות חדשות</h4>
+
+            <!-- Image Upload -->
+            <div class="image-upload">
+              <input
+                #fileInput
+                type="file"
+                multiple
+                accept="image/jpeg,image/jpg,image/png"
+                (change)="onFileSelected($event)"
+                style="display: none"
+              />
+              <button
+                mat-raised-button
+                color="primary"
+                (click)="fileInput.click()"
+                [disabled]="imagePreviews().length >= maxImages"
+              >
+                <mat-icon>add_photo_alternate</mat-icon>
+                הוסף תמונות
+              </button>
+              <span class="upload-info">
+                {{ imagePreviews().length }}/{{ maxImages }} תמונות
+              </span>
+            </div>
+
+            <!-- Image Previews -->
+            @if (imagePreviews().length > 0) {
+            <div class="image-previews">
+              <div class="image-grid">
+                @for (image of imagePreviews(); track $index) {
+                <div class="image-preview-card">
+                  <div class="image-container">
+                    <img [src]="image.url" [alt]="'Preview ' + ($index + 1)" />
+                    @if (image.uploadProgress > 0 && image.uploadProgress < 100)
+                    {
+                    <div class="upload-overlay">
+                      <mat-progress-bar
+                        mode="determinate"
+                        [value]="image.uploadProgress"
+                      ></mat-progress-bar>
+                      <span class="progress-text"
+                        >{{ image.uploadProgress }}%</span
+                      >
+                    </div>
+                    } @if (image.uploaded) {
+                    <div class="upload-success">
+                      <mat-icon>check_circle</mat-icon>
+                    </div>
+                    }
+                  </div>
+                  <div class="image-actions">
+                    <span class="image-name">{{ image.file.name }}</span>
+                    <button
+                      mat-icon-button
+                      color="warn"
+                      (click)="removeImage($index)"
+                      [disabled]="image.uploaded"
+                    >
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </div>
+                </div>
+                }
+              </div>
+            </div>
+            }
+
+            <!-- Send Button -->
+            <div class="send-section">
+              <button
+                mat-raised-button
+                color="accent"
+                (click)="sendImages()"
+                [disabled]="imagePreviews().length === 0 || isUploading()"
+                class="send-button"
+              >
+                @if (isUploading()) {
+                <mat-icon class="spinning">sync</mat-icon>
+                שולח... } @else {
+                <mat-icon>send</mat-icon>
+                שלח תמונות }
+              </button>
+            </div>
+          </div>
+          } @else {
+          <div class="no-chat-selected">
+            <mat-icon>chat_bubble_outline</mat-icon>
+            <h3>בחר צ'אט לצפייה</h3>
+            <p>בחר צ'אט מהרשימה כדי לצפות בהודעות ולהוסיף תמונות חדשות</p>
+            @if (imageChats().length === 0) {
+            <button mat-raised-button color="primary" (click)="createNewChat()">
+              צור צ'אט ראשון
+            </button>
+            }
+          </div>
+          }
+        </div>
+      </div>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

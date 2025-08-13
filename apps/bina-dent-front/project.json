@@ -18,7 +18,8 @@
         "inlineStyleLanguage": "scss",
         "assets": [
           "apps/bina-dent-front/src/favicon.ico",
-          "apps/bina-dent-front/src/assets"
+          "apps/bina-dent-front/src/assets",
+          "apps/bina-dent-front/src/manifest.json"
         ],
         "styles": [
           "@angular/material/prebuilt-themes/indigo-pink.css",

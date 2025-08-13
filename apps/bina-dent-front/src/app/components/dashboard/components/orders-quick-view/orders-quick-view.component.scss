@@ -9,12 +9,32 @@
     border: 1px solid rgba(255, 255, 255, 0.2);
   }
 
+  ::ng-deep .mat-mdc-icon-button {
+    color: #fff;
+  }
+
+  ::ng-deep mat-label {
+    color: #fff !important;
+  }
+
+  ::ng-deep .mat-mdc-icon-button {
+    color: #fff !important;
+  }
+
+  ::ng-deep .mdc-notched-outline__leading,
+  ::ng-deep .mdc-notched-outline__notch,
+  ::ng-deep .mdc-notched-outline__trailing {
+    border-color: white !important;
+  }
+
+
   .section-header {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 12px;
     margin-bottom: 24px;
+
 
     .section-icon {
       color: #4a90e2;

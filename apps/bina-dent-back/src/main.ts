@@ -9,7 +9,7 @@ import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ExpressAdapter } from '@nestjs/platform-express';
 import * as express from 'express';
-// import * as functions from 'firebase-functions';
+import * as functions from 'firebase-functions';
 import helmet from 'helmet';
 import { WinstonModule } from 'nest-winston';
 import * as winston from 'winston';
@@ -59,11 +59,13 @@ async function bootstrap(expressInstance: any) {
   const allowedOrigins = [
     'https://dental-d4473.web.app',
     'http://localhost:4200',
-    '*',
+    'http://127.0.0.1:4200', // Add this alternative localhost
   ]; // Update with your allowed origins
 
+  // TEMPORARY PERMISSIVE CORS FOR DEBUGGING
   app.enableCors({
-    origin: allowedOrigins,
+    origin: true, // Allow all origins temporarily
+    credentials: true,
     allowedHeaders: [
       'X-Requested-With',
       'privatekey',
@@ -78,10 +80,11 @@ async function bootstrap(expressInstance: any) {
       'Baggage',
       'Sentry-Trace',
     ],
-    credentials: true,
     optionsSuccessStatus: 200,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   });
+
+  console.log('🔥 USING PERMISSIVE CORS - REMOVE IN PRODUCTION 🔥');
   app.use(cookieParser());
   const config = app.get(ConfigService);
   console.log('port is number ', config.get('PORT'));
@@ -106,27 +109,27 @@ async function bootstrap(expressInstance: any) {
 //   });
 // });
 
-// export const api = functions.https.onRequest(async (req, res) => {
-//   await bootstrap(server).then((server) => {
-//     const logger = new Logger('bootstrap');
-//     logger.log('Starting devepopment server on port ', process.env.PORT);
-//   });
-//   server(req, res);
-//   // server(req, res);
-// });
+export const api = functions.https.onRequest(async (req, res) => {
+  await bootstrap(server).then((server) => {
+    const logger = new Logger('bootstrap');
+    logger.log('Starting devepopment server on port ', process.env.PORT);
+  });
+  server(req, res);
+  // server(req, res);
+});
 
 //REMOVE WHILE DEPLOYING TO PRODUCTION
-bootstrap(server).then(async (v) => {
-  const logger = new Logger('bootstrap');
-  logger.log('Starting devepopment server on port ', process.env.PORT);
-  await v.listen(process.env.PORT || 3000);
-  // if (module.hot) {
-  //   module.hot.accept();
-  //   module.hot.dispose(async () => {
-  //     await v.close();
-  //   });
-  // }
-});
+// bootstrap(server).then(async (v) => {
+//   const logger = new Logger('bootstrap');
+//   logger.log('Starting devepopment server on port ', process.env.PORT);
+//   await v.listen(process.env.PORT || 3000);
+//   // if (module.hot) {
+//   //   module.hot.accept();
+//   //   module.hot.dispose(async () => {
+//   //     await v.close();
+//   //   });
+//   // }
+// });
 
 // if (process.env.NODE_ENV === 'production') {
 // }

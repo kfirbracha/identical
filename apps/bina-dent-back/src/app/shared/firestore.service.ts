@@ -649,4 +649,101 @@ export class FirestoreService {
     });
     return result;
   }
+
+  async getAllExpensesHistory(user: string) {
+    const userData = await db.collection('users').doc(user).get();
+    const userBalanceArray = userData.data()?.balanceArray || [];
+    return userBalanceArray.map((item: any) => ({
+      month: moment(item.date).month() + 1,
+      year: moment(item.date).year(),
+      amount: item.amount,
+    }));
+  }
+
+  // Image Chat Methods
+  async createImageChat(createImageChatDto: {
+    images: string[];
+    userEmail: string;
+    userName: string;
+    userId: string;
+    creationDate: number;
+  }) {
+    const chatRef = db.collection('imageChats').doc();
+    const chatId = chatRef.id;
+
+    await chatRef.set({
+      id: chatId,
+      ...createImageChatDto,
+      messages: [
+        {
+          images: createImageChatDto.images,
+          senderId: createImageChatDto.userId,
+          senderName: createImageChatDto.userName,
+          senderRole: 'user',
+          creationDate: createImageChatDto.creationDate,
+        },
+      ],
+      lastMessageDate: createImageChatDto.creationDate,
+    });
+
+    return chatId;
+  }
+
+  async addImageMessage(addImageMessageDto: {
+    chatId: string;
+    images: string[];
+    senderId: string;
+    senderName: string;
+    senderRole: 'user' | 'admin';
+    creationDate: number;
+  }) {
+    const chatRef = db.collection('imageChats').doc(addImageMessageDto.chatId);
+    const chatDoc = await chatRef.get();
+
+    if (!chatDoc.exists) {
+      throw new Error('Image chat not found');
+    }
+
+    const chatData = chatDoc.data();
+    const messages = chatData?.messages || [];
+
+    messages.push({
+      images: addImageMessageDto.images,
+      senderId: addImageMessageDto.senderId,
+      senderName: addImageMessageDto.senderName,
+      senderRole: addImageMessageDto.senderRole,
+      creationDate: addImageMessageDto.creationDate,
+    });
+
+    await chatRef.update({
+      messages,
+      lastMessageDate: addImageMessageDto.creationDate,
+    });
+
+    return { success: true };
+  }
+
+  async getImageChats(userId?: string) {
+    let query: any = db.collection('imageChats');
+
+    if (userId) {
+      query = query.where('userId', '==', userId);
+    }
+
+    const snapshot = await query.get();
+    const chats = snapshot.docs.map((doc: any) => doc.data());
+
+    // Sort by lastMessageDate in memory instead of in the query
+    return chats.sort(
+      (a: any, b: any) => (b.lastMessageDate || 0) - (a.lastMessageDate || 0)
+    );
+  }
+
+  async getImageChat(chatId: string) {
+    const doc = await db.collection('imageChats').doc(chatId).get();
+    if (!doc.exists) {
+      throw new Error('Image chat not found');
+    }
+    return doc.data();
+  }
 }
