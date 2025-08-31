@@ -71,7 +71,19 @@ export class CreateOrderComponent implements OnInit {
   disabled = false;
   ngOnInit(): void {
     this.http.post(httpRoutes.FORM_FIELDS).subscribe((res) => {
-      this.formFields = res as FormField[];
+      // Normalize fields: some backends may return options as JSON strings
+      const rawFields = res as any[];
+      this.formFields = rawFields?.map((field: any) => {
+        const normalized = { ...field } as FormField & { options?: any };
+        if (typeof normalized.options === 'string') {
+          try {
+            normalized.options = JSON.parse(normalized.options);
+          } catch {
+            normalized.options = [];
+          }
+        }
+        return normalized as unknown as FormField;
+      });
 
       this.createForm();
       this.cdr.markForCheck();
@@ -89,6 +101,7 @@ export class CreateOrderComponent implements OnInit {
       ];
     });
 
+    console.log({ fields: this.formFields });
     this.form = this.fb.group(formGroup);
   }
 

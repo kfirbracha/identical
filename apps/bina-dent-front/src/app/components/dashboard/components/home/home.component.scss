@@ -96,6 +96,17 @@
 
   .card-content-container {
     padding: 16px;
+
+    @media screen and (max-width: 800px) {
+      padding-top: 0;
+
+    }
+
+    .info-row {
+      @media screen and (max-width: 800px) {
+        padding-top: 0;
+      }
+    }
   }
 
   .info-row {

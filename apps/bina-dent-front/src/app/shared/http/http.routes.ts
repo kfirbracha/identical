@@ -24,10 +24,17 @@ export enum httpRoutes {
   REGISTER = 'auth/register',
   GET_USER_BY_EMAIL = 'users/get-user-by-email',
   CANCEL_SUBSCRIPTION = 'users/cancel-subscription',
+  REGISTER_FCM_TOKEN = 'users/register-fcm-token',
+  UNREGISTER_FCM_TOKEN = 'users/unregister-fcm-token',
   GET_EXPENSES = 'orders/get-expenses',
   GET_ALL_EXPENSES_HISTORY = 'orders/get-all-expenses-history',
   // AI Agent Routes
+  AI_AGENT = 'ai-agent',
   AI_AGENT_ASK = 'ai-agent/ask',
+  AI_AGENT_SEND_MESSAGE = 'ai-agent/send-message',
+  AI_AGENT_GET_OR_CREATE_SESSION = 'ai-agent/session',
+  AI_AGENT_GET_CHAT_HISTORY = 'ai-agent/history',
+  AI_AGENT_CLEAR_SESSION = 'ai-agent/clear-session',
   // Image Chat Routes
   CREATE_IMAGE_CHAT = 'image-chat/create',
   ADD_IMAGE_MESSAGE = 'image-chat/add-message',

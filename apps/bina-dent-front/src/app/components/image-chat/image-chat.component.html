@@ -1,13 +1,26 @@
 <div class="image-chat-container">
+  <!-- Header with back button -->
+  <div class="header-container">
+    <button
+      mat-icon-button
+      class="back-button"
+      (click)="goBack()"
+      aria-label="חזור"
+    >
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h1 class="header-title">צילום פנים 360°</h1>
+    <div class="header-spacer"></div>
+  </div>
+
   <mat-card class="glass-card">
     <mat-card-header>
-      <mat-card-title>צילום פנים 360°</mat-card-title>
       <mat-card-subtitle>
         @if (captureMode() === 'camera') { צלם 20 תמונות בזוויות שונות של הפנים
         למיפוי מלא } @else { העלה עד 20 תמונות (JPG, JPEG, PNG) - גודל מקסימלי
         10MB לכל תמונה }
 
-        <p>
+        <p style="font-size: 28px">
           לסרטון הסבר לחצ/י
           <span>
             <a
@@ -54,8 +67,8 @@
               <svg class="camera-progress-ring" width="320" height="320">
                 <circle
                   class="camera-progress-ring-bg"
-                  stroke="rgba(255,255,255,0.2)"
-                  stroke-width="8"
+                  stroke="transparent"
+                  stroke-width="0"
                   fill="transparent"
                   r="150"
                   cx="160"
@@ -63,8 +76,8 @@
                 />
                 <circle
                   class="camera-progress-ring-fg"
-                  stroke="#2196f3"
-                  stroke-width="8"
+                  stroke="transparent"
+                  stroke-width="0"
                   fill="transparent"
                   r="150"
                   cx="160"
@@ -109,29 +122,24 @@
                 >
                   <!-- Face Front -->
                   <div class="face-side face-front">
-                    <div class="face-features">
-                      <div class="eye left-eye"></div>
-                      <div class="eye right-eye"></div>
-                      <div class="nose"></div>
-                      <div class="mouth"></div>
+                    <div class="iface-button-container">
+                      <button (click)="(null)" class="iface-circle-button">
+                        <span class="iface-text">360°</span>
+                      </button>
                     </div>
                   </div>
 
-                  <!-- Face Profile Indicators -->
-                  <div class="face-side face-profile-right">
-                    <div class="profile-features">
-                      <div class="profile-eye"></div>
-                      <div class="profile-nose"></div>
-                      <div class="profile-mouth"></div>
-                    </div>
+                  <!-- i-face panels instead of face profiles -->
+                  <div class="face-side iface-panel-right">
+                    <button (click)="(null)" class="iface-circle-button">
+                      <span class="iface-text">360°</span>
+                    </button>
                   </div>
 
-                  <div class="face-side face-profile-left">
-                    <div class="profile-features">
-                      <div class="profile-eye"></div>
-                      <div class="profile-nose"></div>
-                      <div class="profile-mouth"></div>
-                    </div>
+                  <div class="face-side iface-panel-left">
+                    <button (click)="(null)" class="iface-circle-button">
+                      <span class="iface-text">360°</span>
+                    </button>
                   </div>
                 </div>
               </div>

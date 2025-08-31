@@ -10,7 +10,7 @@ import {
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { httpRoutes } from 'apps/bina-dent-front/src/app/shared/http/http.routes';
+import { httpRoutes } from '../../../../../shared/http/http.routes';
 import { HttpService } from '../../../../../shared/http/http.service';
 
 @Component({

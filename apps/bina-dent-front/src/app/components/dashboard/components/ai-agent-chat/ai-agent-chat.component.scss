@@ -1,71 +1,77 @@
-.chat-container {
-    display: flex;
-    justify-content: center;
-    padding: 16px;
-}
+:host {
+    .chat-container {
+        display: flex;
+        justify-content: center;
+        padding: 16px;
+    }
 
-.chat-card {
-    width: 100%;
-    max-width: 900px;
-    display: flex;
-    flex-direction: column;
-}
+    .chat-card {
+        width: 100%;
+        max-width: 900px;
+        display: flex;
+        flex-direction: column;
+    }
 
-.title {
-    font-weight: 600;
-    margin-left: 8px;
-}
+    .title {
+        font-weight: 600;
+        margin-left: 8px;
+    }
 
-.messages {
-    min-height: 400px;
-    max-height: 60vh;
-    overflow: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 8px 4px;
-}
+    .messages {
+        min-height: 400px;
+        max-height: 60vh;
+        overflow: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 8px 4px;
+    }
 
-.message {
-    display: flex;
-}
+    .message {
+        display: flex;
+    }
 
-.message.user {
-    justify-content: flex-end;
-}
+    .message.user {
+        justify-content: flex-end;
+    }
 
-.message.assistant {
-    justify-content: flex-start;
-}
+    .message.assistant {
+        justify-content: flex-start;
+    }
 
-.bubble {
-    max-width: 80%;
-    padding: 10px 12px;
-    border-radius: 14px;
-    background: #f1f1f1;
-}
+    .bubble {
+        max-width: 80%;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: #f1f1f1;
+    }
 
-.message.user .bubble {
-    background: #e3f2fd;
-}
+    .message.user .bubble {
+        background: #e3f2fd;
+    }
 
-.text {
-    white-space: pre-wrap;
-}
+    .text {
+        white-space: pre-wrap;
+    }
 
-.time {
-    margin-top: 6px;
-    font-size: 11px;
-    color: #666;
-    text-align: right;
-}
+    .time {
+        margin-top: 6px;
+        font-size: 11px;
+        color: #666;
+        text-align: right;
+    }
 
-.input-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
+    .input-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
 
-.input-field {
-    flex: 1;
+    .input-field {
+        flex: 1;
+    }
+
+    ::ng-deep .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-text-field__input {
+        color: black !important;
+    }
 }

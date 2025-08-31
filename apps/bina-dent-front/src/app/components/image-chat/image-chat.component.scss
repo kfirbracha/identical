@@ -5,6 +5,51 @@
         padding: 20px;
     }
 
+    // Header navigation
+    .header-container {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 20px;
+        padding: 16px;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    .back-button {
+        color: rgba(255, 255, 255, 0.9);
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-2px);
+        }
+
+        mat-icon {
+            font-size: 24px;
+            width: 24px;
+            height: 24px;
+        }
+    }
+
+    .header-title {
+        color: rgba(255, 255, 255, 0.95);
+        font-size: 24px;
+        font-weight: 500;
+        margin: 0;
+        text-align: center;
+        flex: 1;
+    }
+
+    .header-spacer {
+        width: 48px; // Same as back button to center the title
+    }
+
     color: white;
 
     ::ng-deep .mat-mdc-card-subtitle {
@@ -160,37 +205,29 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        // Match home page neon glow style but in blue to align with camera ring
+        // White glow only
         --glow-color: white;
-        --glow-soft: rgba(33, 150, 243, 0.4);
-        --glow-softer: rgba(33, 150, 243, 0.25);
+        --glow-soft: rgba(255, 255, 255, 0.4);
+        --glow-softer: rgba(255, 255, 255, 0.25);
 
         // Outer animated glow halo
         &::before {
             content: '';
             position: absolute;
-            inset: -10px;
+            inset: 20px;
             border-radius: 50%;
-            box-shadow:
-                0 0 14px var(--glow-color),
-                0 0 26px var(--glow-soft),
-                0 0 40px var(--glow-softer);
+            // box-shadow:
+            //     0 0 20px var(--glow-color),
+            //     0 0 40px var(--glow-soft),
+            //     0 0 60px var(--glow-softer),
+            //     0 0 80px var(--glow-softer);
+            box-shadow: 0 0 10px white, 0 0 10px white, 0 0 10px white, 0 0 10px white !important;
             animation: cameraGlowPulse 2.6s ease-in-out infinite;
             z-index: 0;
             pointer-events: none;
         }
 
-        // Inner subtle ring for depth (like home page inner ring)
-        &::after {
-            content: '';
-            position: absolute;
-            inset: 10px;
-            border-radius: 50%;
-            border: 2px solid rgba(33, 150, 243, 0.35);
-            box-shadow: inset 0 0 12px rgba(33, 150, 243, 0.25);
-            z-index: 0;
-            pointer-events: none;
-        }
+
     }
 
     .camera-video-mask {
@@ -347,22 +384,83 @@
         backface-visibility: hidden;
     }
 
+    .iface-circle-button {
+        --ring-color: #00fff7;
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: transparent;
+        border: 3px solid var(--ring-color);
+        box-shadow: 0 0 10px rgba(0, 255, 247, 0.6), 0 0 18px rgba(0, 255, 247, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        position: relative;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+
+        /* inner ring for depth */
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 255, 247, 0.35);
+            box-shadow: inset 0 0 10px rgba(0, 255, 247, 0.25);
+            pointer-events: none;
+        }
+
+        &:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 0 14px rgba(0, 255, 247, 0.8), 0 0 26px rgba(0, 255, 247, 0.5);
+            border-color: #5cfff9;
+        }
+
+        &:active {
+            transform: scale(0.98);
+        }
+
+        .iface-text {
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--ring-color);
+            text-shadow: 0 0 6px rgba(0, 255, 247, 0.6);
+            font-size: 0.95rem;
+            text-transform: lowercase;
+        }
+    }
+
     .face-front {
-        background: linear-gradient(145deg, rgba(255, 206, 156, 0.9), rgba(255, 188, 132, 0.9));
-        border: 3px solid rgba(255, 255, 255, 0.8);
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        // background: linear-gradient(145deg, rgba(255, 206, 156, 0.9), rgba(255, 188, 132, 0.9));
+        border: 3px solid var(--ring-color);
+        box-shadow: 0 0 10px rgba(0, 255, 247, 0.6), 0 0 18px rgba(0, 255, 247, 0.35);
     }
 
-    .face-profile-right {
-        background: linear-gradient(145deg, rgba(255, 206, 156, 0.7), rgba(255, 188, 132, 0.7));
-        border: 2px solid rgba(255, 255, 255, 0.6);
+    .iface-panel-right {
+        background: rgba(255, 255, 255, 0.08);
+        border: 2px solid rgba(255, 255, 255, 0.25);
         transform: rotateY(90deg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
-    .face-profile-left {
-        background: linear-gradient(145deg, rgba(255, 206, 156, 0.7), rgba(255, 188, 132, 0.7));
-        border: 2px solid rgba(255, 255, 255, 0.6);
+    .iface-panel-left {
+        background: rgba(255, 255, 255, 0.08);
+        border: 2px solid rgba(255, 255, 255, 0.25);
         transform: rotateY(-90deg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .iface-text {
+        color: var(--ring-color, #00fff7);
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-shadow: 0 0 6px rgba(0, 255, 247, 0.6);
+        font-size: 0.95rem;
+        text-transform: lowercase;
     }
 
     .face-features {
@@ -835,6 +933,27 @@
             padding: 10px;
         }
 
+        .header-container {
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+
+        .header-title {
+            font-size: 20px;
+        }
+
+        .back-button {
+            mat-icon {
+                font-size: 20px;
+                width: 20px;
+                height: 20px;
+            }
+        }
+
+        .header-spacer {
+            width: 40px;
+        }
+
         .mode-selection {
             flex-direction: column;
             gap: 15px;
@@ -961,6 +1080,26 @@
     }
 
     @media (max-width: 480px) {
+        .header-container {
+            padding: 8px;
+        }
+
+        .header-title {
+            font-size: 18px;
+        }
+
+        .back-button {
+            mat-icon {
+                font-size: 18px;
+                width: 18px;
+                height: 18px;
+            }
+        }
+
+        .header-spacer {
+            width: 36px;
+        }
+
         .circle-container {
             width: 200px;
             height: 200px;

@@ -28,7 +28,7 @@ Your WhatsApp Business API account is not properly registered in Facebook's Clou
 1. Go to [Facebook Developers](https://developers.facebook.com/)
 2. Click "Create App" → "Business" → "Next"
 3. Fill in your app details:
-   - App Name: "Bina Dent WhatsApp"
+   - App Name: "Identical WhatsApp"
    - App Contact Email: Your business email
    - Business Account: Select your verified business account
 
@@ -42,7 +42,7 @@ Your WhatsApp Business API account is not properly registered in Facebook's Clou
 
 1. **Business Profile Setup**
 
-   - Business Name: "Bina Dent"
+   - Business Name: "Identical"
    - Business Description: Your dental practice description
    - Business Address: Your practice address
    - Business Website: Your website URL

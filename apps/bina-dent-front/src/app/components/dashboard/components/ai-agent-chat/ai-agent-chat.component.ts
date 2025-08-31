@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   inject,
-  OnInit,
   signal,
   WritableSignal,
 } from '@angular/core';
@@ -42,14 +41,12 @@ interface ChatMessage {
   styleUrl: './ai-agent-chat.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AiAgentChatComponent implements OnInit {
+export class AiAgentChatComponent {
   private aiAgentService = inject(AiAgentService);
 
   public messages: WritableSignal<ChatMessage[]> = signal([]);
   public inputControl = new FormControl('', { nonNullable: true });
   public isLoading = signal(false);
-
-  ngOnInit(): void {}
 
   public async send(): Promise<void> {
     const question = this.inputControl.value.trim();

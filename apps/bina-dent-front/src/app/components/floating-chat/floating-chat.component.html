@@ -1,0 +1,147 @@
+<!-- Debug Info -->
+<!-- <div
+  style="
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    background: yellow;
+    padding: 5px;
+    z-index: 9999;
+    font-size: 12px;
+  "
+>
+  Chat State: isOpen={{ chatState().isOpen }}, hasNewMessage={{
+    chatState().hasNewMessage
+  }}
+</div> -->
+
+<!-- Floating Chat Icon -->
+<div class="floating-chat-wrapper">
+  <!-- Chat Toggle Button -->
+  <button
+    mat-fab
+    color="primary"
+    class="chat-toggle-btn"
+    [class.has-notification]="chatState().hasNewMessage"
+    (click)="toggleChat()"
+    matTooltip="צ'אט עם הסוכן החכם"
+    matTooltipPosition="left"
+  >
+    <mat-icon *ngIf="!chatState().isOpen">smart_toy</mat-icon>
+    <mat-icon *ngIf="chatState().isOpen">close</mat-icon>
+
+    <!-- Notification Badge -->
+    <div
+      class="notification-badge"
+      *ngIf="chatState().hasNewMessage && !chatState().isOpen"
+    >
+      <div class="pulse"></div>
+    </div>
+  </button>
+
+  <!-- Chat Window -->
+  <div class="chat-window" *ngIf="chatState().isOpen">
+    <mat-card class="chat-card">
+      <!-- Header -->
+      <mat-card-header class="chat-header">
+        <div class="header-content">
+          <mat-icon class="bot-icon">smart_toy</mat-icon>
+          <div class="header-text">
+            <h3>סוכן שירות חכם</h3>
+            <p>אני כאן לעזור לך עם שאלות על ההזמנות והחשבון שלך</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button
+            mat-icon-button
+            (click)="clearChat()"
+            matTooltip="נקה שיחה"
+            matTooltipPosition="left"
+          >
+            <mat-icon>refresh</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            (click)="toggleChat()"
+            matTooltip="סגור"
+            matTooltipPosition="left"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </mat-card-header>
+
+      <!-- Messages Area -->
+      <mat-card-content class="messages-area" #messagesContainer>
+        <div class="messages-list">
+          <div
+            class="message"
+            [ngClass]="msg.role"
+            *ngFor="let msg of chatState().messages; trackBy: trackMessage"
+          >
+            <div class="message-bubble">
+              <div class="message-text">{{ msg.text }}</div>
+              <div class="message-time">
+                {{ msg.timestamp | date : 'short' }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Loading indicator -->
+          <div class="message assistant" *ngIf="chatState().isLoading">
+            <div class="message-bubble loading">
+              <mat-progress-spinner
+                diameter="20"
+                mode="indeterminate"
+              ></mat-progress-spinner>
+              <span class="loading-text">הסוכן חושב...</span>
+            </div>
+          </div>
+
+          <!-- Welcome message when no messages -->
+          <div
+            class="welcome-message"
+            *ngIf="chatState().messages.length === 0 && !chatState().isLoading"
+          >
+            <mat-icon class="welcome-icon">waving_hand</mat-icon>
+            <p>שלום! אני הסוכן החכם של חברת identical.</p>
+            <p>אתה יכול לשאול אותי על:</p>
+            <ul>
+              <li>סטטוס ההזמנות שלך</li>
+              <li>יתרת החשבון</li>
+              <li>היסטוריית תשלומים</li>
+              <li>שאלות כלליות על השירות</li>
+            </ul>
+          </div>
+        </div>
+      </mat-card-content>
+
+      <!-- Input Area -->
+      <mat-card-actions class="input-area">
+        <div class="input-wrapper">
+          <button
+            mat-fab
+            color="primary"
+            class="send-btn"
+            (click)="sendMessage()"
+            [disabled]="!inputControl.value.trim() || chatState().isLoading"
+          >
+            <mat-icon>send</mat-icon>
+          </button>
+          <mat-form-field class="message-input" appearance="outline" dir="ltr">
+            <textarea
+              matInput
+              placeholder="שאל אותי משהו..."
+              [formControl]="inputControl"
+              (keydown)="onKeyDown($event)"
+              (input)="onTextareaInput($event)"
+              [disabled]="chatState().isLoading"
+              rows="1"
+              #messageTextarea
+            ></textarea>
+          </mat-form-field>
+        </div>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>

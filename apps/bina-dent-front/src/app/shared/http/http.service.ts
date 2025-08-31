@@ -25,6 +25,15 @@ export class HttpService {
         catchError((error: HttpErrorResponse) => this.handleError(error))
       ) as Observable<T>;
   }
+
+  public delete<T>(url: string, config?: any): Observable<T> {
+    return this.httpClient
+      .delete<T>(url, config)
+      .pipe(
+        catchError((error: HttpErrorResponse) => this.handleError(error))
+      ) as Observable<T>;
+  }
+
   private handleError(error: HttpErrorResponse) {
     return throwError(() => error);
   }

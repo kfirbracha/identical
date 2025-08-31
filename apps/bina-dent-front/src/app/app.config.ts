@@ -10,7 +10,7 @@ import { provideRouter } from '@angular/router';
 import { appRoutes } from './app.routes';
 import { httpInterceptor } from './shared/http/http.interceptor';
 
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: 'AIzaSyDM9J9Beu4S6AycEZflR3shsEj9Kgd0AX8',
   authDomain: 'dental-d4473.firebaseapp.com',
   projectId: 'dental-d4473',

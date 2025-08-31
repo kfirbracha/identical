@@ -11,22 +11,13 @@
         class="glass-input"
       >
         <mat-label>{{ field.placeholder }}</mat-label>
-        @if(field.type === 'select'){
+        @if(field.options?.length){
         <mat-select [formControlName]="field.name">
-          @if(field.id === 'jgLK9ZDOFdSLHxbIQyey') { @if (user.role === 'admin')
-          { @for (option of field.options; track $index) {
-          <mat-option [value]="option.label">
-            {{ option.label }}
-          </mat-option>
-          } }
-          <!-- @else { -->
-          <!-- }  -->
-          <!-- }@else { -->
           @for (option of field.options; track $index) {
           <mat-option [value]="option.label">
             {{ option.label }}
           </mat-option>
-          } }
+          }
         </mat-select>
         }@else {
         <input

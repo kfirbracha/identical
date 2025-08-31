@@ -17,7 +17,7 @@ export class PaypalService {
     try {
       const response = await firstValueFrom(
         this.httpService.get(
-          'https://api-m.sandbox.paypal.com/v1/billing/subscriptions/' +
+          'https://api-m.paypal.com/v1/billing/subscriptions/' +
             data.subscriptionId,
           {
             headers: {
@@ -44,7 +44,7 @@ export class PaypalService {
     const config = {
       method: 'post',
       maxBodyLength: Infinity,
-      url: 'https://api-m.sandbox.paypal.com/v1/oauth2/token',
+      url: 'https://api-m.paypal.com/v1/oauth2/token',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
         Authorization:
@@ -75,7 +75,7 @@ export class PaypalService {
     try {
       const response = await firstValueFrom(
         this.httpService.post(
-          'https://api-m.sandbox.paypal.com/v1/billing/subscriptions/' +
+          'https://api-m.paypal.com/v1/billing/subscriptions/' +
             data.subscriptionId +
             '/cancel',
           {

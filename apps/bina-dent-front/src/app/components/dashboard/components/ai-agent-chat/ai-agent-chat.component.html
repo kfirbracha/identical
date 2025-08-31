@@ -24,6 +24,7 @@
       <mat-form-field class="input-field" appearance="outline">
         <input
           matInput
+          class="chat-input"
           placeholder="Ask something..."
           [formControl]="inputControl"
           (keydown.enter)="send()"

@@ -126,12 +126,44 @@ export class OrdersService {
         data.paymentStatus = reducedClientBalance.paidStatus
           ? reducedClientBalance.paidStatus
           : data.paymentStatus;
-        return await this.firestoreService.updateOrder(data);
+        const res = await this.firestoreService.updateOrder(data);
+        try {
+          await this.firestoreService.sendPushToUser(data.userId, {
+            title: 'עדכון הזמנה',
+            body: `הזמנה #${String(data.order)} עודכנה לסטטוס ${String(
+              data.status
+            )}`,
+            data: {
+              orderId: String(data.id || ''),
+              orderNumber: String(data.order || ''),
+              status: String(data.status || ''),
+            },
+          });
+        } catch (error) {
+          console.log({ error });
+        }
+        return res;
       } else {
         throw Error('ERROR');
       }
     } else {
-      return await this.firestoreService.updateOrder(data);
+      const res = await this.firestoreService.updateOrder(data);
+      try {
+        await this.firestoreService.sendPushToUser(data.userId, {
+          title: 'עדכון הזמנה',
+          body: `הזמנה #${String(data.order)} עודכנה לסטטוס ${String(
+            data.status
+          )}`,
+          data: {
+            orderId: String(data.id || ''),
+            orderNumber: String(data.order || ''),
+            status: String(data.status || ''),
+          },
+        });
+      } catch (error) {
+        console.log({ error });
+      }
+      return res;
     }
   }
 
@@ -247,6 +279,14 @@ export class OrdersService {
 
       // Send WhatsApp message
       const user = await this.userService.findOne(order.userId);
+      await this.firestoreService.sendPushToUser(order.userId, {
+        title: 'הזמנה מס׳ #' + order.order + ' עודכנה לסטטוס סיום',
+        body: 'הזמנה מס׳ #' + order.order + ' עודכנה לסטטוס סיום',
+        data: {
+          orderId: order.id || '',
+          status: order.status,
+        },
+      });
       await this.sendWhatsappMessage({
         order: { ...order, status: order.status },
         to: user.phoneNumber,

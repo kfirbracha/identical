@@ -79,6 +79,14 @@ export class UsersService {
     return await this.firestoreService.getUserByEmail(email);
   }
 
+  async registerFcmToken(userId: string, token: string) {
+    return await this.firestoreService.addFcmToken(userId, token);
+  }
+
+  async unregisterFcmToken(userId: string, token: string) {
+    return await this.firestoreService.removeFcmToken(userId, token);
+  }
+
   async cancelSubscription(data: any) {
     const subscriptionCancel = await this.paypalService.cancelSubscription(
       data

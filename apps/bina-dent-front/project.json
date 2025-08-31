@@ -19,7 +19,13 @@
         "assets": [
           "apps/bina-dent-front/src/favicon.ico",
           "apps/bina-dent-front/src/assets",
-          "apps/bina-dent-front/src/manifest.json"
+          "apps/bina-dent-front/src/manifest.json",
+          "apps/bina-dent-front/src/firebase-messaging-sw.js",
+          {
+            "glob": "firebase-messaging-sw.js",
+            "input": "apps/bina-dent-front/src",
+            "output": "/"
+          }
         ],
         "styles": [
           "@angular/material/prebuilt-themes/indigo-pink.css",

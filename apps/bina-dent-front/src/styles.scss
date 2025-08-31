@@ -26,6 +26,13 @@ body {
 
 }
 
+/* Ensure Angular Material overlays (e.g., mat-select panel) appear above app layers */
+.cdk-overlay-container,
+.cdk-overlay-pane,
+.mat-mdc-select-panel {
+    z-index: 11000 !important;
+}
+
 ::ng-deep .mat-mdc-menu-content {
 
     color: #fff !important;

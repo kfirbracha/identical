@@ -73,6 +73,11 @@ export class ImageChatComponent implements OnDestroy, OnInit {
 
   @ViewChild('cameraVideo') cameraVideoRef!: ElementRef<HTMLVideoElement>;
 
+  // Navigation method
+  goBack() {
+    this.router.navigate(['/dashboard']);
+  }
+
   private user = this.authService.user() as User;
 
   public form = this.fb.group({
@@ -123,7 +128,7 @@ export class ImageChatComponent implements OnDestroy, OnInit {
   async startCamera() {
     try {
       const desiredFacingMode = this.currentFacingMode();
-      let stream = await navigator.mediaDevices.getUserMedia({
+      const stream = await navigator.mediaDevices.getUserMedia({
         video: {
           width: { ideal: 1280 },
           height: { ideal: 720 },

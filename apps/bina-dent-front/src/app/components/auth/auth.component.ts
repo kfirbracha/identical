@@ -24,6 +24,7 @@ import { PwaDownloadComponent } from '../../shared/components/pwa-download/pwa-d
 import { httpRoutes } from '../../shared/http/http.routes';
 import { HttpService } from '../../shared/http/http.service';
 import { AuthService } from '../../shared/services/auth/auth.service';
+import { PushNotificationsService } from '../../shared/services/push-notifications/push-notifications.service';
 import { ConfirmDialogComponent } from '../dashboard/components/confirm-dialog/confirm-dialog.component';
 
 @Component({
@@ -58,6 +59,7 @@ export class AuthComponent {
   router = inject(Router);
   authService = inject(AuthService);
   dialog = inject(MatDialog);
+  push = inject(PushNotificationsService);
   // Toggle between login and register
   mode = signal<'login' | 'register'>('login');
 
@@ -148,6 +150,8 @@ export class AuthComponent {
             }
             this.authService.user.set(res);
             this.authService.currentSessionUserBalance.set(res.balance!);
+            // Fire-and-forget push token registration
+            this.push.initAndRegister();
             this.router.navigate(['/dashboard']);
           }
         });

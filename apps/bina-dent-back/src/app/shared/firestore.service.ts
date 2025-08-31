@@ -4,6 +4,7 @@ import * as admin from 'firebase-admin';
 import { getDownloadURL } from 'firebase-admin/storage';
 import moment from 'moment';
 import * as serviceAccount from '../../assets/dental-d4473-firebase-adminsdk-5dbvd-23ae47a689.json';
+import { ChatSession } from '../api/ai-agent/ai-agent.service';
 import { CreateOrderDto } from '../api/orders/dto/create-order.dto';
 import multer = require('multer');
 // const firebaseConfig = {
@@ -90,6 +91,67 @@ export class FirestoreService {
         { merge: true }
       );
     return (await db.collection('users').doc(id).get())?.data();
+  }
+
+  async addFcmToken(userId: string, token: string) {
+    const doc = await db.collection('users').doc(userId).get();
+    const user = doc.data() || {};
+    const tokens: string[] = Array.isArray(user.fcmTokens)
+      ? user.fcmTokens
+      : [];
+    if (!tokens.includes(token)) {
+      tokens.push(token);
+    }
+    await db
+      .collection('users')
+      .doc(userId)
+      .set({ fcmTokens: tokens }, { merge: true });
+    return { success: true };
+  }
+
+  async removeFcmToken(userId: string, token: string) {
+    const doc = await db.collection('users').doc(userId).get();
+    const user = doc.data() || {};
+    const tokens: string[] = Array.isArray(user.fcmTokens)
+      ? user.fcmTokens.filter((t) => t !== token)
+      : [];
+    await db
+      .collection('users')
+      .doc(userId)
+      .set({ fcmTokens: tokens }, { merge: true });
+    return { success: true };
+  }
+
+  async sendPushToUser(
+    userId: string,
+    payload: {
+      title: string;
+      body: string;
+      icon?: string;
+      data?: Record<string, string>;
+    }
+  ): Promise<{
+    success: boolean;
+    reason?: string;
+    response?: unknown;
+    error?: string;
+  }> {
+    const user = (await db.collection('users').doc(userId).get()).data();
+    const tokens: string[] = (user?.fcmTokens || []) as string[];
+    console.log({ tokens });
+    if (!tokens.length) {
+      return { success: false, reason: 'no-tokens' };
+    }
+    try {
+      const response = await admin.messaging().sendEachForMulticast({
+        tokens,
+        notification: { title: payload.title, body: payload.body },
+        data: payload.data,
+      });
+      return { success: true, response };
+    } catch (e) {
+      return { success: false, error: (e as Error).message };
+    }
   }
 
   async deleteUser(id: string): Promise<void> {
@@ -745,5 +807,87 @@ export class FirestoreService {
       throw new Error('Image chat not found');
     }
     return doc.data();
+  }
+
+  // Chat session management methods
+  async createChatSession(session: ChatSession): Promise<string> {
+    const docRef = await db.collection('chatSessions').add({
+      userId: session.userId,
+      messages: session.messages,
+      createdAt: session.createdAt,
+      updatedAt: session.updatedAt,
+    });
+    return docRef.id;
+  }
+
+  async getChatSession(sessionId: string): Promise<ChatSession | null> {
+    const doc = await db.collection('chatSessions').doc(sessionId).get();
+    if (!doc.exists) {
+      return null;
+    }
+    const data = doc.data();
+    return {
+      id: doc.id,
+      userId: data?.userId,
+      messages: data?.messages || [],
+      createdAt: data?.createdAt,
+      updatedAt: data?.updatedAt,
+    } as ChatSession;
+  }
+
+  async getUserChatSession(userId: string): Promise<ChatSession | null> {
+    const snapshot = await db
+      .collection('chatSessions')
+      .where('userId', '==', userId)
+      .orderBy('updatedAt', 'desc')
+      .limit(1)
+      .get();
+
+    if (snapshot.empty) {
+      return null;
+    }
+
+    const doc = snapshot.docs[0];
+    const data = doc.data();
+    return {
+      id: doc.id,
+      userId: data?.userId,
+      messages: data?.messages || [],
+      createdAt: data?.createdAt,
+      updatedAt: data?.updatedAt,
+    } as ChatSession;
+  }
+
+  async updateChatSession(
+    sessionId: string,
+    session: ChatSession
+  ): Promise<void> {
+    await db.collection('chatSessions').doc(sessionId).update({
+      messages: session.messages,
+      updatedAt: session.updatedAt,
+    });
+  }
+
+  async deleteChatSession(sessionId: string): Promise<void> {
+    await db.collection('chatSessions').doc(sessionId).delete();
+  }
+
+  async getUserChatSessions(userId: string): Promise<ChatSession[]> {
+    const snapshot = await db
+      .collection('chatSessions')
+      .where('userId', '==', userId)
+      .orderBy('updatedAt', 'desc')
+      .get();
+
+    return snapshot.docs.map((doc) => {
+      const data = doc.data();
+      return {
+        id: doc.id,
+        userId: data?.userId,
+        messages: data?.messages || [],
+        createdAt: data?.createdAt,
+        updatedAt: data?.updatedAt,
+      } as ChatSession;
+    });
   }
 }

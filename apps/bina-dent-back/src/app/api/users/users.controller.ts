@@ -43,6 +43,28 @@ export class UsersController {
     return await this.usersService.getUserByEmail(data.email);
   }
 
+  @Post('register-fcm-token')
+  async registerFcmToken(
+    @Body()
+    data: {
+      userId: string;
+      token: string;
+    }
+  ) {
+    return await this.usersService.registerFcmToken(data.userId, data.token);
+  }
+
+  @Post('unregister-fcm-token')
+  async unregisterFcmToken(
+    @Body()
+    data: {
+      userId: string;
+      token: string;
+    }
+  ) {
+    return await this.usersService.unregisterFcmToken(data.userId, data.token);
+  }
+
   @Post('cancel-subscription')
   async cancelSubscription(@Body() data: any) {
     return await this.usersService.cancelSubscription(data);

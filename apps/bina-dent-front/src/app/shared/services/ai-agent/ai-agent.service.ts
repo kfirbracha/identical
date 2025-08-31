@@ -9,6 +9,25 @@ export interface AiAgentResponse {
   answer: string;
 }
 
+export interface SendMessageResponse {
+  answer: string;
+  sessionId: string;
+}
+
+export interface ChatSession {
+  id?: string;
+  userId: string;
+  messages: ChatMessage[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface ChatMessage {
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+  timestamp: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AiAgentService {
   private httpService = inject(HttpService);
@@ -24,5 +43,42 @@ export class AiAgentService {
       userId: user.id,
       question,
     });
+  }
+
+  public sendMessage(
+    userId: string,
+    message: string,
+    sessionId?: string
+  ): Observable<SendMessageResponse> {
+    return this.httpService.post(httpRoutes.AI_AGENT_SEND_MESSAGE, {
+      userId,
+      message,
+      sessionId,
+    });
+  }
+
+  public getOrCreateSession(userId: string): Observable<ChatSession> {
+    return this.httpService.get(
+      `${httpRoutes.AI_AGENT_GET_OR_CREATE_SESSION}/${userId}`
+    );
+  }
+
+  public getChatHistory(
+    userId: string,
+    sessionId: string
+  ): Observable<ChatMessage[]> {
+    return this.httpService.get(
+      `${httpRoutes.AI_AGENT_GET_CHAT_HISTORY}/${userId}/${sessionId}`
+    );
+  }
+
+  public clearSession(
+    userId: string,
+    sessionId: string
+  ): Observable<{ success: boolean }> {
+    console.log('clearSession', userId, sessionId);
+    return this.httpService.delete(
+      `${httpRoutes.AI_AGENT_GET_OR_CREATE_SESSION}/${userId}/${sessionId}`
+    );
   }
 }
