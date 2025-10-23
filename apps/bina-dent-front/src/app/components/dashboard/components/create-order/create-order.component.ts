@@ -14,6 +14,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { OrderPaymentStatus, OrderStatus, User } from '@bina-dent-workspace';
@@ -53,6 +54,7 @@ export class CreateOrderComponent implements OnInit {
   private sanitizer = inject(DomSanitizer);
   private router = inject(Router);
   private dialog = inject(MatDialog);
+  private snackBar = inject(MatSnackBar);
   public user = this.authService.user() as User;
   private files: File[] = [];
   filePreviews: {
@@ -108,26 +110,42 @@ export class CreateOrderComponent implements OnInit {
   async handleFormSubmit() {
     this.disabled = true;
 
-    if (!this.files.length) {
-      this.sendFormDataToServer();
-      return;
-    }
-    const documents: string[] = [];
+    this.snackBar
+      .open('AI is Checking files...', '', {
+        duration: 3000,
+      })
+      .afterDismissed()
+      .subscribe(async () => {
+        const documents: string[] = [];
 
-    for (const file of this.files) {
-      const formData = new FormData();
-      formData.append('file', file);
-      try {
-        const res = await firstValueFrom(
-          this.http.post(httpRoutes.UPLOAD_FILE, formData)
-        );
-        documents.push((res as any).documentUrl);
-      } catch (error) {
-        console.error('Error Uploading File');
-      }
-    }
+        if (this.files.length < 1) {
+          console.log('single file');
+          this.snackBar.open('Please upload at least two files', 'Close', {
+            duration: 3000,
+          });
+          return;
+        }
 
-    this.sendFormDataToServer(documents);
+        for (const file of this.files) {
+          const formData = new FormData();
+          formData.append('file', file);
+          try {
+            const res = await firstValueFrom(
+              this.http.post(httpRoutes.UPLOAD_FILE, formData)
+            );
+            documents.push((res as any).documentUrl);
+          } catch (error) {
+            console.error('Error Uploading File');
+          }
+        }
+
+        this.sendFormDataToServer(documents);
+      });
+
+    // if (!this.files.length) {
+    //   this.sendFormDataToServer();
+    //   return;
+    // }
   }
 
   onDragOver(event: DragEvent) {

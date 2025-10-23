@@ -27,8 +27,18 @@
     matTooltip="צ'אט עם הסוכן החכם"
     matTooltipPosition="left"
   >
-    <mat-icon *ngIf="!chatState().isOpen">smart_toy</mat-icon>
-    <mat-icon *ngIf="chatState().isOpen">close</mat-icon>
+    <!-- <mat-icon *ngIf="!chatState().isOpen">smart_toy</mat-icon> -->
+    @if(!chatState().isOpen) {
+    <img
+      src="../../../assets/images/ChatGPT-Logo.svg"
+      alt="logo"
+      class="bot-icon"
+      width="50"
+      height="30"
+    />
+    } @else {
+    <mat-icon>close</mat-icon>
+    }
 
     <!-- Notification Badge -->
     <div
@@ -45,29 +55,36 @@
       <!-- Header -->
       <mat-card-header class="chat-header">
         <div class="header-content">
-          <mat-icon class="bot-icon">smart_toy</mat-icon>
-          <div class="header-text">
+          <div class="header-main">
+            <!-- <mat-icon class="bot-icon">smart_toy</mat-icon> -->
+            <img
+              src="../../../assets/images/ChatGPT-Logo.svg"
+              alt="logo"
+              class="bot-icon"
+            />
             <h3>סוכן שירות חכם</h3>
-            <p>אני כאן לעזור לך עם שאלות על ההזמנות והחשבון שלך</p>
+          </div>
+          <div class="header-actions">
+            <button
+              mat-icon-button
+              (click)="clearChat()"
+              matTooltip="נקה שיחה"
+              matTooltipPosition="left"
+            >
+              <mat-icon>refresh</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              (click)="toggleChat()"
+              matTooltip="סגור"
+              matTooltipPosition="left"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
           </div>
         </div>
-        <div class="header-actions">
-          <button
-            mat-icon-button
-            (click)="clearChat()"
-            matTooltip="נקה שיחה"
-            matTooltipPosition="left"
-          >
-            <mat-icon>refresh</mat-icon>
-          </button>
-          <button
-            mat-icon-button
-            (click)="toggleChat()"
-            matTooltip="סגור"
-            matTooltipPosition="left"
-          >
-            <mat-icon>close</mat-icon>
-          </button>
+        <div class="header-description">
+          <p>אני כאן לעזור לך עם שאלות על ההזמנות והחשבון שלך</p>
         </div>
       </mat-card-header>
 

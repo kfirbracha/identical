@@ -46,14 +46,16 @@ export class FirestoreService {
       ).docs[0].data()
     ).clientId;
     const id = (await (await db.collection('users').add({})).get()).id;
-
+    const clientId = Number(
+      Math.random().toFixed(9).toString().replace('.', '')
+    );
     return await db
       .collection('users')
       .doc(id)
       .set({
         id,
         // createdAt: serverTimestamp(),
-        clientId: number + 1,
+        clientId,
         isActive: typeof user.isActive === 'boolean' ? user.isActive : true,
         ...user,
       });
