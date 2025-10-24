@@ -1,0 +1,197 @@
+<div class="notifications-container">
+  <div class="notifications-header">
+    <h1>התראות</h1>
+    <div class="header-actions">
+      <button
+        mat-icon-button
+        (click)="refreshNotifications()"
+        [disabled]="isRefreshing()"
+        matTooltip="רענן התראות"
+      >
+        <mat-icon [class.spinning]="isRefreshing()">refresh</mat-icon>
+      </button>
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="toggleReadNotifications()"
+        *ngIf="readNotifications().length > 0"
+      >
+        {{
+          showReadNotifications() ? 'הסתר התראות קודמות' : 'הצג התראות קודמות'
+        }}
+      </button>
+    </div>
+  </div>
+
+  <div class="notifications-content">
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading()" class="loading-container">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p>טוען התראות...</p>
+    </div>
+
+    <!-- No Notifications Message -->
+    <div
+      *ngIf="!isLoading() && getDisplayedNotifications().length === 0"
+      class="no-notifications"
+    >
+      <mat-icon>notifications_off</mat-icon>
+      <h3>אין התראות</h3>
+      <p>לא נמצאו התראות חדשות</p>
+    </div>
+
+    <!-- Notifications List -->
+    <div
+      *ngIf="!isLoading() && getDisplayedNotifications().length > 0"
+      class="notifications-list"
+    >
+      <!-- Unread Notifications -->
+      <div
+        *ngIf="unreadNotifications().length > 0"
+        class="notifications-section"
+      >
+        <h3 class="section-title">
+          <mat-icon>notifications</mat-icon>
+          התראות חדשות ({{ unreadNotifications().length }})
+        </h3>
+        <div class="notification-cards">
+          <mat-card
+            *ngFor="let notification of unreadNotifications()"
+            class="notification-card unread"
+          >
+            <mat-card-header>
+              <mat-card-title class="notification-title"
+                >{{ notification.title }}
+                <a
+                  (click)="viewOrder(notification.orderId)"
+                  class="order-number"
+                >
+                  #{{ notification.orderNumber }}
+                </a>
+              </mat-card-title>
+              <!-- <mat-card-subtitle>
+                הזמנה
+                <a (click)="viewOrder(notification.orderId)">
+                  #{{ notification.orderNumber }}
+                </a>
+              </mat-card-subtitle> -->
+            </mat-card-header>
+            <mat-card-content>
+              <div class="notification-details">
+                <div class="status-info">
+                  <mat-chip
+                    [style.background-color]="
+                      getStatusColor(notification.status)
+                    "
+                    [style.color]="'white'"
+                  >
+                    עודכנה לסטטוס : {{ notification.status }}
+                  </mat-chip>
+                </div>
+                <div class="date-info">
+                  <mat-icon>schedule</mat-icon>
+                  <span>{{ formatDate(notification.creationDate) }}</span>
+                </div>
+              </div>
+              <!-- <div class="notification-actions">
+                <button
+                  mat-button
+                  color="primary"
+                  (click)="viewOrder(notification.orderId)"
+                  matTooltip="צפה בהזמנה"
+                >
+                  <mat-icon>visibility</mat-icon>
+                  צפה בהזמנה
+                </button>
+                <button
+                  mat-button
+                  color="accent"
+                  (click)="markSingleAsRead(notification.orderId)"
+                  matTooltip="סמן כנקראה"
+                  *ngIf="!notification.isRead"
+                >
+                  <mat-icon>done</mat-icon>
+                  סמן כנקראה
+                </button>
+              </div> -->
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </div>
+
+      <!-- Read Notifications -->
+      <div
+        *ngIf="showReadNotifications() && readNotifications().length > 0"
+        class="notifications-section"
+      >
+        <h3 class="section-title">
+          <mat-icon>history</mat-icon>
+          התראות קודמות ({{ readNotifications().length }})
+        </h3>
+        <div class="notification-cards">
+          <mat-card
+            *ngFor="let notification of readNotifications()"
+            class="notification-card read"
+          >
+            <mat-card-header>
+              <mat-card-title class="notification-title"
+                >{{ notification.title }}
+                <a
+                  (click)="viewOrder(notification.orderId)"
+                  class="order-number"
+                >
+                  #{{ notification.orderNumber }}
+                </a>
+              </mat-card-title>
+              <!-- <mat-card-subtitle>
+              הזמנה
+              <a (click)="viewOrder(notification.orderId)">
+                #{{ notification.orderNumber }}
+              </a>
+            </mat-card-subtitle> -->
+            </mat-card-header>
+            <mat-card-content>
+              <div class="notification-details">
+                <div class="status-info">
+                  <mat-chip
+                    [style.background-color]="
+                      getStatusColor(notification.status)
+                    "
+                    [style.color]="'white'"
+                  >
+                    עודכנה לסטטוס : {{ notification.status }}
+                  </mat-chip>
+                </div>
+                <div class="date-info">
+                  <mat-icon>schedule</mat-icon>
+                  <span>{{ formatDate(notification.creationDate) }}</span>
+                </div>
+              </div>
+              <!-- <div class="notification-actions">
+              <button
+                mat-button
+                color="primary"
+                (click)="viewOrder(notification.orderId)"
+                matTooltip="צפה בהזמנה"
+              >
+                <mat-icon>visibility</mat-icon>
+                צפה בהזמנה
+              </button>
+              <button
+                mat-button
+                color="accent"
+                (click)="markSingleAsRead(notification.orderId)"
+                matTooltip="סמן כנקראה"
+                *ngIf="!notification.isRead"
+              >
+                <mat-icon>done</mat-icon>
+                סמן כנקראה
+              </button>
+            </div> -->
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

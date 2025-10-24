@@ -68,6 +68,7 @@ export class HomeComponent implements OnInit {
 
   expenses = signal<number[]>([0, 0, 0, 0]);
   months = signal<string[]>(['', '', '', '']);
+  unreadNotificationsCount = signal<number>(0);
 
   get balancePercentage(): number {
     return this.BalancePercentege;
@@ -124,6 +125,7 @@ export class HomeComponent implements OnInit {
     this.getOrdersByDate();
     this.getExpenses();
     this.animateBalanceLoader();
+    this.getUnreadNotificationsCount();
   }
 
   animateBalanceLoader() {
@@ -282,5 +284,29 @@ export class HomeComponent implements OnInit {
       relativeTo: this.activatedRoute,
       fragment: 'balance',
     });
+  }
+
+  getUnreadNotificationsCount(): void {
+    const user = this.authService.user() as User;
+    this.http
+      .post(httpRoutes.NOTIFICATIONS, {
+        userId: user?.id || '',
+      })
+      .subscribe({
+        next: (notifications: any) => {
+          const unreadCount = notifications.filter(
+            (n: any) => !n.isRead
+          ).length;
+          this.unreadNotificationsCount.set(unreadCount);
+        },
+        error: (error) => {
+          console.error('Error loading notifications count:', error);
+          this.unreadNotificationsCount.set(0);
+        },
+      });
+  }
+
+  goToNotifications(): void {
+    this.router.navigate(['/dashboard/notifications']);
   }
 }

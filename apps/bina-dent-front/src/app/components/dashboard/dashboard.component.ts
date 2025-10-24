@@ -57,6 +57,10 @@ export class DashboardComponent {
     this.router.navigate(['/dashboard/expenses-history']);
   }
 
+  handleNotificationsClick() {
+    this.router.navigate(['/dashboard/notifications']);
+  }
+
   handlerAllOrdersClick() {
     this.dashboardService.status.set(undefined);
     if (

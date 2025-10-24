@@ -155,4 +155,13 @@ export class OrdersController {
   async getAllExpensesHistory(@Body() data: { user: string }) {
     return await this.ordersService.getAllExpensesHistory(data.user);
   }
+
+  @Post('get-notifications')
+  async getNotifications(@Body() data: { userId: string }) {
+    return await this.ordersService.getNotifications(data.userId);
+  }
+  @Post('set-notifications-as-read')
+  async setNotificationsAsRead(@Body() data: { userId: string }) {
+    return await this.ordersService.setNotificationsAsRead(data.userId);
+  }
 }

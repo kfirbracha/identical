@@ -40,6 +40,14 @@
         היסטוריית הוצאות
         <mat-icon>receipt_long</mat-icon>
       </button>
+      <button
+        mat-menu-item
+        class="order-button"
+        (click)="handleNotificationsClick()"
+      >
+        התראות
+        <mat-icon>notifications</mat-icon>
+      </button>
 
       @if (user.role === 'admin') {
       <button
@@ -111,6 +119,14 @@
       >
         היסטוריית הוצאות
         <mat-icon>receipt_long</mat-icon>
+      </button>
+      <button
+        mat-button
+        class="desktop-order-button"
+        (click)="handleNotificationsClick()"
+      >
+        התראות
+        <mat-icon>notifications</mat-icon>
       </button>
 
       @if (user.role === 'admin') {

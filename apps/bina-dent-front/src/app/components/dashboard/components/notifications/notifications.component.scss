@@ -1,0 +1,277 @@
+:host {
+    .notifications-container {
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+        direction: rtl;
+    }
+
+    .notifications-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #e0e0e0;
+
+        h1 {
+            margin: 0;
+            color: white;
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+        }
+    }
+
+    .notifications-content {
+        min-height: 400px;
+    }
+
+    .loading-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 60px 20px;
+
+        p {
+            margin-top: 20px;
+            color: #666;
+            font-size: 1.1rem;
+        }
+    }
+
+    .no-notifications {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 80px 20px;
+        text-align: center;
+
+        mat-icon {
+            font-size: 4rem;
+            width: 4rem;
+            height: 4rem;
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+
+        h3 {
+            margin: 0 0 10px 0;
+            color: #666;
+            font-size: 1.5rem;
+        }
+
+        p {
+            margin: 0;
+            color: #999;
+            font-size: 1rem;
+        }
+    }
+
+    .notifications-list {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    .notifications-section {
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 20px 0;
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 600;
+
+            mat-icon {
+                font-size: 1.5rem;
+                width: 1.5rem;
+                height: 1.5rem;
+            }
+        }
+    }
+
+    .notification-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 20px;
+    }
+
+    .notification-card {
+        transition: all 0.3s ease;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        &.unread {
+            border-left: 4px solid #2196f3;
+            background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+        }
+
+        &.read {
+            border-left: 4px solid #e0e0e0;
+            opacity: 0.8;
+        }
+
+        mat-card-header {
+            padding-bottom: 10px;
+
+            mat-card-title {
+                font-size: 1.2rem;
+                font-weight: 600;
+                color: white;
+                margin-bottom: 5px;
+            }
+
+            mat-card-subtitle {
+                color: #666;
+                font-size: 0.9rem;
+                font-weight: 500;
+            }
+        }
+
+        mat-card-content {
+            padding-top: 0;
+        }
+    }
+
+    .notification-details {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+
+        .status-info {
+            mat-chip {
+                font-weight: 600;
+                font-size: 0.85rem;
+                padding: 8px 16px;
+                border-radius: 20px;
+            }
+        }
+
+        .date-info {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #666;
+            font-size: 0.9rem;
+
+            mat-icon {
+                font-size: 1rem;
+                width: 1rem;
+                height: 1rem;
+            }
+        }
+    }
+
+    .notification-actions {
+        margin-top: 15px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
+
+        button {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            min-width: auto;
+
+            mat-icon {
+                font-size: 1.1rem;
+                width: 1.1rem;
+                height: 1.1rem;
+            }
+        }
+    }
+
+    // Responsive Design
+    @media (max-width: 768px) {
+        .notifications-container {
+            padding: 15px;
+        }
+
+        .notifications-header {
+            flex-direction: column;
+            gap: 15px;
+            align-items: stretch;
+
+            h1 {
+                font-size: 1.5rem;
+                text-align: center;
+            }
+        }
+
+        .notification-cards {
+            grid-template-columns: 1fr;
+        }
+
+        .notification-details {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .notifications-container {
+            padding: 10px;
+        }
+
+        .notification-card {
+            mat-card-header {
+                mat-card-title {
+                    font-size: 1.1rem;
+                }
+            }
+        }
+    }
+
+    // Spinning animation for refresh icon
+    .spinning {
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .order-number {
+        color: #2196f3;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    .notification-title {
+        color: #333 !important;
+
+    }
+}

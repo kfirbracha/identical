@@ -11,6 +11,22 @@
           <button (click)="startIface()" class="iface-circle-button">
             <span class="iface-text">i-face</span>
           </button>
+
+          <div class="ichat-button-container" (click)="goToNotifications()">
+            <div class="ichat-button-container-inner">
+              {{ user.notifications || 0 }}
+            </div>
+            <!-- iChat Button with Notifications Badge -->
+            <button (click)="goToNotifications()" class="ichat-circle-button">
+              <span class="ichat-text">i-chat</span>
+              <div
+                class="notification-badge"
+                *ngIf="unreadNotificationsCount() > 0"
+              >
+                {{ unreadNotificationsCount() }}
+              </div>
+            </button>
+          </div>
         </div>
       </mat-card-header>
 

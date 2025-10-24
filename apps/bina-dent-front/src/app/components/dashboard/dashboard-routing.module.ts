@@ -10,6 +10,7 @@ import { HomeComponent } from './components/home/home.component';
 import { ImageChatAdminComponent } from './components/image-chat-admin/image-chat-admin.component';
 import { ImageChatClientComponent } from './components/image-chat-client/image-chat-client.component';
 import { InventoryComponent } from './components/inventory/inventory.component';
+import { NotificationsComponent } from './components/notifications/notifications.component';
 import { OrdersStatusComponent } from './components/orders-status/orders-status.component';
 import { OrdersComponent } from './components/orders/orders.component';
 import { PersonalAreaComponent } from './components/personal-area/personal-area.component';
@@ -82,6 +83,10 @@ const routes: Routes = [
       {
         path: 'ai-agent',
         component: AiAgentChatComponent,
+      },
+      {
+        path: 'notifications',
+        component: NotificationsComponent,
       },
       { path: '**', redirectTo: '' },
     ],

@@ -1,4 +1,4 @@
-import { Order, User } from '@bina-dent-workspace';
+import { Notification, Order, User } from '@bina-dent-workspace';
 import { Injectable, Logger } from '@nestjs/common';
 import * as admin from 'firebase-admin';
 import { getDownloadURL } from 'firebase-admin/storage';
@@ -891,5 +891,62 @@ export class FirestoreService {
         updatedAt: data?.updatedAt,
       } as ChatSession;
     });
+  }
+  async addNotificationToChat(data: {
+    userId: string;
+    notification: Notification;
+  }) {
+    const userNotifications = (
+      await db
+        .collection('notifications')
+        .where('userId', '==', data.userId)
+        .get()
+    ).docs.map((doc) => doc.data());
+    const userNotificationsArray = userNotifications.length
+      ? userNotifications
+      : [];
+    userNotificationsArray.push({
+      ...data.notification,
+      creationDate: Date.now(),
+      isRead: false,
+    });
+    return await db.collection('users').doc(data.userId).update({
+      notifications: userNotificationsArray,
+    });
+  }
+
+  async getNotifications(userId: string, isRead?: boolean) {
+    if (typeof isRead === 'boolean') {
+      console.log({ isRead });
+      console.log({ userId });
+      return await (
+        await db.collection('notifications').where('userId', '==', userId).get()
+      ).docs
+        .map((doc) => doc.data())[0]
+        .notifications.filter(
+          (notification: any) => notification.isRead === isRead
+        );
+    }
+    return await (
+      await db.collection('notifications').where('userId', '==', userId).get()
+    ).docs.map((doc) => doc.data())[0];
+  }
+
+  async setNotificationsAsRead(userId: string) {
+    const notifications = await this.getNotifications(userId, false);
+    console.log({ notifications });
+    const newnotificationsArray = notifications.map(
+      (_notification: Notification) => ({ ..._notification, isRead: true })
+    );
+    const doc = await db
+      .collection('notifications')
+      .where('userId', '==', userId)
+      .limit(1)
+      .get();
+    const id = doc.docs[0].id;
+    await db.collection('notifications').doc(id).update({
+      notifications: newnotificationsArray,
+    });
+    return { success: true };
   }
 }

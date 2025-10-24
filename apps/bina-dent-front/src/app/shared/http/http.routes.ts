@@ -41,4 +41,7 @@ export enum httpRoutes {
   GET_IMAGE_CHATS = 'image-chat/chats',
   GET_IMAGE_CHAT = 'image-chat',
   UPLOAD_IMAGES = 'image-chat/upload-images',
+  // Notifications Routes
+  NOTIFICATIONS = 'orders/get-notifications',
+  MARK_NOTIFICATIONS_AS_READ = 'orders/set-notifications-as-read',
 }

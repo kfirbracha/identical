@@ -128,17 +128,33 @@ export class OrdersService {
           : data.paymentStatus;
         const res = await this.firestoreService.updateOrder(data);
         try {
-          await this.firestoreService.sendPushToUser(data.userId, {
-            title: 'עדכון הזמנה',
-            body: `הזמנה #${String(data.order)} עודכנה לסטטוס ${String(
-              data.status
-            )}`,
-            data: {
-              orderId: String(data.id || ''),
-              orderNumber: String(data.order || ''),
-              status: String(data.status || ''),
-            },
-          });
+          await this.firestoreService
+            .sendPushToUser(data.userId, {
+              title: 'עדכון הזמנה',
+              body: `הזמנה #${String(data.order)} עודכנה לסטטוס ${String(
+                data.status
+              )}`,
+              data: {
+                orderId: String(data.id || ''),
+                orderNumber: String(data.order || ''),
+                status: String(data.status || ''),
+              },
+            })
+            .then(() => {
+              const notifications = user.notifications
+                ? user.notifications + 1
+                : 1;
+              this.firestoreService.updateUser(data.userId, { notifications });
+              this.firestoreService.addNotificationToChat({
+                userId: data.userId,
+                notification: {
+                  title: 'עדכון הזמנה',
+                  orderId: String(data.id || ''),
+                  orderNumber: String(data.order || ''),
+                  status: String(data.status || ''),
+                },
+              });
+            });
         } catch (error) {
           console.log({ error });
         }
@@ -149,17 +165,33 @@ export class OrdersService {
     } else {
       const res = await this.firestoreService.updateOrder(data);
       try {
-        await this.firestoreService.sendPushToUser(data.userId, {
-          title: 'עדכון הזמנה',
-          body: `הזמנה #${String(data.order)} עודכנה לסטטוס ${String(
-            data.status
-          )}`,
-          data: {
-            orderId: String(data.id || ''),
-            orderNumber: String(data.order || ''),
-            status: String(data.status || ''),
-          },
-        });
+        const user = await this.firestoreService.getUsers(data.userId);
+        await this.firestoreService
+          .sendPushToUser(data.userId, {
+            title: 'עדכון הזמנה',
+            body: `הזמנה #${String(data.order)} עודכנה לסטטוס ${String(
+              data.status
+            )}`,
+            data: {
+              orderId: String(data.id || ''),
+              orderNumber: String(data.order || ''),
+              status: String(data.status || ''),
+            },
+          })
+          .then(() => {
+            this.firestoreService.updateUser(data.userId, {
+              notifications: user.notifications + 1,
+            });
+            this.firestoreService.addNotificationToChat({
+              userId: data.userId,
+              notification: {
+                title: 'עדכון הזמנה',
+                orderId: String(data.id || ''),
+                orderNumber: String(data.order || ''),
+                status: String(data.status || ''),
+              },
+            });
+          });
       } catch (error) {
         console.log({ error });
       }
@@ -339,5 +371,12 @@ export class OrdersService {
   async getAllExpensesHistory(user: string) {
     const expenses = await this.firestoreService.getAllExpensesHistory(user);
     return expenses;
+  }
+
+  async getNotifications(userId: string) {
+    return await this.firestoreService.getNotifications(userId);
+  }
+  async setNotificationsAsRead(userId: string) {
+    return await this.firestoreService.setNotificationsAsRead(userId);
   }
 }
