@@ -105,6 +105,9 @@ export class AiAgentService {
       userData.balanceArray
     );
 
+    // Load system instructions from Firestore
+    const systemInstructions = await this.firestoreService.getSystemInstructions();
+
     // Create system message with user context
     const systemMessage: ChatMessage = {
       role: 'system',
@@ -116,6 +119,7 @@ export class AiAgentService {
         2
       )}
 מידע על ההזמנות: ${[]}
+${systemInstructions ? `\n\nהנחיות כלליות לשימוש במערכת:\n${systemInstructions}` : ''}
 
 ענה תמיד בעברית בלבד. השתמש רק במידע שסופק לעיל. כל התאריכים כבר מעוצבים בפורמט עברי קריא.`,
       timestamp: Date.now(),

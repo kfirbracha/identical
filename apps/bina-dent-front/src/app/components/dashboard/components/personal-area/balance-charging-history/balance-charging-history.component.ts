@@ -46,4 +46,10 @@ export class BalanceChargingHistoryComponent {
       return dateText.includes(query) || amountText.includes(query);
     });
   });
+
+  public getPercentage(amount: number): number {
+    const maxAmount = 6000;
+    const percentage = (amount / maxAmount) * 100;
+    return Math.min(Math.round(percentage), 100);
+  }
 }

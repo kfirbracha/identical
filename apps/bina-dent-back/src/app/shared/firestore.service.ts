@@ -949,4 +949,9 @@ export class FirestoreService {
     });
     return { success: true };
   }
+
+  async getSystemInstructions(): Promise<string | null> {
+    const doc = await db.collection('systemInstructions').doc('general').get();
+    return doc.exists ? doc.data()?.content || null : null;
+  }
 }

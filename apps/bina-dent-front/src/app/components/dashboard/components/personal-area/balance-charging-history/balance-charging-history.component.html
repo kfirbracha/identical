@@ -15,9 +15,19 @@
       @if (filteredBalanceArray().length) { @for (item of
       filteredBalanceArray(); track $index; let last = $last) {
       <p>תאריך : {{ item.date | date : 'dd/MM/yyyy HH:mm' }}</p>
-      <p>
-        סכום : <span class="amount">{{ item.amount | currency : 'ILS' }}</span>
-      </p>
+      <div class="amount-container">
+        <span class="amount-label"
+          >סכום :
+          <span class="amount">{{ item.amount | currency : 'ILS' }}</span></span
+        >
+        <div class="progress-segment">
+          <div class="inner-color" [style.width.%]="getPercentage(item.amount)">
+            <span class="progress-label"
+              >{{ getPercentage(item.amount) }}%</span
+            >
+          </div>
+        </div>
+      </div>
       @if (!last) {
       <hr />
       } } }@else {
