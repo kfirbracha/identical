@@ -26,6 +26,8 @@ import { httpRoutes } from '../../shared/http/http.routes';
 import { HttpService } from '../../shared/http/http.service';
 import { AuthService } from '../../shared/services/auth/auth.service';
 
+declare const paypal: any;
+
 interface ImagePreview {
   url: SafeResourceUrl;
   file: File;
@@ -91,6 +93,15 @@ export class ImageChatComponent implements OnDestroy, OnInit {
   public imagePreviews = signal<ImagePreview[]>([]);
   public isUploading = signal(false);
   public maxImages = 20;
+
+  // PayPal payment
+  public paypalPaymentWindow = signal(false);
+  public isPaymentCompleted = signal(false);
+  public isPayDisabled = signal(false);
+  public paypalButtonInitialized = signal(false);
+  public readonly basePrice = 149; // 149 ש"ח
+  private readonly vatRate = 0.17; // 17% מע"מ
+  public readonly totalPrice = this.basePrice * (1 + this.vatRate); // 174.33 ש"ח
 
   // Camera functionality
   public isCameraActive = signal(false);
@@ -558,6 +569,20 @@ export class ImageChatComponent implements OnDestroy, OnInit {
       return;
     }
 
+    // If payment already completed, proceed with API call
+    if (this.isPaymentCompleted()) {
+      await this.proceedWithChatCreation();
+      return;
+    }
+
+    // Open PayPal payment window
+    this.paypalPaymentWindow.set(true);
+    this.paypalButtonInitialized.set(false);
+    this.isPaymentCompleted.set(false);
+    this.cdr.markForCheck();
+  }
+
+  private async proceedWithChatCreation() {
     this.isUploading.set(true);
     this.cdr.markForCheck();
 
@@ -582,9 +607,12 @@ export class ImageChatComponent implements OnDestroy, OnInit {
         duration: 3000,
       });
 
-      // Reset form
+      // Reset form and payment state
       this.form.reset();
       this.imagePreviews.set([]);
+      this.isPaymentCompleted.set(false);
+      this.paypalPaymentWindow.set(false);
+      this.paypalButtonInitialized.set(false);
 
       // Optionally redirect to dashboard or show success message
       this.router.navigate(['/dashboard']);
@@ -601,6 +629,103 @@ export class ImageChatComponent implements OnDestroy, OnInit {
       this.isUploading.set(false);
       this.cdr.markForCheck();
     }
+  }
+
+  onPayWithPaypal() {
+    // Prevent multiple initializations
+    if (this.paypalButtonInitialized()) {
+      return;
+    }
+
+    this.isPayDisabled.set(true);
+    this.paypalButtonInitialized.set(true);
+
+    // Clear any existing PayPal buttons
+    const container = document.getElementById('paypal-button-container');
+    if (container) {
+      container.innerHTML = '';
+    }
+
+    paypal
+      .Buttons({
+        createOrder: (
+          _data: unknown,
+          actions: {
+            order: {
+              create: (input: {
+                purchase_units: Array<{
+                  amount: { value: string; currency_code?: string };
+                }>;
+              }) => unknown;
+            };
+          }
+        ) => {
+          // Calculate adjusted amount to account for PayPal fees
+          const fixedFee = 0.49;
+          const percentageFee = 0.0349;
+          const adjustedAmount = (
+            (this.totalPrice + fixedFee) /
+            (1 - percentageFee)
+          ).toFixed(2);
+
+          return actions.order.create({
+            purchase_units: [
+              {
+                amount: {
+                  value: adjustedAmount,
+                  currency_code: 'ILS',
+                },
+              },
+            ],
+          });
+        },
+        onApprove: (
+          _data: unknown,
+          actions: {
+            order: {
+              capture: () => Promise<{
+                purchase_units: Array<{ amount: { value: string } }>;
+                payer?: { name?: { given_name?: string } };
+              }>;
+            };
+          }
+        ) => {
+          return actions.order.capture().then((details) => {
+            console.log('Payment successful:', details);
+            this.isPaymentCompleted.set(true);
+            this.isPayDisabled.set(false);
+            this.paypalPaymentWindow.set(false);
+            this.cdr.markForCheck();
+
+            // Proceed with chat creation after payment
+            this.proceedWithChatCreation();
+          });
+        },
+        onError: (err: unknown) => {
+          console.error('PayPal Checkout error:', err);
+          this.isPayDisabled.set(false);
+          this.snackBar.open('שגיאה בתשלום. נסה שוב.', 'Close', {
+            duration: 3000,
+          });
+          this.cdr.markForCheck();
+        },
+        onCancel: () => {
+          this.isPayDisabled.set(false);
+          this.cdr.markForCheck();
+        },
+      })
+      .render('#paypal-button-container');
+  }
+
+  closePaymentWindow() {
+    this.paypalPaymentWindow.set(false);
+    this.paypalButtonInitialized.set(false);
+    // Clear PayPal button container
+    const container = document.getElementById('paypal-button-container');
+    if (container) {
+      container.innerHTML = '';
+    }
+    this.cdr.markForCheck();
   }
 
   private async uploadImages(): Promise<string[]> {

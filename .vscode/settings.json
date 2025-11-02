@@ -2,5 +2,6 @@
     "cSpell.words": [
         "bina"
     ],
-    "terminal.integrated.shellIntegration.enabled": true
+    "terminal.integrated.shellIntegration.enabled": true,
+    "nxConsole.nxWorkspacePath": ""
 }

@@ -382,6 +382,47 @@
           </mat-error>
         </mat-form-field>
       </form>
+      <!-- PayPal Payment Window -->
+      @if (paypalPaymentWindow()) {
+      <div class="paypal-payment-overlay">
+        <div class="paypal-payment-container">
+          <div class="paypal-payment-header">
+            <h2>תשלום באמצעות PayPal</h2>
+            <button
+              mat-icon-button
+              (click)="closePaymentWindow()"
+              class="close-button"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+          <div class="paypal-payment-content">
+            <p class="payment-info">
+              עלות השירות: <strong>{{ basePrice }} ש"ח</strong> + מע"מ (17%)
+            </p>
+            <p class="payment-total">
+              סה"כ לתשלום: <strong>{{ totalPrice.toFixed(2) }} ש"ח</strong>
+            </p>
+            @if (!paypalButtonInitialized()) {
+            <div class="paypal-button-wrapper">
+              <button
+                mat-raised-button
+                color="primary"
+                [disabled]="isPayDisabled()"
+                (click)="onPayWithPaypal()"
+                class="init-paypal-button"
+              >
+                <mat-icon>payment</mat-icon>
+                המשך לתשלום PayPal
+              </button>
+            </div>
+            }
+            <div id="paypal-button-container"></div>
+          </div>
+        </div>
+      </div>
+      }
+
       <!-- Submit Button -->
       <div class="submit-section">
         <button

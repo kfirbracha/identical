@@ -103,6 +103,10 @@
     }
 
     .info-row {
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+
       @media screen and (max-width: 800px) {
         padding-top: 0;
       }
@@ -613,5 +617,6 @@
 
   .ichat-button-container {
     cursor: pointer;
+    // margin-left: 15%;
   }
 }
