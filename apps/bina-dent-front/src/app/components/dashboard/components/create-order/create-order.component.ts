@@ -118,7 +118,7 @@ export class CreateOrderComponent implements OnInit {
       .subscribe(async () => {
         const documents: string[] = [];
 
-        if (this.files.length < 1) {
+        if (this.files.length < 2) {
           console.log('single file');
           this.snackBar.open('Please upload at least two files', 'Close', {
             duration: 3000,

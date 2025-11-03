@@ -54,8 +54,8 @@ export class NotificationsComponent implements OnInit {
       })
       .subscribe({
         next: (data: any) => {
-          this.notifications.set(data.notifications);
-          this.filterNotifications(data.notifications);
+          this.notifications.set(data.notifications || []);
+          this.filterNotifications(data.notifications || []);
           this.isLoading.set(false);
           this.isRefreshing.set(false);
 
@@ -73,6 +73,7 @@ export class NotificationsComponent implements OnInit {
   }
 
   filterNotifications(notifications: Notification[]): void {
+    if (!notifications.length) return;
     const unread = notifications.filter((n) => !n.isRead);
     const read = notifications.filter((n) => n.isRead);
 

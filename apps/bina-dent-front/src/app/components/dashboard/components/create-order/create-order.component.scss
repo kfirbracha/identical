@@ -270,3 +270,8 @@
   padding: 0;
   margin-bottom: 1.5rem;
 }
+
+
+::ng-deep .mat-mdc-snack-bar-label {
+  color: #00fff7 !important;
+}

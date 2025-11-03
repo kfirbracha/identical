@@ -622,4 +622,20 @@
   .justify-between {
     justify-content: space-between;
   }
+
+
+  .main-cations-container-wrapper {
+    display: flex;
+    justify-content: space-around;
+    margin-left: 0;
+    align-items: baseline;
+    position: relative;
+
+    .ichat-button-container {
+      position: absolute;
+      bottom: -10px;
+      left: 85px;
+    }
+
+  }
 }

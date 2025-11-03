@@ -927,13 +927,16 @@ export class FirestoreService {
           (notification: any) => notification.isRead === isRead
         );
     }
-    return await (
+
+    const notifications = (
       await db.collection('notifications').where('userId', '==', userId).get()
     ).docs.map((doc) => doc.data())[0];
+    console.log({ notifications });
+    return notifications || [];
   }
 
   async setNotificationsAsRead(userId: string) {
-    const notifications = await this.getNotifications(userId, false);
+    const notifications = await this.getNotifications(userId);
     console.log({ notifications });
     const newnotificationsArray = notifications.map(
       (_notification: Notification) => ({ ..._notification, isRead: true })
@@ -947,6 +950,12 @@ export class FirestoreService {
     await db.collection('notifications').doc(id).update({
       notifications: newnotificationsArray,
     });
+    await db.collection('users').doc(userId).set(
+      {
+        notifications: 0,
+      },
+      { merge: true }
+    );
     return { success: true };
   }
 
