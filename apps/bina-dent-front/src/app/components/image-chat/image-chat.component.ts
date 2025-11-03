@@ -83,10 +83,7 @@ export class ImageChatComponent implements OnDestroy, OnInit {
   private user = this.authService.user() as User;
 
   public form = this.fb.group({
-    userEmail: [
-      this.user?.email || '',
-      [Validators.required, Validators.email],
-    ],
+    userEmail: [this.user?.clientName || '', [Validators.required]],
     userName: [this.user?.name || '', [Validators.required]],
   });
 
@@ -562,8 +559,8 @@ export class ImageChatComponent implements OnDestroy, OnInit {
       return;
     }
 
-    if (this.imagePreviews().length === 0) {
-      this.snackBar.open('Please select at least one image', 'Close', {
+    if (this.imagePreviews().length < 1) {
+      this.snackBar.open('Please select at least 2 images', 'Close', {
         duration: 3000,
       });
       return;
@@ -615,7 +612,7 @@ export class ImageChatComponent implements OnDestroy, OnInit {
       this.paypalButtonInitialized.set(false);
 
       // Optionally redirect to dashboard or show success message
-      this.router.navigate(['/dashboard']);
+      this.router.navigate(['/dashboard/image-chat-client']);
     } catch (error) {
       console.error('Error creating image chat:', error);
       this.snackBar.open(

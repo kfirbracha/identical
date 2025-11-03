@@ -106,7 +106,8 @@ export class AiAgentService {
     );
 
     // Load system instructions from Firestore
-    const systemInstructions = await this.firestoreService.getSystemInstructions();
+    const systemInstructions =
+      await this.firestoreService.getSystemInstructions();
 
     // Create system message with user context
     const systemMessage: ChatMessage = {
@@ -119,9 +120,15 @@ export class AiAgentService {
         2
       )}
 מידע על ההזמנות: ${[]}
-${systemInstructions ? `\n\nהנחיות כלליות לשימוש במערכת:\n${systemInstructions}` : ''}
+${
+  systemInstructions
+    ? `\n\nהנחיות כלליות לשימוש במערכת:\n${systemInstructions}`
+    : ''
+}
 
-ענה תמיד בעברית בלבד. השתמש רק במידע שסופק לעיל. כל התאריכים כבר מעוצבים בפורמט עברי קריא.`,
+ענה תמיד בעברית בלבד. השתמש רק במידע שסופק לעיל. כל התאריכים כבר מעוצבים בפורמט עברי קריא. 
+במידה והשאלה שנשאלה היא שאלה כללית כוון את הלקוח על מה ללחוץ באתר 
+`,
       timestamp: Date.now(),
     };
 

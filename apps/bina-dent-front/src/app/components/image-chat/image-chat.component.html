@@ -364,21 +364,21 @@
 
       <form [formGroup]="form" class="form-container">
         <mat-form-field appearance="outline">
-          <mat-label>כתובת מייל</mat-label>
-          <input matInput formControlName="userEmail" type="email" />
+          <mat-label>שם משפחה</mat-label>
+          <input matInput formControlName="userEmail" type="text" />
           <mat-error *ngIf="form.get('userEmail')?.hasError('required')">
-            כתובת מייל נדרשת
+            שם משפחה נדרש
           </mat-error>
           <mat-error *ngIf="form.get('userEmail')?.hasError('email')">
-            כתובת מייל לא תקינה
+            שם משפחה לא תקין
           </mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>שם מלא</mat-label>
+          <mat-label>שם פרטי</mat-label>
           <input matInput formControlName="userName" type="text" />
           <mat-error *ngIf="form.get('userName')?.hasError('required')">
-            שם מלא נדרש
+            שם פרטי נדרש
           </mat-error>
         </mat-form-field>
       </form>
@@ -430,7 +430,7 @@
           color="primary"
           (click)="createImageChat()"
           [disabled]="
-            form.invalid || imagePreviews().length === 0 || isUploading()
+            form.invalid || imagePreviews().length !== 20 || isUploading()
           "
           class="submit-button"
         >
