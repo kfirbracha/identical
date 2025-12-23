@@ -5,9 +5,30 @@ import { Injectable, signal } from '@angular/core';
 })
 export class LoaderService {
   private isLoading = signal(false);
+  private loadingCount = 0;
+
+  showLoader() {
+    this.loadingCount++;
+    this.updateLoadingState();
+  }
+
+  hideLoader() {
+    this.loadingCount--;
+    if (this.loadingCount < 0) this.loadingCount = 0;
+    this.updateLoadingState();
+  }
+
+  private updateLoadingState() {
+    this.isLoading.set(this.loadingCount > 0);
+  }
 
   toggleLoading() {
-    this.isLoading.set(!this.isLoading());
+    // Deprecated but keeping for backward compatibility if used elsewhere manually
+    if (this.isLoading()) {
+      this.hideLoader();
+    } else {
+      this.showLoader();
+    }
   }
 
   isLoading$() {

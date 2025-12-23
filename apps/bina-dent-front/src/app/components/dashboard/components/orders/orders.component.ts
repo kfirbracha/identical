@@ -186,6 +186,11 @@ export class OrdersComponent implements OnInit {
 
         this.data.set({ res: proccesedData });
         this.orders.set(res as any[]);
+        this.dataSource.sort.sort({
+          id: 'creationDate',
+          start: 'desc',
+          disableClear: false,
+        });
         // this.filterByDate(this.date.value);
       });
   }

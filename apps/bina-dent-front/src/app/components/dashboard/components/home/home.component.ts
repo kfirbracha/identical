@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { HttpHeaders } from '@angular/common/http';
 import {
   ChangeDetectorRef,
   Component,
@@ -126,6 +127,16 @@ export class HomeComponent implements OnInit {
     this.getExpenses();
     this.animateBalanceLoader();
     this.getUnreadNotificationsCount();
+
+    // Mark home as loaded so next time we skip loader
+    this.dashboardService.homeLoaded.set(true);
+  }
+
+  get skipLoaderHeader() {
+    if (this.dashboardService.homeLoaded()) {
+      return { headers: new HttpHeaders().set('Skip-Loader', 'true') };
+    }
+    return {};
   }
 
   animateBalanceLoader() {
@@ -136,6 +147,13 @@ export class HomeComponent implements OnInit {
       (balance / this.user.balance!) * 100,
       100
     );
+
+    if (this.dashboardService.balanceAnimationShown()) {
+      this.BalancePercentege = targetPercentage;
+      this.userBalance = balance;
+      return;
+    }
+
     const duration = 5000; // 5 seconds
     const steps = 100;
     const intervalTime = duration / steps;
@@ -160,6 +178,7 @@ export class HomeComponent implements OnInit {
       if (currentStep >= steps) {
         this.BalancePercentege = targetPercentage;
         this.userBalance = balance;
+        this.dashboardService.balanceAnimationShown.set(true);
         sub.unsubscribe();
       }
     });
@@ -211,12 +230,16 @@ export class HomeComponent implements OnInit {
           delayed: any[];
           [key: string]: any[];
         }
-      >(httpRoutes.FETCH_ORDERS, {
-        id: user.role === 'admin' ? null : user.id,
-        // status,
-        month,
-        year,
-      })
+      >(
+        httpRoutes.FETCH_ORDERS,
+        {
+          id: user.role === 'admin' ? null : user.id,
+          // status,
+          month,
+          year,
+        },
+        this.skipLoaderHeader
+      )
       .subscribe((res) => {
         this.cards.set({ ...this.cards(), ...res });
         console.log({ res });
@@ -271,7 +294,11 @@ export class HomeComponent implements OnInit {
   }
   getExpenses() {
     this.http
-      .post(httpRoutes.GET_EXPENSES, { user: this.user.id })
+      .post(
+        httpRoutes.GET_EXPENSES,
+        { user: this.user.id },
+        this.skipLoaderHeader
+      )
       .subscribe((res: any) => {
         console.log('EXPENSES', res);
         this.expenses.set(res.map((item: any) => item.total));
@@ -289,11 +316,16 @@ export class HomeComponent implements OnInit {
   getUnreadNotificationsCount(): void {
     const user = this.authService.user() as User;
     this.http
-      .post(httpRoutes.NOTIFICATIONS, {
-        userId: user?.id || '',
-      })
+      .post(
+        httpRoutes.NOTIFICATIONS,
+        {
+          userId: user?.id || '',
+        },
+        this.skipLoaderHeader
+      )
       .subscribe({
-        next: (notifications: any) => {
+        next: (data: any) => {
+          const notifications = data.notifications || [];
           const unreadCount = notifications.filter(
             (n: any) => !n.isRead
           ).length;

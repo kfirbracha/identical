@@ -1,6 +1,7 @@
 import { CommonModule, DatePipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 
+import { HttpHeaders } from '@angular/common/http';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -32,6 +33,7 @@ import { HttpService } from '../../../../shared/http/http.service';
 import { FormField } from '../../../../shared/interfaces/form-field.interface';
 import { AuthService } from '../../../../shared/services/auth/auth.service';
 import { DeliveryDateService } from '../../../../shared/services/delivery-date/delivery-date.service';
+import { DashboardService } from '../../dashboard.service';
 export const MY_FORMATS = {
   parse: {
     dateInput: 'MM/YYYY',
@@ -102,6 +104,7 @@ export class OrdersQuickViewComponent implements AfterViewInit {
   private router = inject(Router);
   private formFieldsArray: FormField[] = [];
   private deliveryDateService = inject(DeliveryDateService);
+  private dashboardService = inject(DashboardService);
   ngAfterViewInit() {
     console.log('Moments?? ');
 
@@ -118,7 +121,12 @@ export class OrdersQuickViewComponent implements AfterViewInit {
       this.loadData();
     }, 1000);
   }
-
+  get skipLoaderHeader() {
+    if (this.dashboardService.homeLoaded()) {
+      return { headers: new HttpHeaders().set('Skip-Loader', 'true') };
+    }
+    return {};
+  }
   async loadData(
     pageSize = 5,
     pageIndex = 0,
@@ -126,22 +134,26 @@ export class OrdersQuickViewComponent implements AfterViewInit {
     id?: string
   ) {
     const formFields = await firstValueFrom(
-      this.httpService.post(httpRoutes.FORM_FIELDS)
+      this.httpService.post(httpRoutes.FORM_FIELDS, {}, this.skipLoaderHeader)
     ).then((res) => res);
     this.formFieldsArray = formFields as FormField[];
     this.httpService
-      .post(httpRoutes.QUICK_VIEW_DATA, {
-        pageSize,
-        pageIndex,
-        previousPageIndex,
-        userid:
-          (this.authService.user() as User).role === 'admin'
-            ? null
-            : (this.authService.user() as User).id,
-        id,
-        month: this.date.value ? this.date.value?.month() + 1 : undefined,
-        year: this.date.value?.year() ?? undefined,
-      })
+      .post(
+        httpRoutes.QUICK_VIEW_DATA,
+        {
+          pageSize,
+          pageIndex,
+          previousPageIndex,
+          userid:
+            (this.authService.user() as User).role === 'admin'
+              ? null
+              : (this.authService.user() as User).id,
+          id,
+          month: this.date.value ? this.date.value?.month() + 1 : undefined,
+          year: this.date.value?.year() ?? undefined,
+        },
+        this.skipLoaderHeader
+      )
       .subscribe((res) => {
         this.dataSource.data = (res as any).docs.map((order: any) => {
           const processedOrder = Object.keys(order).reduce(

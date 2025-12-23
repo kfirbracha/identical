@@ -262,6 +262,7 @@ export class TicketComponent implements OnInit {
       })
       .subscribe((res: any) => {
         this.getOrderDetails();
+        this.messageContent.reset();
       });
   }
 

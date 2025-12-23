@@ -118,9 +118,10 @@ export class CreateOrderComponent implements OnInit {
       .subscribe(async () => {
         const documents: string[] = [];
 
-        if (this.files.length < 2) {
-          console.log('single file');
-          this.snackBar.open('Please upload at least two files', 'Close', {
+        if (
+          this.files.filter((file) => file.name.includes('.stl')).length < 2
+        ) {
+          this.snackBar.open('Please upload at least two STL files', 'Close', {
             duration: 3000,
           });
           return;
