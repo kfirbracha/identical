@@ -164,4 +164,9 @@ export class OrdersController {
   async setNotificationsAsRead(@Body() data: { userId: string }) {
     return await this.ordersService.setNotificationsAsRead(data.userId);
   }
+
+  @Post('clear-order-notifications')
+  async clearOrderNotifications(@Body() data: { orderId: string }) {
+    return await this.ordersService.clearOrderNotifications(data.orderId);
+  }
 }

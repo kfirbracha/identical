@@ -896,71 +896,114 @@ export class FirestoreService {
     userId: string;
     notification: Notification;
   }) {
-    const userNotifications = (
-      await db
-        .collection('notifications')
-        .where('userId', '==', data.userId)
-        .get()
-    ).docs.map((doc) => doc.data());
-    const userNotificationsArray = userNotifications.length
-      ? userNotifications
-      : [];
-    userNotificationsArray.push({
+    const newNotification = {
       ...data.notification,
+      userId: data.userId,
       creationDate: Date.now(),
       isRead: false,
+    };
+
+    // Save to notifications collection (for history)
+    const notificationDoc = await db
+      .collection('notifications')
+      .add(newNotification);
+
+    // Get existing notifications from notifications collection for this user
+    const notificationsSnapshot = await db
+      .collection('notifications')
+      .where('userId', '==', data.userId)
+      .get();
+
+    const allNotifications = notificationsSnapshot.docs.map((doc) => ({
+      id: doc.id,
+      ...doc.data(),
+    })) as (Notification & { id: string; userId: string })[];
+
+    // Count unread notifications for the counter
+    const unreadCount = allNotifications.filter(
+      (n: Notification) => !n.isRead
+    ).length;
+
+    // Update the counter in users collection
+    await db.collection('users').doc(data.userId).update({
+      notifications: unreadCount,
     });
-    return await db.collection('users').doc(data.userId).update({
-      notifications: userNotificationsArray,
-    });
+
+    return { success: true, notificationId: notificationDoc.id };
   }
 
   async getNotifications(userId: string, isRead?: boolean) {
+    // Get notifications from notifications collection
+    const query = db.collection('notifications').where('userId', '==', userId);
+
+    const notificationsSnapshot = await query.get();
+    let notifications = notificationsSnapshot.docs.map((doc) => {
+      const data = doc.data();
+      // Remove userId from the notification object before returning
+      const { userId: _userId, ...notification } = data;
+      return {
+        id: doc.id,
+        ...notification,
+      } as Notification & { id: string };
+    });
+
+    // Sort by creationDate descending (newest first)
+    notifications = notifications.sort(
+      (a, b) => (b.creationDate || 0) - (a.creationDate || 0)
+    );
+
     if (typeof isRead === 'boolean') {
-      console.log({ isRead });
-      console.log({ userId });
-      return await (
-        await db.collection('notifications').where('userId', '==', userId).get()
-      ).docs
-        .map((doc) => doc.data())[0]
-        .notifications.filter(
-          (notification: any) => notification.isRead === isRead
-        );
+      return notifications.filter(
+        (notification: Notification) => notification.isRead === isRead
+      );
     }
 
-    const notifications = (
-      await db.collection('notifications').where('userId', '==', userId).get()
-    ).docs.map((doc) => doc.data())[0];
-    console.log({ notifications });
     return notifications || [];
   }
 
   async setNotificationsAsRead(userId: string) {
-    const notifications = await this.getNotifications(userId);
-    console.log({ notifications });
-    const newnotificationsArray = notifications.map(
-      (_notification: Notification) => ({ ..._notification, isRead: true })
-    );
-    const doc = await db
+    // Get all unread notifications for this user
+    const notificationsSnapshot = await db
       .collection('notifications')
       .where('userId', '==', userId)
-      .limit(1)
+      .where('isRead', '==', false)
       .get();
-    const id = doc.docs[0].id;
-    await db.collection('notifications').doc(id).update({
-      notifications: newnotificationsArray,
+
+    // Update all unread notifications to read
+    const batch = db.batch();
+    notificationsSnapshot.docs.forEach((doc) => {
+      batch.update(doc.ref, { isRead: true });
     });
-    await db.collection('users').doc(userId).set(
-      {
-        notifications: 0,
-      },
-      { merge: true }
-    );
+    await batch.commit();
+
+    // Update the counter to 0 since all notifications are now read
+    await db.collection('users').doc(userId).update({
+      notifications: 0,
+    });
+
     return { success: true };
   }
 
   async getSystemInstructions(): Promise<string | null> {
     const doc = await db.collection('systemInstructions').doc('general').get();
     return doc.exists ? doc.data()?.content || null : null;
+  }
+
+  async clearOrderNotifications(orderId: string) {
+    const order = await db.collection('orders').doc(orderId).get();
+    await db
+      .collection('orders')
+      .doc(orderId)
+      .update({
+        ...order.data(),
+        orderDetails: {
+          ...order.data()?.orderDetails,
+          תגובות: order.data()?.orderDetails?.תגובות?.map((comment: any) => ({
+            ...comment,
+            isRead: true,
+          })),
+        },
+      });
+    return { success: true };
   }
 }

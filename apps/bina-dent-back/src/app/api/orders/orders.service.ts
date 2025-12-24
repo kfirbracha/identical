@@ -57,7 +57,19 @@ export class OrdersService {
           },
         ]
       );
+      const push = await this.firestoreService
+        .sendPushToUser(order.userId, {
+          title: 'הזמנה חדשה',
+          body: 'הזמנה חדשה מס׳ #' + order?.order,
+          data: {
+            orderId: order.id || '',
+            orderNumber: order?.order.toString() || '',
+          },
+        })
+        .then((res) => res)
+        .catch((err) => err);
       console.log({ mail });
+      console.log({ push });
 
       return orderResponse;
     }
@@ -141,10 +153,7 @@ export class OrdersService {
               },
             })
             .then(() => {
-              const notifications = user.notifications
-                ? user.notifications + 1
-                : 1;
-              this.firestoreService.updateUser(data.userId, { notifications });
+              // addNotificationToChat will update the counter automatically
               this.firestoreService.addNotificationToChat({
                 userId: data.userId,
                 notification: {
@@ -165,7 +174,6 @@ export class OrdersService {
     } else {
       const res = await this.firestoreService.updateOrder(data);
       try {
-        const user = await this.firestoreService.getUsers(data.userId);
         await this.firestoreService
           .sendPushToUser(data.userId, {
             title: 'עדכון הזמנה',
@@ -179,9 +187,7 @@ export class OrdersService {
             },
           })
           .then(() => {
-            this.firestoreService.updateUser(data.userId, {
-              notifications: user.notifications + 1,
-            });
+            // addNotificationToChat will update the counter automatically
             this.firestoreService.addNotificationToChat({
               userId: data.userId,
               notification: {
@@ -228,18 +234,24 @@ export class OrdersService {
   }
 
   async addMessage(message: AddMessage) {
-    const email = await this.sendEmail({
-      emailAddress: 'identicallabo@gmail.com',
-      emailSubject: `תגובה חדשה מהזמנה מס׳ ${message.orderId}`,
-      emailContent: `
-      מאת : ${message.author} .
-      תוכן : ${message.body} , 
-      מסמכים : ${message.image},
-      `,
-    });
-    console.log('EMAIL SENT : ', email);
-
-    return await this.firestoreService.addMessage(message);
+    const response = await this.firestoreService.addMessage(message);
+    if (response) {
+      const isAdmin = message.author !== 'NhdhtbQGxyIoU2hny4uB';
+      const order = await this.firestoreService.getOrder(message.orderId);
+      const notification = await this.firestoreService.sendPushToUser(
+        isAdmin ? 'NhdhtbQGxyIoU2hny4uB' : order.userId,
+        {
+          title: 'תגובה חדשה',
+          body: `תגובה חדשה מהזמנה מס׳ ${order.order}`,
+          data: {
+            orderId: message.orderId,
+            url: `/dashboard/ticket/${message.orderId}`,
+          },
+        }
+      );
+      console.log({ notification });
+    }
+    return response;
   }
 
   async updateField(data: any) {
@@ -276,6 +288,7 @@ export class OrdersService {
         businessDays <= 4 &&
         order.status !== OrderStatus.PROCESSING
       ) {
+        console.log('UPDATING TO PROCESSING', order.order);
         const updateData: CreateOrderDto = {
           ...order,
           status: OrderStatus.PROCESSING,
@@ -290,6 +303,7 @@ export class OrdersService {
         businessDays <= 8 &&
         order.status !== OrderStatus.IN_PROGRESS
       ) {
+        console.log('UPDATING TO IN PROGRESS', order.order);
         const updateData: CreateOrderDto = {
           ...order,
           status: OrderStatus.IN_PROGRESS,
@@ -309,20 +323,40 @@ export class OrdersService {
         await this.updateOrder(updateData);
       }
 
-      // Send WhatsApp message
-      const user = await this.userService.findOne(order.userId);
-      await this.firestoreService.sendPushToUser(order.userId, {
-        title: 'הזמנה מס׳ #' + order.order + ' עודכנה לסטטוס סיום',
-        body: 'הזמנה מס׳ #' + order.order + ' עודכנה לסטטוס סיום',
-        data: {
-          orderId: order.id || '',
-          status: order.status,
-        },
-      });
-      await this.sendWhatsappMessage({
-        order: { ...order, status: order.status },
-        to: user.phoneNumber,
-      });
+      // Send WhatsApp message and push notification only if order status is COMPLETE
+      if (order.status === OrderStatus.COMPLETE) {
+        const user = await this.userService.findOne(order.userId);
+        try {
+          await this.firestoreService
+            .sendPushToUser(order.userId, {
+              title: 'הזמנה מס׳ #' + order.order + ' עודכנה לסטטוס סיום',
+              body: 'הזמנה מס׳ #' + order.order + ' עודכנה לסטטוס סיום',
+              data: {
+                orderId: order.id || '',
+                orderNumber: String(order.order || ''),
+                status: order.status,
+              },
+            })
+            .then(() => {
+              // addNotificationToChat will update the counter automatically
+              this.firestoreService.addNotificationToChat({
+                userId: order.userId,
+                notification: {
+                  title: 'הזמנה מס׳ #' + order.order + ' עודכנה לסטטוס סיום',
+                  orderId: String(order.id || ''),
+                  orderNumber: String(order.order || ''),
+                  status: order.status,
+                },
+              });
+            });
+        } catch (error) {
+          console.log({ error });
+        }
+        await this.sendWhatsappMessage({
+          order: { ...order, status: order.status },
+          to: user.phoneNumber,
+        });
+      }
     }
     console.log({ orders });
   }
@@ -344,6 +378,9 @@ export class OrdersService {
     }
 
     const currentDate = startDate.clone();
+    console.log('currentDate', currentDate);
+    console.log('endDate', endDate);
+
     while (currentDate.isSameOrBefore(endDate)) {
       // Skip Fridays (5), Saturdays (6), and holidays
       const dayOfWeek = currentDate.day();
@@ -374,9 +411,14 @@ export class OrdersService {
   }
 
   async getNotifications(userId: string) {
-    return await this.firestoreService.getNotifications(userId);
+    const notifications = await this.firestoreService.getNotifications(userId);
+    return { notifications };
   }
   async setNotificationsAsRead(userId: string) {
     return await this.firestoreService.setNotificationsAsRead(userId);
+  }
+
+  async clearOrderNotifications(orderId: string) {
+    return await this.firestoreService.clearOrderNotifications(orderId);
   }
 }
