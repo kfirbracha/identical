@@ -3,27 +3,25 @@ import { Injectable, Logger } from '@nestjs/common';
 import * as admin from 'firebase-admin';
 import { getDownloadURL } from 'firebase-admin/storage';
 import moment from 'moment';
-import * as serviceAccount from '../../assets/dental-d4473-firebase-adminsdk-5dbvd-23ae47a689.json';
+// import * as serviceAccount from '../../assets/dental-d4473-firebase-adminsdk-5dbvd-23ae47a689.json';
 import { ChatSession } from '../api/ai-agent/ai-agent.service';
 import { CreateOrderDto } from '../api/orders/dto/create-order.dto';
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+// const serviceAccount = require('../../assets/dental-d4473-firebase-adminsdk-5dbvd-23ae47a689.json');
 import multer = require('multer');
-// const firebaseConfig = {
-//   apiKey: 'AIzaSyDM9J9Beu4S6AycEZflR3shsEj9Kgd0AX8',
-//   authDomain: 'dental-d4473.firebaseapp.com',
-//   projectId: 'dental-d4473',
-//   storageBucket: 'dental-d4473.appspot.com',
-//   messagingSenderId: '448219428395',
-//   appId: '1:448219428395:web:a312f53c6b4b74b0579c6e',
-//   measurementId: 'G-3BN9D9D3D7',
-// };
 enum paymentStatusEnum {
   COMPLETED = 'completed',
   LATE = 'late',
   PAID_PARTIALLY = 'paidPartially',
   PENDING = 'pending',
 }
+// console.log('Loading Service Account:', {
+//   project_id: serviceAccount.project_id,
+//   private_key_len: serviceAccount.private_key?.length,
+//   client_email: serviceAccount.client_email,
+// });
 admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount as admin.ServiceAccount),
+  // credential: admin.credential.cert(serviceAccount as admin.ServiceAccount),
   storageBucket: 'gs://dental-d4473.appspot.com',
 });
 const db = admin.firestore();
@@ -777,6 +775,7 @@ export class FirestoreService {
       senderName: addImageMessageDto.senderName,
       senderRole: addImageMessageDto.senderRole,
       creationDate: addImageMessageDto.creationDate,
+      isRead: false,
     });
 
     await chatRef.update({
@@ -1005,5 +1004,75 @@ export class FirestoreService {
         },
       });
     return { success: true };
+  }
+
+  async incrementUserNotifications(userId: string) {
+    const userRef = db.collection('users').doc(userId);
+    await db.runTransaction(async (transaction) => {
+      const userDoc = await transaction.get(userRef);
+      if (!userDoc.exists) return;
+      const currentNotifications = userDoc.data()?.notifications || 0;
+      transaction.update(userRef, { notifications: currentNotifications + 1 });
+    });
+  }
+
+  async decrementUserNotifications(userId: string, amount: number) {
+    const userRef = db.collection('users').doc(userId);
+    await db.runTransaction(async (transaction) => {
+      const userDoc = await transaction.get(userRef);
+      if (!userDoc.exists) return;
+      const currentNotifications = userDoc.data()?.notifications || 0;
+      const newNotifications = Math.max(0, currentNotifications - amount);
+      transaction.update(userRef, { notifications: newNotifications });
+    });
+  }
+
+  async markImageChatMessagesAsRead(chatId: string, userId: string) {
+    const chatRef = db.collection('imageChats').doc(chatId);
+    const chatDoc = await chatRef.get();
+    if (!chatDoc.exists) throw new Error('Chat not found');
+
+    const data = chatDoc.data();
+    let unreadCount = 0;
+    const messages = (data?.messages || []).map((msg: any) => {
+      // Mark messages NOT sent by the user as read (i.e. incoming messages)
+      if (msg.senderId !== userId && !msg.isRead) {
+        unreadCount++;
+        return { ...msg, isRead: true };
+      }
+      return msg;
+    });
+
+    if (unreadCount > 0) {
+      await chatRef.update({ messages });
+
+      // Mark related Notifications as Read
+      const notificationsQuery = await db
+        .collection('notifications')
+        .where('chatId', '==', chatId)
+        .where('userId', '==', userId)
+        .where('isRead', '==', false)
+        .get();
+
+      const batch = db.batch();
+      notificationsQuery.docs.forEach((doc) => {
+        batch.update(doc.ref, { isRead: true });
+      });
+      await batch.commit();
+
+      // Recalculate User Notifications Count
+      const allNotificationsQuery = await db
+        .collection('notifications')
+        .where('userId', '==', userId)
+        .where('isRead', '==', false)
+        .get();
+
+      const totalUnread = allNotificationsQuery.size;
+
+      await db.collection('users').doc(userId).update({
+        notifications: totalUnread,
+      });
+    }
+    return { success: true, unreadCount };
   }
 }

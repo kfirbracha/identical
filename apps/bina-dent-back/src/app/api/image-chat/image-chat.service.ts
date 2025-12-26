@@ -1,3 +1,4 @@
+import { Notification } from '@bina-dent-workspace';
 import { Injectable, Logger } from '@nestjs/common';
 import { FirestoreService } from '../../shared/firestore.service';
 import { MailerService } from '../../shared/modules/mailer/mailer.service';
@@ -33,14 +34,66 @@ export class ImageChatService {
     try {
       await this.firestoreService.addImageMessage(addImageMessageDto);
 
-      // Send email notification for new messages
-      if (addImageMessageDto.senderRole === 'user') {
-        await this.sendNewMessageNotification(addImageMessageDto);
+      // Handle Notifications
+      const chat = await this.firestoreService.getImageChat(
+        addImageMessageDto.chatId
+      );
+
+      if (!chat) {
+        throw new Error('Chat not found');
       }
+
+      const chatOwnerId = chat.userId;
+      const adminId = 'NhdhtbQGxyIoU2hny4uB';
+
+      let targetUserId: string;
+      let targetUrl: string;
+
+      if (addImageMessageDto.senderRole === 'user') {
+        // User sent message -> Notify Admin
+        targetUserId = adminId;
+        targetUrl = '/dashboard/image-chat-admin';
+        await this.sendNewMessageNotification(addImageMessageDto);
+      } else {
+        // Admin sent message -> Notify User
+        targetUserId = chatOwnerId;
+        targetUrl = '/dashboard/image-chat-client';
+      }
+
+      // Add Notification to Collection (handles User count update)
+      await this.firestoreService.addNotificationToChat({
+        userId: targetUserId,
+        notification: {
+          title: 'הודעה חדשה בצ׳אט תמונות',
+          chatId: addImageMessageDto.chatId,
+        } as Notification,
+      });
+
+      // Send Push Notification
+      await this.firestoreService.sendPushToUser(targetUserId, {
+        title: 'הודעה חדשה בצ׳אט תמונות',
+        body: `התקבלה הודעה חדשה מ${addImageMessageDto.senderName}`,
+        data: {
+          url: targetUrl,
+          chatId: addImageMessageDto.chatId,
+        },
+      });
 
       return { success: true };
     } catch (error) {
       this.logger.error('Error adding image message:', error);
+      throw error;
+    }
+  }
+
+  async markMessagesAsRead(chatId: string, userId: string) {
+    try {
+      return await this.firestoreService.markImageChatMessagesAsRead(
+        chatId,
+        userId
+      );
+    } catch (error) {
+      this.logger.error('Error marking messages as read:', error);
       throw error;
     }
   }

@@ -35,6 +35,14 @@ export class ImageChatController {
     return await this.imageChatService.getImageChat(id);
   }
 
+  @Post('mark-read')
+  async markMessagesAsRead(@Body() data: { chatId: string; userId: string }) {
+    return await this.imageChatService.markMessagesAsRead(
+      data.chatId,
+      data.userId
+    );
+  }
+
   @Post('upload-images')
   @UseInterceptors(
     new FileInterceptor('files', 20, {
