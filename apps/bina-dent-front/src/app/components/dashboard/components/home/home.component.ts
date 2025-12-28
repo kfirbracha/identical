@@ -141,12 +141,10 @@ export class HomeComponent implements OnInit {
 
   animateBalanceLoader() {
     const balance = this.authService.currentSessionUserBalance() || 0;
-    console.log({ balance, userBalance: this.user.balance });
+    const lastChargeTotal = this.user.lastChargeTotal || this.user.balance || 1;
+    console.log({ balance, userBalance: this.user.balance, lastChargeTotal });
 
-    const targetPercentage = Math.min(
-      (balance / this.user.balance!) * 100,
-      100
-    );
+    const targetPercentage = Math.min((balance / lastChargeTotal) * 100, 100);
 
     if (this.dashboardService.balanceAnimationShown()) {
       this.BalancePercentege = targetPercentage;

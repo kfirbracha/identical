@@ -23,6 +23,7 @@ export interface User {
   subscriptionId?: string;
   adminIsActive?: boolean;
   notifications?: number;
+  lastChargeTotal?: number;
 }
 
 export enum UserEnum {

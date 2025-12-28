@@ -595,6 +595,7 @@ export class FirestoreService {
       .update({
         balance,
         userTopUpArray,
+        lastChargeTotal: balance,
       })
       .then((res) => {
         return {
@@ -659,10 +660,15 @@ export class FirestoreService {
     const userData = user.docs[0].data();
     const balanceArray = userData.balanceArray ? userData.balanceArray : [];
     balanceArray.push({ amount, date: Date.now() });
+    const newBalance = (userData.balance || 0) + amount;
     return await db
       .collection('users')
       .doc(userId)
-      .update({ balanceArray, balance: (userData.balance || 0) + amount });
+      .update({ 
+        balanceArray, 
+        balance: newBalance,
+        lastChargeTotal: newBalance 
+      });
   }
 
   async getFilteredOrders() {
